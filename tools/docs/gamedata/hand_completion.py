@@ -33,13 +33,13 @@ from . import levels
 from . import hand_facts as F
 
 MIRRORED = {
-    ("src/pokedex.c", "bool16 HasAllKantoMons(void)"): "e61b61e19d37",
+    ("src/pokedex.c", "bool16 HasAllKantoMons(void)"): "26b16f012113",
     ("src/pokedex.c", "bool16 HasAllJohotoMons(void)"): "b62d2120c721",
     ("src/pokedex.c", "bool16 HasAllHoennMons(void)"): "cc98b8691bdb",
     ("src/pokedex.c", "bool16 HasAllMons(void)"): "ef390ce671e0",
     ("src/pokedex.c", "bool16 HasAllRegionalMons(void)"): "e0b8442e122d",
-    ("src/region_rule_oj.c", "enum Region GetSpeciesRegion(u16 species)"): "7fdeda4b37ff",
-    ("src/trainer_card.c", "static u8 GetHnSTrainerStars(struct TrainerCard *trainerCard)"): "dddd2fbbbaee",
+    ("src/region_rule_oj.c", "enum Region GetSpeciesRegion(u16 species)"): "7d373d1a0dab",
+    ("src/trainer_card.c", "static u8 GetHnSTrainerStars(struct TrainerCard *trainerCard)"): "e5dbbe0869ea",
     ("src/birch_pc.c", "u16 GetFrlgPokedexCount(void)"): "4582598c5049",
     ("src/diploma.c", "static void DisplayDiplomaText(void)"): "8998cfd7f61e",
 }
@@ -90,13 +90,15 @@ def stars():
     """One star per condition in GetHnSTrainerStars, in code order."""
     body = _body("src/trainer_card.c", "static u8 GetHnSTrainerStars(struct TrainerCard *trainerCard)")
     out = []
-    for m in re.finditer(r"FlagGet\(\s*(TrainerIdToFlagId\(\s*(\w+)\s*\)|\w+)\s*\)", body):
-        if m.group(2):
-            out.append(Star("trainer", m.group(2)))
-        elif m.group(1) == "FLAG_DEFEATED_RED":      # set by Red's script after either of his teams
-            out.append(Star("trainer", "TRAINER_RED_HNS"))
-        else:
-            out.append(Star("flag", m.group(1)))
+    for m in re.finditer(r"FlagGet\(\s*(\w+)\s*\)", body):
+        out.append(Star("flag", m.group(1)))
+    # the last star: all three superbosses. Silver on the summit has one fixed team
+    # (HasBeatenSummitSilver, TRAINER_RIVAL_CHIKORITA_6_HNS).
+    F.require("src/trainer_card.c",
+              r"if \(HasTrainerBeenFought\(TRAINER_BLUE_FINAL_HNS\)\s*&& HasBeatenSummitSilver\(\)\s*"
+              r"&& HasTrainerBeenFought\(TRAINER_STEVEN\)\)\s*stars\+\+;")
+    F.require("src/trainer_card.c", r"Silver on the Mt\. Silver summit: one fixed team in TRAINER_RIVAL_CHIKORITA_6_HNS")
+    out.append(Star("bosses", ("TRAINER_BLUE_FINAL_HNS", "TRAINER_RIVAL_CHIKORITA_6_HNS", "TRAINER_STEVEN")))
     if len(out) != body.count("stars++"):
         raise TU.DataError("GetHnSTrainerStars: %d conditions for %d stars" % (len(out), body.count("stars++")))
     return out
@@ -125,6 +127,8 @@ def species_region(sp):
     n = sp.natdex
     if not n:
         return "REGION_NONE"
+    if n in _later_regions():            # the table comes first (Azurill and Wynaut: Johto)
+        return _later_regions()[n]
     if n <= t.need("NATIONAL_DEX_MEW"):
         return "REGION_KANTO"
     if n <= t.need("NATIONAL_DEX_CELEBI"):
@@ -165,9 +169,6 @@ def _check(kind, lang):
         if kind == "national":
             if sp is None:            # IsSpeciesEnabled: disabled species do not count
                 continue
-        elif kind == "kanto" and nat > t.need("NATIONAL_DEX_MEW"):
-            skipped.append((sp, "later"))
-            continue                  # "only the 151"
         if sp is None:
             problems.append("%s #%d (national %s): species not in this build" % (kind, n, nat))
             continue

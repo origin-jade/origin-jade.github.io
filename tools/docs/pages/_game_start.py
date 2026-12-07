@@ -80,9 +80,9 @@ S = {
         "st_q_rival_hoenn": "Wer ist mein Rivale in Hoenn?",
         "st_a_rival_hoenn": "Maike – oder Brix, wenn du selbst Maike spielst.",
         "st_a_more_legend": "Der ganze Weg steht unter {legendaries}.",
-        "st_q_leaders": "In den Arenen von Vertania City und Fuchsania City steht plötzlich jemand anderes – was ist da los?",
-        "st_a_leaders": "Die beiden Arenen wechseln im Lauf der Geschichte den Leiter: Sobald du alle acht Johto-Orden hast und den Kampf gegen {hooh} oder {lugia} hinter dir hast, übernimmt dein Rivale in {viridian} die Arena von {giovanni}, und {janine} in {fuchsia} die von {koga}.",
-        "st_a_leaders_2": "Beide kannst du beliebig oft herausfordern. Einen Orden gibt es nicht, dafür einmalig eine TM: {trick} vom Rivalen, {jab} von Janina.",
+        "st_q_leaders": "Die Arena von Vertania City ist zu, und in Fuchsania City steht jemand anderes – was ist da los?",
+        "st_a_leaders": "In {fuchsia} übernimmt {janine} die Arena von {koga}, sobald du alle acht Johto-Orden hast und den Kampf gegen {hooh} oder {lugia} hinter dir hast. Du kannst sie beliebig oft herausfordern; einen Orden gibt es nicht, dafür einmalig die TM {jab}.",
+        "st_a_leaders_2": "Die Arena in {viridian} bleibt nach dem Kampf gegen {giovanni} geschlossen, bis du Champ von Hoenn bist. Danach wartet dort {blue} allein auf dich – mit seinem letzten und stärksten Team. Nach dem ersten Sieg gibt er dir die TM {trick}; für jeden weiteren Kampf meldet er sich per Anruf.",
         "st_q_regions": "Wo sind Sinjoh und die Alola-Inseln aus Heart & Soul?",
         "st_a_regions": "Sie sind in Origin Jade nicht zugänglich, weil sie nicht zur Geschichte der Reise durch Kanto, Johto und Hoenn passen.",
         "st_q_suicune": "Suicune läuft mir immer wieder davon – wo kann ich es fangen?",
@@ -211,9 +211,9 @@ S = {
         "st_q_rival_hoenn": "Who is my rival in Hoenn?",
         "st_a_rival_hoenn": "May – or Brendan if you play as May yourself.",
         "st_a_more_legend": "The whole way is described under {legendaries}.",
-        "st_q_leaders": "Suddenly someone else is in the Gyms of Viridian City and Fuchsia City – what happened?",
-        "st_a_leaders": "Both Gyms change their Leader during the story: once you have all eight Johto Badges and the battle against {hooh} or {lugia} is behind you, your rival takes over the Gym of {giovanni} in {viridian}, and {janine} that of {koga} in {fuchsia}.",
-        "st_a_leaders_2": "You can challenge both as often as you like. There is no Badge, but one TM each: {trick} from your rival, {jab} from Janine.",
+        "st_q_leaders": "The Viridian City Gym is closed and someone else is in the Fuchsia City Gym – what happened?",
+        "st_a_leaders": "In {fuchsia}, {janine} takes over the Gym from {koga} once you have all eight Johto Badges and the battle against {hooh} or {lugia} is behind you. You can challenge her as often as you like; there is no Badge, but once the TM {jab}.",
+        "st_a_leaders_2": "The Gym in {viridian} stays closed after the battle against {giovanni} until you are Champion of Hoenn. Then {blue} waits there alone – with his last and strongest team. After the first win he gives you the TM {trick}; he calls you for every further battle.",
         "st_q_regions": "Where are Sinjoh and the Alola islands from Heart & Soul?",
         "st_a_regions": "They cannot be visited in Origin Jade because they do not fit the story of the journey through Kanto, Johto and Hoenn.",
         "st_q_suicune": "Suicune keeps running away from me – where can I catch it?",
@@ -400,26 +400,30 @@ def _faq(ctx):
               r"goto_if_lt VAR_RESULT, 8, \w+\s*goto_if_lt VAR_ECRUTEAK_CITY_THEATER, 8,")
     for d in ("TinTower_RoofDay_hns", "WhirlIslands_LugiaChamber_hns"):
         F.require("data/maps/%s/scripts.inc" % d, r"setvar VAR_ECRUTEAK_CITY_THEATER, 8")
-    F.require("data/maps/ViridianCity_Gym_Frlg/scripts.inc",
-              r"goto_if_eq VAR_RESULT, TRUE, ViridianCity_Gym_EventScript_SetBlueLeader")
     F.require("data/maps/FuchsiaCity_Gym_Frlg/scripts.inc",
               r"goto_if_eq VAR_RESULT, TRUE, FuchsiaCity_Gym_EventScript_SetJanineLeader")
-    F.require("data/maps/ViridianCity_Gym_Frlg/scripts.inc", r"FLAG_GOT_TM_TRICK_ROOM_FROM_BLUE")
     F.require("data/maps/FuchsiaCity_Gym_Frlg/scripts.inc", r"FLAG_GOT_TM_POISON_JAB_FROM_JANINE")
+    # Viridian City: closed after Giovanni until the Hoenn title, then Blue's final battle
+    viridian_gym = "data/maps/ViridianCity_Gym_Frlg/scripts.inc"
+    F.require(viridian_gym, r"goto_if_eq VAR_RESULT, 2, ViridianCity_Gym_EventScript_SetBlueLeader")
+    F.require(viridian_gym, r"goto_if_unset FLAG_IS_HOENN_CHAMPION, ViridianCity_Gym_EventScript_BlueClosed")
+    F.require(viridian_gym, r"trainerbattle_no_intro TRAINER_BLUE_FINAL_HNS")
+    F.require(viridian_gym, r"specialvar VAR_RESULT, IsBossRematchReady")
+    F.require(viridian_gym, r"giveitem ITEM_TM_TRICK_ROOM")
+    F.require("data/maps/ViridianCity_Frlg/scripts.inc", r"ViridianCity_EventScript_GymClosed::")
     story.append((t("st_q_leaders"),
-                  U.p(ctx, "st_a_leaders", viridian=U.place(ctx, "ViridianCity_Gym_Frlg"),
-                      fuchsia=U.place(ctx, "FuchsiaCity_Gym_Frlg"), hooh=U.species(ctx, "SPECIES_HO_OH"),
-                      lugia=U.species(ctx, "SPECIES_LUGIA"), giovanni=U.trainer(ctx, "TRAINER_LEADER_GIOVANNI"),
-                      koga=U.trainer(ctx, "TRAINER_LEADER_KOGA"), janine=U.trainer(ctx, "TRAINER_JANINE_HNS"))
-                  + U.p(ctx, "st_a_leaders_2", trick=U.move(ctx, "MOVE_TRICK_ROOM"),
-                        jab=U.move(ctx, "MOVE_POISON_JAB"))))
+                  U.p(ctx, "st_a_leaders", fuchsia=U.place(ctx, "FuchsiaCity_Gym_Frlg"),
+                      hooh=U.species(ctx, "SPECIES_HO_OH"), lugia=U.species(ctx, "SPECIES_LUGIA"),
+                      koga=U.trainer(ctx, "TRAINER_LEADER_KOGA"), janine=U.trainer(ctx, "TRAINER_JANINE_HNS"),
+                      jab=U.move(ctx, "MOVE_POISON_JAB"))
+                  + U.p(ctx, "st_a_leaders_2", viridian=U.place(ctx, "ViridianCity_Gym_Frlg"),
+                        giovanni=U.trainer(ctx, "TRAINER_LEADER_GIOVANNI"),
+                        blue=U.trainer(ctx, "TRAINER_BLUE_FINAL_HNS"), trick=U.move(ctx, "MOVE_TRICK_ROOM"))))
     from gamedata import maps as _maps
     if not (_maps.locked_mapsec("MAPSEC_MELEMELE_ISLAND") and _maps.locked_mapsec("MAPSEC_SINJOH_RUINS")):
         raise F.TU.DataError("Sinjoh or Alola is no longer closed: review the FAQ")
     story.append((t("st_q_regions"), U.p(ctx, "st_a_regions")))
     stars = HC.stars()
-    if len(stars) != 4 or [s.kind for s in stars].count("trainer") != 1 or stars[-1].kind != "trainer":
-        raise F.TU.DataError("Trainer Card stars changed: review the FAQ")
     # map switch and Hoenn rival as the code handles them
     F.require("src/region_map.c", r"if \(hoennKnown && JOY_NEW\(SELECT_BUTTON\)\)")
     F.require("src/region_map.c", r"JOY_HELD\(DPAD_DOWN\) && sRegionMap->cursorPosY >= MAPCURSOR_Y_MAX")

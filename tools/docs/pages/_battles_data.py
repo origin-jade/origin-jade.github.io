@@ -353,13 +353,12 @@ def entries():
                 continue   # the same battle offered by two scripts of the map
             seen_sig.add(sig)
             mode, steps = "normal", None
-            if T.is_kanto_leader_class(tr) and any(st[3] for st in states):
+            if T.band_of(tr) is not None:
+                # rematch teams whose levels follow the progress: possible whenever the script allows
                 mode = "leader"
                 lo = LEAGUE_CHANGE_STEP if b.map_id in lc_maps else 0
-                steps = SDB.title_steps([st for st in states if st[3]], lo=lo)
-            elif T.is_league_rematch(const):
-                mode = "leader"            # league rematch teams and Red: possible from the Johto title on
-                steps = list(range(levels.TITLE_STEPS[1], levels.TITLE_STEPS[2] + 1))
+                lo = max(lo, T.band_min_step(tr))
+                steps = SDB.title_steps(states, lo=lo) or [x for x in levels.reachable_steps() if x >= lo]
             out.append(Entry(const=const, map_id=b.map_id, mode=mode, steps=steps, states=states, row=None,
                              stage=None, order=(order[const], 0), league_change=mode == "leader" and
                              b.map_id in lc_maps, file=b.file, label=b.label, command=b.command,
@@ -383,7 +382,7 @@ def entries():
             done.append(st.const)
             steps = sorted({s for x in same for s in x.steps})
             for b in sites:
-                out.append(Entry(const=st.const, map_id=b.map_id, mode="special" if r.special else "phone",
+                out.append(Entry(const=st.const, map_id=b.map_id, mode=("leader" if T.band_of(allt[st.const]) is not None else "special") if r.special else "phone",
                                  steps=steps, states=set(), row=r, stage=[x.index for x in same],
                                  order=(order.get(first, 0), st.index), league_change=False,
                                  file=b.file, label=b.label, command=b.command, opponents=(st.const,),

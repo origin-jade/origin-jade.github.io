@@ -577,24 +577,88 @@ def battle_mode(tr, battle):
     script set FLAG_TEMP_KANTO_LEADER_REMATCH and class LEADER_KANTO_HNS) or "normal"."""
     if is_phone_rematch(tr.const, battle.command):
         return "phone"
-    if battle.leader_flag and is_kanto_leader_class(tr):
-        return "leader"
-    if is_league_rematch(tr.const):
+    if band_of(tr) is not None:
         return "leader"
     return "normal"
 
 
 @functools.lru_cache(maxsize=None)
-def _league_rematch_consts():
-    """Trainer constants of IsLeagueRematchBattle (src/battle_setup.c): the Johto league
-    rematch teams and Red. Their levels follow the player's progress without an upper limit."""
+def _band_tables():
+    """(leader rematch trainer constants, {trainer constant: league room}) of
+    IsLeaderRematchBattle and GetLeagueRematchRoom (src/battle_setup.c). The Hoenn teams are
+    the rematch columns 1 to 4 of the gRematchTable rows REMATCH_ROXANNE..REMATCH_JUAN
+    (leaders) and REMATCH_SIDNEY..REMATCH_WALLACE (rooms in order)."""
     src = open(repo_path("src", "battle_setup.c"), encoding="utf-8").read()
-    m = re.search(r"bool32 IsLeagueRematchBattle\(u16 trainerId\)\s*\{(.*?)\n\}", src, re.S)
-    return frozenset(re.findall(r"case (TRAINER_\w+):", m.group(1))) if m else frozenset()
+    lead = re.search(r"bool32 IsLeaderRematchBattle\(u16 trainerId\)\s*\{(.*?)\n\}", src, re.S)
+    room = re.search(r"u32 GetLeagueRematchRoom\(u16 trainerId\)\s*\{(.*?)\n\}", src, re.S)
+    if not lead or not room:
+        raise ValueError("rematch bands: IsLeaderRematchBattle or GetLeagueRematchRoom not found")
+    if "trainerId == TRAINER_BLUE_FINAL_HNS" not in lead.group(1) \
+            or "TRAINER_CLASS_LEADER_KANTO_HNS" not in lead.group(1) \
+            or "GetHoennRematchTierRow(trainerId, REMATCH_ROXANNE, REMATCH_JUAN)" not in lead.group(1) \
+            or "GetHoennRematchTierRow(trainerId, REMATCH_SIDNEY, REMATCH_WALLACE)" not in room.group(1):
+        raise ValueError("rematch bands: the rules of the leader or league rematches changed")
+    leaders = set(re.findall(r"case (TRAINER_\w+):", lead.group(1)))
+    rooms = {}
+    pending = []
+    for line in room.group(1).splitlines():
+        m = re.match(r"\s*case (TRAINER_\w+):", line)
+        if m:
+            pending.append(m.group(1))
+            continue
+        m = re.match(r"\s*return (LEAGUE_ROOM_\w+);", line)
+        if m:
+            for c in pending:
+                if c != "TRAINER_NONE":
+                    rooms[c] = m.group(1)
+            pending = []
+    by_const = {r.const: r for r in rematch_rows()}
+
+    def rows(first, last):
+        return [r for r in rematch_rows() if by_const[first].index <= r.index <= by_const[last].index]
+
+    for r in rows("REMATCH_ROXANNE", "REMATCH_JUAN"):
+        leaders.update(c for c in r.trainer_consts[1:] if isinstance(c, str) and c != r.trainer_consts[0])
+    sidney = by_const["REMATCH_SIDNEY"].index
+    for r in rows("REMATCH_SIDNEY", "REMATCH_WALLACE"):
+        for c in r.trainer_consts[1:]:
+            if isinstance(c, str) and c != r.trainer_consts[0]:
+                rooms[c] = levels.LEAGUE_ROOMS[r.index - sidney]
+    return frozenset(leaders), rooms
+
+
+def band_of(tr):
+    """(low, high) offsets to the progress level P of a rematch team whose levels follow the
+    progress, None for fixed levels: league rematches by room (GetLeagueRematchRoom), gym
+    leader rematches of all regions (IsLeaderRematchBattle). Phone rematches are not decided
+    by the trainer alone (is_phone_rematch)."""
+    leaders, rooms = _band_tables()
+    if tr.const in rooms:
+        return levels.league_room_band(rooms[tr.const])
+    if tr.const == "TRAINER_BLUE_FINAL_HNS":
+        return None
+    if tr.class_const == "TRAINER_CLASS_LEADER_KANTO_HNS" or tr.const in leaders:
+        return levels.leader_band()
+    return None
 
 
 def is_league_rematch(const):
-    return const in _league_rematch_consts()
+    return const in _band_tables()[1]
+
+
+def band_min_step(tr):
+    """Earliest progress step of a rematch whose levels follow the progress: league rematches
+    come after the title of their league (Kanto, Johto, Hoenn: comment of GetLeagueRematchRoom),
+    the Kanto gym leader rematches after the Kanto title."""
+    if tr.const in _band_tables()[1]:
+        if tr.const.endswith("_HNS"):
+            return levels.TITLE_STEPS[1]
+        if tr.const.startswith(("TRAINER_ELITE_FOUR_", "TRAINER_CHAMPION_REMATCH_")):
+            return levels.TITLE_STEPS[0]
+        return levels.TITLE_STEPS[2]
+    if tr.class_const == "TRAINER_CLASS_LEADER_KANTO_HNS":
+        return levels.TITLE_STEPS[0]
+    return 0
 
 
 def is_kanto_leader_class(tr):
@@ -658,12 +722,9 @@ def effective_team(tr, map_id, mode="normal", steps=None, count=None):
 
     if mode == "normal":
         return Team(mons=mons_at(eff), dynamic=False, band=None, by_step=None, region=levels.remap_region(map_id))
-    if phone:
-        band = levels.phone_band()
-    elif is_league_rematch(tr.const):
-        band = levels.league_band()
-    else:
-        band = levels.leader_band()
+    band = levels.phone_band() if phone else band_of(tr)
+    if band is None:
+        return Team(mons=mons_at(eff), dynamic=False, band=None, by_step=None, region=levels.remap_region(map_id))
     by_step = [(s, mons_at(lv)) for s, lv in levels.band_party(eff, eff_ace, band)
                if steps is None or s.step in steps]
     rng = levels.band_range(eff, eff_ace, band, steps)
@@ -687,7 +748,7 @@ def level_span():
             m = maps.by_id(b.map_id) if b.map_id else None
             if m is None or maps.locked_mapsec(m.mapsec) or b.rematch_row or is_phone_rematch(const, b.command):
                 continue
-            if b.leader_flag and is_kanto_leader_class(tr):
+            if band_of(tr) is not None:
                 continue
             key = (levels.reader_region(m.id), m.mapsec in levels.JOHTO_ENTRY_MAPSECS)
             for em in effective_team(tr, b.map_id, "normal", count=party_count(tr, b.command)).mons:

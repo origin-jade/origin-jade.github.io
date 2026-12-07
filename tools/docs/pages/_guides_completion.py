@@ -59,6 +59,7 @@ S = {
         "co_star_kanto": "Champ von Kanto werden",
         "co_star_hoenn": "Champ von Hoenn werden",
         "co_star_trainer": "{name} besiegen ({where})",
+        "co_star_bosses": "Alle drei Endgegner besiegen: {names}",
         "co_sec_lists": "Welche Pokémon zählen",
         "co_lists_intro": "Diese Arten musst du für die jeweilige Liste gefangen haben.",
         "co_list_sum": "{label}: {n} Pokémon",
@@ -106,6 +107,7 @@ S = {
         "co_star_kanto": "Become Champion of Kanto",
         "co_star_hoenn": "Become Champion of Hoenn",
         "co_star_trainer": "Defeat {name} ({where})",
+        "co_star_bosses": "Defeat all three superbosses: {names}",
         "co_sec_lists": "Which Pokémon count",
         "co_lists_intro": "You need to have caught these species for each list.",
         "co_list_sum": "{label}: {n} Pokémon",
@@ -199,6 +201,17 @@ def render(ctx):
     for st in stars:
         if st.kind == "flag":
             lis.append(H.esc(t(STAR_FLAGS[st.const])))
+        elif st.kind == "bosses":
+            names = []
+            for c in st.const:
+                where = []
+                for b in trainers.battles(c):
+                    if b.map_id:
+                        x = U.place(ctx, b.map_id)
+                        if x not in where:
+                            where.append(x)
+                names.append("%s (%s)" % (U.trainer(ctx, c), ", ".join(where)) if where else U.trainer(ctx, c))
+            lis.append(U.fmt(ctx, "co_star_bosses", names=U.join(ctx, names)))
         else:
             where = []
             for b in trainers.battles(st.const):
