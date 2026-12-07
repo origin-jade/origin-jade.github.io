@@ -4,7 +4,7 @@ Edit this file to change the shown version or to add community links.
 """
 
 # Shown in the footer and on the start page (both languages).
-VERSION = {"de": "Version 0.9.1 (Beta)", "en": "Version 0.9.1 (Beta)"}
+VERSION = {"de": "Version 0.9.3 (Beta)", "en": "Version 0.9.3 (Beta)"}
 
 # Language a visitor gets when neither a stored choice nor the browser
 # language decides (root index.html).
