@@ -713,7 +713,7 @@ def main():
     jb = trainers.battles("TRAINER_JOEY_2_HNS")[0]
     jt = trainers.effective_team(joey, jb.map_id, trainers.battle_mode(joey, jb))
     by = {s.step: [x.level for x in ms] for s, ms in jt.by_step}
-    check("Julian 2 Telefon-Band P=55/65/96", (by[13][0], by[18][0], by[29][0]), (54, 59, 90))
+    check("Julian 2 Telefon-Band P=55/65/96", (by[13][0], by[18][0], by[29][0]), (55, 62, 93))
 
     print("trainers: Mehrfachkämpfe (multi_2_vs_2, je Gegner die ersten 3 Pokémon)")
     for const, want in (("TRAINER_ARIANA_1_HNS", [("Arbok", 59), ("Snobilikat", 59), ("Giflor", 59)]),

@@ -161,7 +161,16 @@ def trainer_name(ctx, const):
 
 def trainer(ctx, const, text=None):
     tr = TRAINERS.by_const(const, ctx.lang)
-    return H.link(ctx, "trainer", const, text if text is not None else (tr.name if tr else ""))
+    name = tr.name if tr else ""
+    if "{B_RIVAL_NAME}" in name:
+        # a rival the player names: the default name of the game (src/strings.c)
+        from gamedata import hand_facts, namestyle
+        sym = "gText_ExpandedPlaceholder_Silver" if const.startswith("TRAINER_RIVAL_") and const.endswith("_HNS") \
+            else "gText_ExpandedPlaceholder_Green"
+        name = hand_facts.c_string("src/strings.c", sym, ctx.lang) or ""
+        if ctx.lang == "en" and name:
+            name = namestyle.show(name, "en", "trainer", ctx.lang)
+    return H.link(ctx, "trainer", const, text if text is not None else name)
 
 
 def page(ctx, path, text=None):

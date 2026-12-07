@@ -45,15 +45,16 @@ MIRRORED = {
     (SRC, "static u8 RemapTrainerLevel(const struct Trainer *trainer, u8 level)"): "89604e2ec8ca",
     (SRC, "static u32 GetRematchProgressStep(void)"): "04ff2e38646b",
     (SRC, "static u8 ApplyRematchLevelBand(u8 level, u8 ace, s32 low, s32 high)"): "edb2bfc296db",
-    (SRC, "u32 GetRemapExpPercent(u8 receiverLevel, u8 opponentLevel)"): "2d5113b3c85f",
+    (SRC, "u32 GetRemapExpPercent(u8 receiverLevel, u8 opponentLevel)"): "8f47e24955dc",
     (SRC, "u8 ScaleWildMonLevel(u8 level)"): "63496bb4e8d8",
     (SRC, "u8 ScaleStaticMonLevel(u8 level)"): "44c83068cb49",
     (SRC, "static u32 TrainerEvoHash(u16 trainerId, u8 partyIndex, u8 step)"): "2082056e35a7",
-    (SRC, "u16 ScaleTrainerMonSpecies(u16 species, u8 scaledLevel, u16 trainerId, u8 partyIndex)"): "35bfc87469d8",
-    (SRC, "u8 ScaleTrainerMonLevel(const struct Trainer *trainer, u16 trainerId, u8 level, u8 partyMaxLevel)"): "027c8b760a24",
+    (SRC, "u16 ScaleTrainerMonSpecies(u16 species, u8 scaledLevel, u16 trainerId, u8 partyIndex)"): "b38c0226047e",
+    (SRC, "u8 ScaleTrainerMonLevel(const struct Trainer *trainer, u16 trainerId, u8 level, u8 partyMaxLevel)"): "03300355c654",
     (SRC, "u8 ScalePartnerMonLevel(u8 level, u8 partyMaxLevel)"): "10e5ac21b81b",
     ("src/battle_setup.c", "bool32 IsNormalPhoneRematchBattle(u16 trainerId)"): "1e48591c4ace",
-    ("src/battle_setup.c", "bool32 IsKantoLeaderRematchBattle(u16 trainerId)"): "9b4c8556676e",
+    ("src/battle_setup.c", "bool32 IsLeaderRematchBattle(u16 trainerId)"): "ae6db75612ee",
+    ("src/battle_setup.c", "u32 GetLeagueRematchRoom(u16 trainerId)"): "7ac0a4cc50e6",
 }
 # Every REMAP_*/REMATCH_*/LEADER_REMATCH_* constant of include/config/level_remap.h
 # this module reads. A new constant there fails check_mirror() until it is handled.
@@ -68,6 +69,8 @@ CONSUMED = {
     "REMAP_EXP_KANTO_LOW_UNTIL", "REMAP_EXP_KANTO_LOW_PERCENT", "REMAP_EXP_KANTO_PERCENT",
     "REMAP_EXP_JOHTO_PERCENT", "REMAP_EXP_HOENN_PERCENT",
     "REMAP_EXP_SOFT_ABOVE", "REMAP_EXP_SOFT_ABOVE_PERCENT", "REMAP_EXP_SOFT_BELOW",
+    # the EXP systems HYBRID and NORMAL of the challenge menu: exp_percent() mirrors JADE, the default
+    "REMAP_EXP_HYBRID_ABOVE", "REMAP_EXP_HYBRID_ABOVE_PERCENT",
 }
 JOHTO_ENTRY_MAPSECS = ("MAPSEC_ROUTE_26", "MAPSEC_ROUTE_27", "MAPSEC_TOHJO_FALLS")  # IsJohtoEntryMapsec
 HOENN_REMAP_EXTRA = ("MAPSEC_SOUTHERN_ISLAND", "MAPSEC_FARAWAY_ISLAND", "MAPSEC_BIRTH_ISLAND",
@@ -369,11 +372,20 @@ def leader_band():
     return (C("LEADER_REMATCH_BAND_LOW"), C("LEADER_REMATCH_BAND_HIGH"))
 
 
-def league_band():
-    """Offsets of the league rematch band (Johto league rematch teams and Red,
-    IsLeagueRematchBattle): the ace is at least P + LEAGUE_REMATCH_BAND_LOW; the upper
-    offset is MAX_LEVEL, which means no upper limit."""
-    return (C("LEAGUE_REMATCH_BAND_LOW"), C("MAX_LEVEL"))
+LEAGUE_ROOMS = ("LEAGUE_ROOM_1", "LEAGUE_ROOM_2", "LEAGUE_ROOM_3", "LEAGUE_ROOM_4", "LEAGUE_ROOM_CHAMPION")
+
+
+def league_room_band(room):
+    """Offsets of a league rematch (sLeagueRoomOffsets): the ace is exactly P + the offset
+    of the room, "LEAGUE_ROOM_1" .. "LEAGUE_ROOM_4" or "LEAGUE_ROOM_CHAMPION"."""
+    name = "LEAGUE_CHAMPION_OFFSET" if room == "LEAGUE_ROOM_CHAMPION" else room + "_OFFSET"
+    off = _signed(C(name))
+    return (off, off)
+
+
+def _signed(v):
+    """Constants like (-4) come back as unsigned 32 bit values."""
+    return v - (1 << 32) if v >= (1 << 31) else v
 
 
 def apply_band(level, ace, step, low, high):
@@ -414,6 +426,8 @@ def _rules(region):
     pre = {KANTO: "KANTO", JOHTO: "JOHTO", HOENN: "HOENN"}[region]
     return dict(evolve=C(pre + "_SCALING_TRAINER_EVOLVE") == 1,
                 other=C(pre + "_SCALING_EVO_OTHER_LEVEL"), skip=C(pre + "_SCALING_EVO_SKIP_PERCENT"),
+                # evoSkipMaxOver: only sHoennRules sets it
+                max_over=C("HOENN_SCALING_EVO_SKIP_MAX_OVER") if region == HOENN else 0,
                 enabled=C(pre + "_LEVEL_SCALING") == 1)
 
 
@@ -441,6 +455,7 @@ def scale_species(species_id, scaled_level, trainer_id, party_index, map_id, pho
         if sp is None or not sp.evolutions:
             break
         cands = []
+        min_thr = 0xFF
         for e in sp.evolutions:
             if len(cands) >= 8:
                 break
@@ -455,12 +470,14 @@ def scale_species(species_id, scaled_level, trainer_id, party_index, map_id, pho
                 continue
             if scaled_level < thr:
                 continue
+            min_thr = min(min_thr, thr)
             if e.target not in cands:
                 cands.append(e.target)
         if not cands:
             break
         h = trainer_evo_hash(trainer_id, party_index, step)
-        if (h & 0xFFFF) % 100 < rules["skip"]:
+        if (h & 0xFFFF) % 100 < rules["skip"] and (rules["max_over"] == 0
+                                                   or scaled_level < min_thr + rules["max_over"]):
             break
         species_id = cands[(h >> 16) % len(cands)]
     return species_id
