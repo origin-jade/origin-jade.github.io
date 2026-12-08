@@ -40,3 +40,10 @@ EN_NAME_STYLE = "title"
 # True: every page asks search engines not to list it (for a preview before the release).
 # Set to False for the public release.
 NOINDEX = True
+
+# Visit counter: the counting endpoint of the site's GoatCounter account and the script
+# that reports a visit (None: no counter). The total shown in the footer is read from
+# <account>/counter/TOTAL.json, which the account has to allow in its settings.
+COUNTER = {"endpoint": "https://pekingente.goatcounter.com/count",
+           "script": "https://gc.zgo.at/count.js",
+           "total": "https://pekingente.goatcounter.com/counter/TOTAL.json"}

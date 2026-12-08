@@ -633,6 +633,17 @@
   openHash();
   window.addEventListener("hashchange", openHash);
 
+  /* ---- visit counter: total of the whole site, shown small in the footer ---- */
+  $$("[data-visits]").forEach(function (box) {
+    if (!window.fetch) return;
+    fetch(box.getAttribute("data-visits")).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var n = d && (d.count_unique || d.count);
+      if (!n) return;
+      box.textContent = fmt(box.getAttribute("data-label"), { n: n });
+      box.hidden = false;
+    }).catch(function () { /* blocked or offline: no counter */ });
+  });
+
   /* ---- outline: mark the section in view ---- */
   var outline = $(".outline");
   if (outline && "IntersectionObserver" in window) {
