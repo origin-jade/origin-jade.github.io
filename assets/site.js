@@ -637,8 +637,9 @@
   $$("[data-visits]").forEach(function (box) {
     if (!window.fetch) return;
     fetch(box.getAttribute("data-visits")).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      var n = d && (d.count_unique || d.count);
-      if (!n) return;
+      /* page views, as the dashboard shows them; a total of 0 stays hidden */
+      var n = d && d.count != null ? String(d.count) : "";
+      if (!n || !/[1-9]/.test(n)) return;
       box.textContent = fmt(box.getAttribute("data-label"), { n: n });
       box.hidden = false;
     }).catch(function () { /* blocked or offline: no counter */ });
