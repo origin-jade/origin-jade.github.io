@@ -195,7 +195,7 @@ html:not(.js) .search-btn, html:not(.js) .theme-btn { visibility: hidden; }
 .site-foot p { margin: 0 0 .35rem; max-width: 44rem; }
 .site-foot { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .25rem 1.25rem; }
 .foot-main { flex: 1 1 20rem; min-width: 0; }
-.foot-visits { flex: none; margin: 0; font-size: .75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.foot-visits { flex: none; order: 2; margin: 0 0 0 auto; font-size: .75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .foot-brand strong { color: var(--text); }
 .foot-brand span { margin-left: .4rem; }
 
