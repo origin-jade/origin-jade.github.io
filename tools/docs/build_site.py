@@ -104,6 +104,8 @@ def build_language(a):
     only = [s for s in a.only.split(",") if s]
     ctx = Context(REPO, out, lang, bundle.versions(), dev=a.dev, strict=a.strict)
     external = [url for _k, _l, url in site_config.COMMUNITY_LINKS if url]
+    if site_config.COUNTER:
+        external.append(site_config.COUNTER["script"])
     checker = checks.Checker(lang, external)
     ctx._checks = checker
     modules = discover(a.dev)

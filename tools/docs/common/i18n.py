@@ -36,6 +36,7 @@ UI = {
     "lang_label": ("Sprache", "Language"),
     "lang_switch_to": ("Auf {name} lesen", "Read in {name}"),
     "theme_toggle": ("Hell/Dunkel umschalten", "Switch between light and dark"),
+    "visits": ("{n} Besuche", "{n} visits"),
     "footer_note": ("Alle Angaben stammen aus den Daten des Spiels. Level und Prozentwerte sind genau die Werte, "
                     "die das Spiel verwendet.",
                     "Everything here is read from the game's data. Levels and percentages are exactly the values "

@@ -558,6 +558,10 @@ class Context:
             self.used_assets.setdefault("assets/" + rel, page.path)
             o.append('<script src="%s%s"></script>' % (assets, rel))
         o.append('<script src="%ssite.js?v=%s" defer></script>' % (assets, self.version["js"]))
+        import site_config
+        if site_config.COUNTER and not self.dev:
+            o.append('<script data-goatcounter="%s" async src="%s"></script>'
+                     % (H.esc(site_config.COUNTER["endpoint"]), H.esc(site_config.COUNTER["script"])))
         o.append("</body>")
         o.append("</html>")
         return "\n".join(o) + "\n"
@@ -571,9 +575,14 @@ class Context:
                 links.append('<a href="%s" rel="noopener">%s</a>' % (H.esc(url), H.esc(labels[i18n.LANG_INDEX[self.lang]])))
         community = ('<p class="foot-links"><span>%s:</span> %s</p>' % (H.esc(ui("community")), " ".join(links))
                      if links else "")
-        return ('<div class="site-foot"><p class="foot-brand"><strong>%s</strong> <span>%s</span></p>'
-                '%s<p>%s</p><p>%s</p></div>'
-                % (H.esc(ui("site_name")), H.esc(site_config.VERSION[self.lang]), community,
+        counter = ""
+        if site_config.COUNTER:
+            # filled in by site.js; stays hidden when the total cannot be read
+            counter = ('<p class="foot-visits" data-visits="%s" data-label="%s" hidden></p>'
+                       % (H.esc(site_config.COUNTER["total"]), H.esc(ui("visits"))))
+        return ('<div class="site-foot">%s<div class="foot-main"><p class="foot-brand"><strong>%s</strong> '
+                '<span>%s</span></p>%s<p>%s</p><p>%s</p></div></div>'
+                % (counter, H.esc(ui("site_name")), H.esc(site_config.VERSION[self.lang]), community,
                    H.esc(ui("footer_note")), H.esc(ui("footer_fan"))))
 
     # ------------------------------------------------------------ module driver (used by build_site)
