@@ -110,9 +110,29 @@ def _mapsec_names(lang):
     return out
 
 
+# Map sections the site adds itself: the maps of a game section that are a place of their
+# own for the player. The Johto Safari Zone shares MAPSEC_SAFARI_ZONE_GATE with its gate town;
+# its areas (data/maps/SafariZone_*_hns) are shown as "Safari-Zone" (the game's name of
+# MAPSEC_SAFARI_ZONE). Region map: the cells of the gate.
+SITE_SECTIONS = {"MAPSEC_JOHTO_SAFARI_ZONE": ("MAPSEC_SAFARI_ZONE_GATE", "MAPSEC_SAFARI_ZONE")}
+
+
+def _site_section(d, mapsec):
+    if mapsec == "MAPSEC_SAFARI_ZONE_GATE" and d.startswith("SafariZone_") and d.endswith("_hns"):
+        return "MAPSEC_JOHTO_SAFARI_ZONE"
+    return mapsec
+
+
+def game_section(mapsec):
+    """The game's map section of a section the site adds (SITE_SECTIONS), else mapsec."""
+    return SITE_SECTIONS[mapsec][0] if mapsec in SITE_SECTIONS else mapsec
+
+
 def mapsec_name(mapsec, lang=None):
     """Name of a map section (gRegionMapEntries, built from region_map_sections.json
     hns_map_sections). English: in the site's name style (namestyle.py)."""
+    if mapsec in SITE_SECTIONS:
+        mapsec = SITE_SECTIONS[mapsec][1]
     e = _mapsec_names(TU.lang(lang)).get(mapsec)
     if not e or not e[0]:
         return mapsec
@@ -121,18 +141,20 @@ def mapsec_name(mapsec, lang=None):
 
 def mapsec_name_game(mapsec, lang=None):
     """Name of a map section exactly as the game shows it (English: capitals)."""
+    if mapsec in SITE_SECTIONS:
+        mapsec = SITE_SECTIONS[mapsec][1]
     e = _mapsec_names(TU.lang(lang)).get(mapsec)
     return e[0] if e and e[0] else mapsec
 
 
 def mapsec_num(mapsec):
-    return _t().const(mapsec)
+    return _t().const(game_section(mapsec))
 
 
 def is_hoenn_mapsec(mapsec):
     """src/level_scaling.c IsHoennMapsec."""
     t = _t()
-    v = t.const(mapsec)
+    v = t.const(game_section(mapsec))
     if v is None:
         return False
     if t.need("MAPSEC_LITTLEROOT_TOWN") <= v < t.need("MAPSEC_NONE"):
@@ -163,7 +185,7 @@ def display_region(mapsec):
     t = _t()
     if mapsec in ("MAPSEC_DYNAMIC", "MAPSEC_NONE"):
         return "Sonder"
-    v = t.const(mapsec)
+    v = t.const(game_section(mapsec))
     if v is None:
         return "Sonder"
     for name, lo, hi in _RANGES:
@@ -200,8 +222,8 @@ def _load_lang(lang):
             if not os.path.exists(p):
                 continue
             data = _map_json(p)
-            mapsec = data.get("region_map_section", "MAPSEC_NONE")
-            display, region = mapsec_name(mapsec, lang), display_region(mapsec)
+            mapsec = _site_section(d, data.get("region_map_section", "MAPSEC_NONE"))
+            display, region = mapsec_name(mapsec, lang), display_region(game_section(mapsec))
             display_game = mapsec_name_game(mapsec, lang)
             dyn = dynamic_place(d, lang) if mapsec == "MAPSEC_DYNAMIC" else None
             if dyn:

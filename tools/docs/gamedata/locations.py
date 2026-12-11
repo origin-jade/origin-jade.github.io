@@ -55,6 +55,7 @@ _TOWN = re.compile(r"^MAPSEC_\w+_(TOWN|CITY)$")
 KIND = {
     "MAPSEC_CINNABAR_ISLAND": "town",
     "MAPSEC_SAFARI_ZONE_GATE": "special",
+    "MAPSEC_JOHTO_SAFARI_ZONE": "special",
     "MAPSEC_KANTO_SAFARI_ZONE": "special",
     "MAPSEC_SAFARI_ZONE": "special",
     "MAPSEC_NATIONAL_PARK": "special",
