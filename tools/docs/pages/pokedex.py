@@ -76,6 +76,8 @@ STRINGS = {
         "how_evo": "Nur Entwicklung/Zucht",
         "how_none": "Nicht erhältlich",
         "gen_n": "Generation {n}",
+        "facet_kind": "Besondere",
+        "kind_baby": "Baby-Pokémon", "kind_legendary": "Legendär", "kind_mythical": "Mysteriös",
         "tile_special": "Besondere Quelle",
         "tile_evo": "Entwicklung",
         "tile_breed": "Zucht",
@@ -201,6 +203,8 @@ STRINGS = {
         "how_evo": "Evolution/breeding only",
         "how_none": "Not obtainable",
         "gen_n": "Generation {n}",
+        "facet_kind": "Special",
+        "kind_baby": "Baby Pokémon", "kind_legendary": "Legendary", "kind_mythical": "Mythical",
         "tile_special": "Special source",
         "tile_evo": "Evolution",
         "tile_breed": "Breeding",
@@ -422,6 +426,30 @@ def register(ctx):
 
 
 # ---------------------------------------------------------------------- index
+_KINDS = {}
+
+
+def _special_kinds(site, sp):
+    """"baby" | "legendary" | "mythical" of an entry (gSpeciesInfo isRestrictedLegendary,
+    isSubLegendary, isMythical;
+    a baby is a first stage that cannot breed but evolves: Pichu, Togepi, Azurill ...)."""
+    if not _KINDS:
+        targets = set()
+        for _n, s in site.entries:
+            for e in s.evolutions or ():
+                targets.add(e.target)
+        for _n, s in site.entries:
+            out = []
+            if species.field(s, "isMythical", 0):
+                out.append("mythical")
+            elif species.field(s, "isRestrictedLegendary", 0) or species.field(s, "isSubLegendary", 0):
+                out.append("legendary")
+            elif D.NO_EGGS in s.egg_groups and s.evolutions and s.id not in targets:
+                out.append("baby")
+            _KINDS[s.id] = out
+    return _KINDS.get(sp.id, [])
+
+
 def _tile(ctx, site, num, sp):
     t, lang = ctx.t, ctx.lang
     battle, look = site.forms[sp.id]
@@ -433,7 +461,8 @@ def _tile(ctx, site, num, sp):
                           type=_type_slugs([sp] + battle, lang),
                           dex=_dex_regions(site, sp) or None,
                           **{"in": sorted(regions) or None, "how": sorted(kinds),
-                             "gen": str(gen) if gen else None})
+                             "gen": str(gen) if gen else None,
+                             "kind": _special_kinds(site, sp) or None})
     meta = H.types(ctx, sp.types)
     n_forms = len(battle) + len(look)
     if n_forms:
@@ -459,6 +488,8 @@ def _render_index(ctx, site):
                      if any(k in _entry_avail(site, sp)[0] for _n, sp in site.entries)]},
         {"key": "gen", "label": t("facet_gen"), "options": [(str(g), t("gen_n", n=g)) for g in gens],
          "style": "select"},
+        {"key": "kind", "label": t("facet_kind"), "style": "chips",
+         "options": [(k, t("kind_" + k)) for k in ("baby", "legendary", "mythical")]},
     ]
     bar = H.filter_bar(ctx, "dex", placeholder=t("placeholder"), facets=facets)
     tiles = [_tile(ctx, site, num, sp) for num, sp in site.entries]
@@ -804,7 +835,7 @@ def _area_maps(ctx, rows):
         for r in rows:
             if r["region"] not in members:
                 continue
-            for c in cells.get(r["mapsec"], ()):
+            for c in cells.get(maps.game_section(r["mapsec"]), ()):
                 if c not in spots:
                     spots.append(c)
         if not spots:

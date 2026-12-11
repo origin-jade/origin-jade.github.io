@@ -122,6 +122,7 @@ SECTION_ORDER = (
     "MAPSEC_ROUTE_47",  # Route 47 (77)
     "MAPSEC_ROUTE_48",  # Route 48 (77)
     "MAPSEC_SAFARI_ZONE_GATE",  # Safari-Eingang (78)
+    "MAPSEC_JOHTO_SAFARI_ZONE",  # Safari-Zone in Johto (78, maps.SITE_SECTIONS)
     "MAPSEC_WHIRL_ISLANDS",  # Strudelinseln (92)
     "MAPSEC_TIN_TOWER",  # Glockenturm (99)
     "MAPSEC_SS_AQUA",  # M.S. Aqua (108)
