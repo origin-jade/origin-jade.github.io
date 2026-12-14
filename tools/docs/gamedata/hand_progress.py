@@ -146,8 +146,7 @@ def kanto_to_johto(lang=None):
         "gate": F.map_name("ReceptionGate_hns", lang),
         "route26": F.map_by_id("MAP_ROUTE26NORTH_HNS", lang).display,
         "elm_town": F.map_name("NewBarkTown_Lab_hns", lang),
-        "gate_closed": F.inc_string(gate, "ReceptionGate_Text_JohtoClosed", lang),
-        "gate_oak": F.inc_string(gate, "ReceptionGate_Text_SeeOakFirst", lang),
+        "gate_closed": F.inc_string(gate, "ReceptionGate_Text_JohtoNoPermission", lang),
     }
 
 

@@ -65,6 +65,8 @@ STRINGS = {
         # hubs
         "hub_lead": "Alle {n} Orte in {region} in der Reihenfolge, in der du sie auf der Reise erreichst. "
                     "Zu jedem Ort steht, wie viele verschiedene wilde Pokémon, Trainer und Items es dort gibt.",
+        "hub_map_alt": "Karte von {region}: Klick auf einen Ort öffnet seine Seite",
+        "hub_map_hint": "Fahr über die Karte oder tippe auf einen Ort, um ihn zu öffnen.",
         "hub_placeholder": "Ort suchen …",
         "facet_kind": "Art",
         "group_town": "Städte und Orte",
@@ -248,6 +250,8 @@ STRINGS = {
         "region_tile": "{towns} towns · {routes} routes · {other} other places",
         "hub_lead": "All {n} places of {region} in the order you reach them on your journey. Every place lists "
                     "how many different wild Pokémon, trainers and items it has.",
+        "hub_map_alt": "Map of {region}: click a place to open its page",
+        "hub_map_hint": "Move over the map or tap a place to open it.",
         "hub_placeholder": "Search place …",
         "facet_kind": "Kind",
         "group_town": "Towns and cities",
@@ -542,6 +546,41 @@ def _render_index(ctx):
     ctx.end("".join(body), lead=H.esc(t("index_lead", n=ctx.num(len(locs)))))
 
 
+_MAP_OF = {"kanto": "jk", "johto": "jk", "hoenn": "hoenn"}     # the region map the game shows
+
+
+def _hub_map(ctx, region, locs):
+    """The region map of the game with every place of the region as a link (a cell per spot)."""
+    from gamedata import regionmap
+    from pages import pokedex as PDX
+    rmap = _MAP_OF[region]
+    src = PDX.region_map_asset(ctx, rmap)
+    g = regionmap.grid(rmap)
+    w, h = g["x0"] * 2 + g["cols"] * g["cell"], 160
+    cells = regionmap.cells(rmap)
+    taken, links = set(), []
+    titles = V._titles(ctx.lang)
+    for loc in locs:
+        if loc.mapsec in maps.SITE_SECTIONS or loc.mapsec == "MAPSEC_DYNAMIC":
+            continue
+        url = ctx.url_for("location", loc.key)
+        name = titles.get(loc.key, "")
+        for col, row in cells.get(loc.mapsec, ()):
+            if (col, row) in taken:
+                continue
+            taken.add((col, row))
+            links.append('<a class="rmap-a" href="%s" data-name="%s" style="left:%.3f%%;top:%.3f%%">'
+                         '<span class="sr">%s</span></a>'
+                         % (H.esc(url), H.esc(name), (g["x0"] + col * g["cell"]) * 100.0 / w,
+                            (g["y0"] + row * g["cell"]) * 100.0 / h, H.esc(name)))
+    if not links:
+        return ""
+    return ('<figure class="rmap rmap-nav"><div class="rmap-box"><img src="%s" width="%d" height="%d" alt="%s" '
+            'decoding="async">%s</div><figcaption data-hint="%s">%s</figcaption></figure>'
+            % (src, w * 2, h * 2, H.esc(ctx.t("hub_map_alt", region=ctx.ui("region_" + region))), "".join(links),
+               H.esc(ctx.t("hub_map_hint")), H.esc(ctx.t("hub_map_hint"))))
+
+
 def _render_hub(ctx, region):
     t = ctx.t
     locs = LOC.in_region(region)
@@ -557,7 +596,7 @@ def _render_hub(ctx, region):
             kind, H.section(t("group_" + kind), H.ent_grid([_tile(ctx, l) for l in rl]), id=kind)))
     regions = list(LOC.REGIONS)
     i = regions.index(region)
-    ctx.end(bar + '<div id="places">%s</div>' % "".join(groups),
+    ctx.end(_hub_map(ctx, region, locs) + bar + '<div id="places">%s</div>' % "".join(groups),
             lead=H.esc(t("hub_lead", n=ctx.num(len(locs)), region=ctx.ui("region_" + region))),
             prev="world/" + regions[i - 1] if i else INDEX,
             next="world/" + regions[i + 1] if i + 1 < len(regions) else None)
