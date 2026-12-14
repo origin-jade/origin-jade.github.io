@@ -67,6 +67,53 @@ S = {
                        "Richtig sind:",
         "pz_or": "{a} oder {b}",
         "pz_gifts": "Geschenke",
+        "pz_red": "Rot",
+        "pz_blue": "Blau",
+        "pz_cap_ilex": "Rot 1: hier stehen und Porenta ansprechen. Rot 2: hier stehen, wenn es weitergelaufen ist. Blau: Porenta.",
+        "pz_cap_gr": "Die Schalter in der Reihenfolge 1, 2, 3.",
+        "pz_cap_rh1": "Rot: die Computer mit dem Schalter.",
+        "pz_cap_rh3": "Rot: die beiden Rüpel mit den Passwörtern. Blau: die Tür.",
+        "pz_cap_rock": "Rot 1: vor der Inschrift. Rot 2: hier {move} einsetzen.",
+        "pz_cap_ice": "Gelb: die Felder der Runde, die du laufen musst. Rot: Start und Ziel vor der Inschrift.",
+        "pz_cap_steel": "Rot 1: vor der Inschrift. Rot 2: hier {move} einsetzen.",
+        "pz_sec_vermilion": "Mülleimer in der Arena von Orania City",
+        "pz_vm_1": "In der Arena von {place} öffnen zwei Schalter in den Mülleimern die Stromschranke. Der erste "
+                   "liegt in einem zufälligen Eimer. Der zweite liegt immer in einem direkt angrenzenden Eimer: oben, "
+                   "unten, links oder rechts davon. Greifst du beim zweiten daneben, werden beide neu versteckt.",
+        "pz_sec_saffron": "Teleporter in der Arena von Saffronia City",
+        "pz_sf_1": "In der Arena von {place} bringen dich Teleporter von Raum zu Raum. Der kürzeste Weg zu "
+                   "{leader} führt über {n} Teleporter.",
+        "pz_cap_sf": "Rot: die Teleporter in dieser Reihenfolge betreten. Blau: {leader}.",
+        "pz_sec_seafoam": "Strömung in den Seeschauminseln",
+        "pz_sf2_1": "Auf den unteren Ebenen von {place} reißt dich die Strömung mit. Schieb auf der Ebene darüber "
+                    "mit {strength} zwei Felsbrocken in die Löcher. Sie fallen ins Wasser darunter, und sobald zwei "
+                    "Brocken dort liegen, hört die Strömung auf.",
+        "pz_sec_mansion": "Statuen in der Pokémon-Villa",
+        "pz_ms_1": "Die Statuen in {place} sind Schalter. Jeder Druck öffnet einen Teil der Türen und schließt die "
+                   "anderen, auf allen Etagen zugleich. Probier an jeder Tür, die zu ist, die nächste Statue.",
+        "pz_ms_2": "Der {skey} liegt im Keller. Ohne ihn bleibt die Arena auf der {island} zu.",
+        "pz_cap_ms": "Keller. Rot: der {skey}. Blau: die Statuen.",
+        "pz_sec_cinnabar": "Quiz in der Arena der Zinnoberinsel",
+        "pz_cb_1": "In der Arena der {place} stehen Quizautomaten vor den Türen. Die richtigen Antworten:",
+        "pz_sec_mauville": "Schranken in der Arena von Malvenfroh City",
+        "pz_mv_1": "In der Arena von {place} schalten die Schalter am Boden die Stromschranken um. Jeder Tritt "
+                   "öffnet die geschlossenen und schließt die offenen. Stell dich auf einen Schalter, sobald eine "
+                   "Schranke den Weg versperrt.",
+        "pz_sec_newmauville": "Neu Malvenfroh",
+        "pz_nm_1": "In {place} öffnen der blaue und der grüne Schalter jeweils andere Schranken. Der rote Schalter "
+                   "ganz hinten schaltet den Generator ab.",
+        "pz_sec_ship": "Schiffswrack",
+        "pz_sh_1": "Den {storage} findest du im Kapitänsbüro. Er öffnet den Lagerraum im Untergeschoss.",
+        "pz_sh_2": "Unter Wasser liegt ein verstecktes Deck mit sechs Räumen ({place}). Die Räume 3 und 5 sind offen. "
+                   "Die Schlüssel liegen versteckt im Boden und öffnen jeweils den Raum mit derselben Nummer. In Raum 2 "
+                   "liegt der {scanner}.",
+        "pz_cap_sh": "Rot: der Schlüssel für den Raum mit dieser Nummer. Blau: der {scanner}.",
+        "pz_sec_sootopolis": "Eis in der Arena von Xeneroville",
+        "pz_so_1": "In der Arena von {place} bricht das Eis, wenn du ein Feld zweimal betrittst. Lauf über jedes "
+                   "Eisfeld genau einmal, dann öffnet sich die Treppe.",
+        "pz_sec_skypillar": "Himmelturm",
+        "pz_sp_1": "Über die rissigen Böden der {place} kommst du nur mit dem {bike}. Fahr schnell darüber, sonst "
+                   "fällst du ein Stockwerk tiefer.",
     },
     "en": {
         "pz_lead": "Solutions to the puzzles you can get stuck on in Origin Jade.",
@@ -118,6 +165,52 @@ S = {
                        "The right answers:",
         "pz_or": "{a} or {b}",
         "pz_gifts": "Gifts",
+        "pz_red": "Red",
+        "pz_blue": "Blue",
+        "pz_cap_ilex": "Red 1: stand here and talk to Farfetch'd. Red 2: stand here once it has moved on. Blue: Farfetch'd.",
+        "pz_cap_gr": "The switches in the order 1, 2, 3.",
+        "pz_cap_rh1": "Red: the computers with the switch.",
+        "pz_cap_rh3": "Red: the two Grunts with the passwords. Blue: the door.",
+        "pz_cap_rock": "Red 1: in front of the inscription. Red 2: use {move} here.",
+        "pz_cap_ice": "Yellow: the fields of the lap you have to walk. Red: start and finish in front of the inscription.",
+        "pz_cap_steel": "Red 1: in front of the inscription. Red 2: use {move} here.",
+        "pz_sec_vermilion": "Trash cans in the Vermilion City Gym",
+        "pz_vm_1": "In the Gym of {place}, two switches hidden in the trash cans open the electric barrier. The first "
+                   "one is in a random can. The second one is always in a can right next to it: above, below, left or "
+                   "right of it. If you pick the wrong can for the second, both are hidden again.",
+        "pz_sec_saffron": "Teleporters in the Saffron City Gym",
+        "pz_sf_1": "In the Gym of {place}, teleporters take you from room to room. The shortest way to {leader} uses "
+                   "{n} teleporters.",
+        "pz_cap_sf": "Red: step on the teleporters in this order. Blue: {leader}.",
+        "pz_sec_seafoam": "The current in the Seafoam Islands",
+        "pz_sf2_1": "On the lower floors of {place} the current sweeps you away. On the floor above, push two "
+                    "boulders into the holes with {strength}. They fall into the water below, and once two boulders "
+                    "lie there the current stops.",
+        "pz_sec_mansion": "Statues in the Pokémon Mansion",
+        "pz_ms_1": "The statues in the {place} are switches. Each press opens some of the doors and closes the "
+                   "others, on all floors at once. When a door is closed, try the next statue.",
+        "pz_ms_2": "The {skey} lies in the basement. Without it the Gym on {island} stays locked.",
+        "pz_cap_ms": "Basement. Red: the {skey}. Blue: the statues.",
+        "pz_sec_cinnabar": "Quiz in the Cinnabar Island Gym",
+        "pz_cb_1": "In the Gym on {place}, quiz machines stand in front of the doors. The right answers:",
+        "pz_sec_mauville": "Barriers in the Mauville City Gym",
+        "pz_mv_1": "In the Gym of {place}, the switches on the floor flip the electric barriers. Each step on one "
+                   "opens the closed barriers and closes the open ones. Step on a switch whenever a barrier blocks "
+                   "your way.",
+        "pz_sec_newmauville": "New Mauville",
+        "pz_nm_1": "In {place} the blue and the green switch each open different barriers. The red switch at the "
+                   "far end turns the generator off.",
+        "pz_sec_ship": "Abandoned Ship",
+        "pz_sh_1": "The {storage} is in the captain's office. It opens the storage room on the lower deck.",
+        "pz_sh_2": "Under water there is a hidden deck with six rooms ({place}). Rooms 3 and 5 are open. The keys "
+                   "lie hidden in the floor and each opens the room with the same number. Room 2 holds the {scanner}.",
+        "pz_cap_sh": "Red: the key for the room with this number. Blue: the {scanner}.",
+        "pz_sec_sootopolis": "Ice in the Sootopolis City Gym",
+        "pz_so_1": "In the Gym of {place} the ice breaks when you step on a tile twice. Walk over every ice tile "
+                   "exactly once and the stairs open.",
+        "pz_sec_skypillar": "Sky Pillar",
+        "pz_sp_1": "You can only cross the cracked floors of {place} on the {bike}. Ride over them fast, or you "
+                   "fall down a floor.",
     },
 }
 
@@ -344,19 +437,194 @@ def _dragon(ctx):
     return out
 
 
+# ------------------------------------------------------------------ pictures
+def _fig(ctx, name, img, caption):
+    from gamedata import puzzlemap as PM
+    url = PM.save(ctx, name, img)
+    return '<figure class="pz-fig">%s<figcaption>%s</figcaption></figure>' % (
+        H.img(url, img.width // 2, img.height // 2, None, ""), caption)
+
+
+def _obj(map_dir, script):
+    es = [e for e in _json("data/maps/%s/map.json" % map_dir)["object_events"] if e.get("script") == script]
+    if len(es) != 1:
+        raise ValueError("puzzles: %s not found once in %s" % (script, map_dir))
+    return es[0]["x"], es[0]["y"]
+
+
+def _bgs(map_dir, script):
+    return [(e["x"], e["y"]) for e in _json("data/maps/%s/map.json" % map_dir).get("bg_events", [])
+            if e.get("script") == script]
+
+
+def _regice_path():
+    body = F.require(BRAILLE, r"sRegicePathCoords\[\]\[2\] =\s*\{(.*?)\};", re.M | re.S).group(1)
+    return [(int(x), int(y)) for x, y in re.findall(r"\{\s*(\d+),\s*(\d+)\s*\}", body)]
+
+
+def _pics_johto(ctx):
+    from gamedata import puzzlemap as PM
+    t = ctx.t
+    R, B = PM.MARK, PM.MARK2
+    pics = {}
+    bird = _obj("IlexForest_hns", "IlexForest_EventScript_Farfetchd_1A")
+    pics["ilex"] = _fig(ctx, "ilex", PM.draw("IlexForest_hns", [
+        (bird[0], bird[1], "", B), (33, 51, "", B), (bird[0], bird[1] - 1, 1, R), (34, 51, 2, R)],
+        crop=(24, 38, 45, 53)), H.esc(t("pz_cap_ilex")))
+    sw = {int(re.search(r"Panel(\d)$", e["script"]).group(1)): (e["x"], e["y"])
+          for e in _json(GR + "map.json")["bg_events"] if re.search(r"Panel\d$", e.get("script", ""))}
+    pics["goldenrod"] = _fig(ctx, "goldenrod", PM.draw("GoldenrodCity_UndergroundSwitches_hns", [
+        (sw[3][0], sw[3][1], 1, R), (sw[2][0], sw[2][1], 2, R), (sw[1][0], sw[1][1], 3, R)], crop=(0, 0, 35, 17)),
+        H.esc(t("pz_cap_gr")))
+    pcs = _bgs("RocketHideout_B1F_hns", "RocketHideout_B1F_EventScript_Switch")
+    if not pcs:
+        raise ValueError("puzzles: Rocket hideout switch missing")
+    pics["rocket1"] = _fig(ctx, "rocket-b1f", PM.draw("RocketHideout_B1F_hns", [(x, y, "", R) for x, y in pcs],
+                                                       crop=(20, 0, 48, 22)), H.esc(t("pz_cap_rh1")))
+    g1 = _obj("RocketHideout_B3F_hns", "RocketHideout_B3F_EventScript_GruntF5")
+    g2 = _obj("RocketHideout_B3F_hns", "RocketHideout_B3F_EventScript_Eto")
+    door = re.search(r"setmetatile (\d+), (\d+),", _label(RH3 + "scripts.inc", "RocketHideout_B3F_EventScript_OpenDoor"))
+    pics["rocket3"] = _fig(ctx, "rocket-b3f", PM.draw("RocketHideout_B3F_hns", [
+        (g1[0], g1[1], 1, R), (g2[0], g2[1], 2, R), (int(door.group(1)), int(door.group(2)), "", B)]),
+        H.esc(t("pz_cap_rh3")))
+    rs = U.move(ctx, "MOVE_ROCK_SMASH")
+    fl = U.move(ctx, "MOVE_FLASH")
+    pics["rock"] = _fig(ctx, "regirock", PM.draw("DesertRuins", [(8, 21, 1, R), (6, 23, 2, R)],
+                                                 path=[(8, 21), (6, 21), (6, 23)], crop=(1, 15, 15, 29)),
+                        U.fmt(ctx, "pz_cap_rock", move=rs))
+    lap = _regice_path()
+    if len(lap) != 36:
+        raise ValueError("puzzles: the Regice lap has %d fields" % len(lap))
+    pics["ice"] = _fig(ctx, "regice", PM.draw("IslandCave", [(8, 21, "", R)], tiles=lap,
+                                              crop=(1, 15, 15, 32)), H.esc(t("pz_cap_ice")))
+    pics["steel"] = _fig(ctx, "registeel", PM.draw("AncientTomb", [(8, 21, 1, R), (8, 25, 2, R)],
+                                                   path=[(8, 21), (8, 25)], crop=(1, 15, 15, 29)),
+                         U.fmt(ctx, "pz_cap_steel", move=fl))
+    return pics
+
+
+# ------------------------------------------------------------------ Kanto and Hoenn
+def _yes_no_quiz(ctx, rel, label_fmt, n):
+    """Questions of a YES/NO quiz whose script jumps to ...Correct / ...Incorrect."""
+    out = []
+    for i in range(1, n + 1):
+        body = _label(rel, label_fmt % i)
+        m = re.search(r"\tmsgbox (\w+), MSGBOX_YESNO\n\tgoto_if_eq VAR_RESULT, YES, \w+?(Correct|Incorrect)\n", body)
+        if not m:
+            raise ValueError("puzzles: quiz %s changed" % (label_fmt % i))
+        yes = m.group(2) == "Correct"
+        out.append("%s %s" % (U.quote(ctx, _game_text(ctx, rel, m.group(1))),
+                              U.b(H.esc(ctx.t("pz_yes" if yes else "pz_no")))))
+    return out
+
+
+def _kanto_hoenn(ctx):
+    from gamedata import puzzlemap as PM
+    t = ctx.t
+    R, B = PM.MARK, PM.MARK2
+    secs = {}
+
+    # Vermilion: the first switch random, the second one next to it (+-1, +-5 in a 5 x 3 grid)
+    fs = "src/field_specials.c"
+    F.require(fs, r"void SetVermilionTrashCans\(void\)\n\{\n\s*u16 idx = \(Random\(\) % 15\) \+ 1;")
+    body = F.require(fs, r"void SetVermilionTrashCans\(void\)\n\{\n((?:.*\n)*?)\}\n").group(1)
+    if set(re.findall(r"gSpecialVar_0x8005 ([+-])= (\d+);", body)) != {("+", "1"), ("-", "1"), ("+", "5"), ("-", "5")}:
+        raise ValueError("puzzles: Vermilion trash cans changed")
+    vg = "data/maps/VermilionCity_Gym_Frlg/scripts.inc"
+    if "special SetVermilionTrashCans" not in _label(vg, "VermilionCity_Gym_EventScript_TrySwitchTwo"):
+        raise ValueError("puzzles: Vermilion trash cans no longer reset")
+    secs["vermilion"] = U.prose(ctx, "pz_vm_1", place=U.place(ctx, "VermilionCity_Gym_Frlg"))
+
+    # Saffron: computed route over the teleporters
+    sab = _obj("SaffronCity_Gym_Frlg", "SaffronCity_Gym_EventScript_Sabrina")
+    entry = _json("data/maps/SaffronCity_Gym_Frlg/map.json")["warp_events"][0]
+    route = PM.teleport_route("SaffronCity_Gym_Frlg", "MAP_SAFFRON_CITY_GYM", (entry["x"] + 1, entry["y"] - 1),
+                              (sab[0], sab[1] + 1))
+    leader = U.trainer(ctx, "TRAINER_LEADER_SABRINA")
+    img = PM.draw("SaffronCity_Gym_Frlg", [(x, y, i + 1, R) for i, (x, y, _, _) in enumerate(route)]
+                  + [(sab[0], sab[1], "", B)])
+    secs["saffron"] = U.prose(ctx, "pz_sf_1", place=U.place(ctx, "SaffronCity_Gym_Frlg"), leader=leader,
+                              n=len(route)) + _fig(ctx, "saffron-gym", img, U.fmt(ctx, "pz_cap_sf", leader=leader))
+
+    # Seafoam: two boulders in each pool stop the current
+    for fl in ("B3F", "B4F"):
+        F.require("data/maps/SeafoamIslands_%s_Frlg/scripts.inc" % fl,
+                  r"call_if_eq NUM_BOULDERS_PRESENT, 2, SeafoamIslands_%s_EventScript_StoppedCurrent" % fl)
+    secs["seafoam"] = U.prose(ctx, "pz_sf2_1", place=U.place(ctx, "SeafoamIslands_B3F_Frlg"),
+                              strength=U.move(ctx, "MOVE_STRENGTH"))
+
+    # Pokémon Mansion: one switch state for all floors, the Secret Key in the basement
+    for fl in ("1F", "2F", "3F", "B1F"):
+        F.require("data/maps/PokemonMansion_%s_Frlg/scripts.inc" % fl,
+                  r"call_if_set FLAG_POKEMON_MANSION_SWITCH_STATE, PokemonMansion_EventScript_PressSwitch_%s" % fl)
+    F.require("data/maps/CinnabarIsland_Frlg/scripts.inc",
+              r"goto_if_set FLAG_HIDE_POKEMON_MANSION_B1F_SECRET_KEY, CinnabarIsland_EventScript_UnlockGym")
+    keypos = [(e["x"], e["y"]) for e in _json("data/maps/PokemonMansion_B1F_Frlg/map.json")["object_events"]
+              if e.get("flag") == "FLAG_HIDE_POKEMON_MANSION_B1F_SECRET_KEY"]
+    statues = _bgs("PokemonMansion_B1F_Frlg", "PokemonMansion_B1F_EventScript_Statue")
+    if len(keypos) != 1 or not statues:
+        raise ValueError("puzzles: Pokémon Mansion basement changed")
+    key = U.item(ctx, "ITEM_SECRET_KEY")
+    img = PM.draw("PokemonMansion_B1F_Frlg", [(keypos[0][0], keypos[0][1], "", R)] + [(x, y, "", B) for x, y in statues])
+    secs["mansion"] = (U.prose(ctx, "pz_ms_1", "pz_ms_2", place=U.place(ctx, "PokemonMansion_1F_Frlg"), skey=key,
+                               island=U.place(ctx, "CinnabarIsland_Frlg"))
+                       + _fig(ctx, "mansion-b1f", img, U.fmt(ctx, "pz_cap_ms", skey=key)))
+
+    # Cinnabar: the six quiz machines
+    qs = _yes_no_quiz(ctx, "data/maps/CinnabarIsland_Gym_Frlg/scripts.inc", "CinnabarIsland_Gym_EventScript_Quiz%d", 6)
+    secs["cinnabar"] = H.prose(U.p(ctx, "pz_cb_1", place=U.place(ctx, "CinnabarIsland_Frlg")) + H.ul(qs))
+
+    # Mauville Gym and New Mauville
+    for n in range(1, 5):
+        F.require("data/maps/MauvilleCity_Gym/scripts.inc",
+                  r"MauvilleCity_Gym_EventScript_Switch%dPressed::\n(?:.*\n){0,2}\tspecial MauvilleGymPressSwitch" % n)
+    secs["mauville"] = U.prose(ctx, "pz_mv_1", place=U.place(ctx, "MauvilleCity_Gym"))
+    nm = "data/maps/NewMauville_Inside/scripts.inc"
+    if "setvar VAR_NEW_MAUVILLE_STATE, 2" not in _label(nm, "NewMauville_Inside_EventScript_RedButton"):
+        raise ValueError("puzzles: New Mauville red button changed")
+    secs["newmauville"] = U.prose(ctx, "pz_nm_1", place=U.place(ctx, "NewMauville_Inside"))
+
+    # Abandoned Ship: storage key, then the hidden deck
+    F.require("data/maps/AbandonedShip_CaptainsOffice/map.json", r'"trainer_sight_or_berry_tree_id": "ITEM_STORAGE_KEY"')
+    F.require("data/maps/AbandonedShip_Corridors_B1F/scripts.inc", r"checkitem ITEM_STORAGE_KEY")
+    cor = F.raw("data/maps/AbandonedShip_HiddenFloorCorridors/scripts.inc")
+    if sorted(set(re.findall(r"checkitem ITEM_KEY_TO_ROOM_(\d)", cor))) != ["1", "2", "4", "6"]:
+        raise ValueError("puzzles: the locked rooms of the Abandoned Ship changed")
+    rooms = _json("data/maps/AbandonedShip_HiddenFloorRooms/map.json")
+    keys = [(e["x"], e["y"], re.search(r"(\d)$", e["item"]).group(1)) for e in rooms.get("bg_events", [])
+            if e.get("type") == "hidden_item" and e.get("item", "").startswith("ITEM_KEY_TO_ROOM_")]
+    scan = [(e["x"], e["y"]) for e in rooms["object_events"] if e.get("trainer_sight_or_berry_tree_id") == "ITEM_SCANNER"]
+    if len(keys) != 4 or len(scan) != 1:
+        raise ValueError("puzzles: keys of the Abandoned Ship changed")
+    scanner = U.item(ctx, "ITEM_SCANNER")
+    img = PM.draw("AbandonedShip_HiddenFloorRooms", [(x, y, n, R) for x, y, n in keys] + [(scan[0][0], scan[0][1], "", B)])
+    secs["ship"] = (U.prose(ctx, "pz_sh_1", "pz_sh_2", storage=U.item(ctx, "ITEM_STORAGE_KEY"),
+                            scanner=scanner,
+                            place=U.place(ctx, "AbandonedShip_HiddenFloorRooms"))
+                    + _fig(ctx, "abandoned-ship", img, U.fmt(ctx, "pz_cap_sh", scanner=scanner)))
+
+    # Sootopolis and Sky Pillar
+    F.require("data/maps/SootopolisCity_Gym_1F/scripts.inc", r"special SetSootopolisGymCrackedIceMetatiles")
+    secs["sootopolis"] = U.prose(ctx, "pz_so_1", place=U.place(ctx, "SootopolisCity_Gym_1F"))
+    secs["skypillar"] = U.prose(ctx, "pz_sp_1", place=U.place(ctx, "SkyPillar_3F"), bike=U.item(ctx, "ITEM_MACH_BIKE"))
+    return secs
+
+
 def render(ctx):
     t = ctx.t
     ctx.begin(PATH)
     out = []
+    pics = _pics_johto(ctx)
 
     _check_ilex()
     out.append(H.section(t("pz_sec_ilex"), U.prose(
-        ctx, "pz_ilex_1", "pz_ilex_2", mon=U.species(ctx, "SPECIES_FARFETCHD"), place=U.place(ctx, "IlexForest_hns")),
-        id="ilex"))
+        ctx, "pz_ilex_1", "pz_ilex_2", mon=U.species(ctx, "SPECIES_FARFETCHD"), place=U.place(ctx, "IlexForest_hns"))
+        + pics["ilex"], id="ilex"))
 
     _check_goldenrod()
     out.append(H.section(t("pz_sec_goldenrod"), U.prose(
-        ctx, "pz_gr_1", "pz_gr_2", place=U.place(ctx, "GoldenrodCity_UndergroundSwitches_hns")), id="goldenrod"))
+        ctx, "pz_gr_1", "pz_gr_2", place=U.place(ctx, "GoldenrodCity_UndergroundSwitches_hns")) + pics["goldenrod"],
+        id="goldenrod"))
 
     prize, qs = _radio(ctx)
     out.append(H.section(t("pz_sec_radio"), H.prose(
@@ -381,7 +649,7 @@ def render(ctx):
     a, b = _check_rocket()
     out.append(H.section(t("pz_sec_rocket"), U.prose(
         ctx, "pz_rh_1", "pz_rh_2", place=U.place(ctx, "RocketHideout_B1F_hns"),
-        a=U.trainer(ctx, a, t("pz_grunt_f")), b=U.trainer(ctx, b)), id="rocket"))
+        a=U.trainer(ctx, a, t("pz_grunt_f")), b=U.trainer(ctx, b)) + pics["rocket1"] + pics["rocket3"], id="rocket"))
 
     qs = _dragon(ctx)
     out.append(H.section(t("pz_sec_dragon"), H.prose(
@@ -396,9 +664,14 @@ def render(ctx):
              U.fmt(ctx, "pz_regi_steel", mon=U.species(ctx, "SPECIES_REGISTEEL"), place=U.place(ctx, "AncientTomb"),
                    move=U.move(ctx, "MOVE_FLASH"))]
     intro = U.fmt(ctx, "pz_regi_0", legendaries=U.page(ctx, "guides/legendaries", t("pz_legendaries")))
-    out.append(H.section(t("pz_sec_regi"), H.prose("<p>%s</p>" % intro + H.ul(lines)), id="regi"))
+    out.append(H.section(t("pz_sec_regi"), H.prose("<p>%s</p>" % intro + H.ul(lines))
+                         + pics["rock"] + pics["ice"] + pics["steel"], id="regi"))
+    for key, body in _kanto_hoenn(ctx).items():
+        out.append(H.section(t("pz_sec_" + key), body, id=key))
 
     # in the order the player meets them
-    order = ("alph", "ilex", "radio", "rocket", "goldenrod", "dragon", "regi")
+    order = ("alph", "ilex", "radio", "rocket", "goldenrod", "dragon",
+             "vermilion", "saffron", "seafoam", "mansion", "cinnabar",
+             "mauville", "newmauville", "ship", "regi", "sootopolis", "skypillar")
     out.sort(key=lambda sec: order.index(re.search(r'id="([\w-]+)"', sec).group(1)))
     ctx.end("".join(out), lead=H.esc(t("pz_lead")), outline=False, cls="no-tabs")

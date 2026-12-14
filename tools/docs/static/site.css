@@ -692,3 +692,6 @@ summary.tr-h:hover { background: var(--jade-tint); }
   .tabs .tab[hidden] { display: block !important; }
   .sectabs { display: none; } .is-tabbed > .sec[hidden] { display: block !important; } .is-tabbed > .sec > h2 { display: block; }
 }
+.pz-fig { margin: .75rem 0 1.25rem; }
+.pz-fig img { display: block; border-radius: 6px; }
+.pz-fig figcaption { margin-top: .35rem; font-size: .875rem; color: var(--muted); }
