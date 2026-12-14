@@ -83,6 +83,7 @@ UI = {
     "filter_text": ("Liste durchsuchen", "Search this list"),
     "filter_placeholder": ("Filtern …", "Filter …"),
     "filter_all": ("Alle", "All"),
+    "filter_picked": ("{n} gewählt", "{n} selected"),
     "filter_count": ("{shown} von {total}", "{shown} of {total}"),
     "filter_none": ("Kein Eintrag passt zu diesem Filter.", "Nothing matches this filter."),
     "filter_reset": ("Zurücksetzen", "Reset"),
@@ -225,7 +226,7 @@ SITEMAP = {
 # Strings site.js needs (injected into assets/site.js at build time).
 JS_KEYS = ("search", "search_placeholder", "search_hint", "search_none", "search_loading", "search_failed",
            "search_results", "search_more", "search_keys_move", "search_keys_open", "search_keys_close",
-           "close", "menu", "menu_close", "filter_count", "filter_none", "fold_all", "unfold_all",
+           "close", "menu", "menu_close", "filter_all", "filter_picked", "filter_count", "filter_none", "fold_all", "unfold_all",
            "kind_species", "kind_move", "kind_ability", "kind_item", "kind_location", "kind_trainer", "kind_page")
 
 
