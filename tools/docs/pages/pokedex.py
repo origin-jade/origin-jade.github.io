@@ -823,6 +823,25 @@ def _links(ctx, ids):
 _REGION_MAPS = set()
 
 
+def region_map_asset(ctx, region):
+    """URL of the region map picture (written once per build language)."""
+    from gamedata import regionmap
+    if (ctx.lang, region) not in _REGION_MAPS:
+        _REGION_MAPS.add((ctx.lang, region))
+        from PIL import Image
+        import os
+        from gamedata import maprender
+        im = regionmap.render(region)
+        # three times the size with hard pixels, so the browser can scale it down smoothly;
+        # saved without a transparent colour: every colour of the map is part of the picture
+        im = im.resize((im.width * 3, im.height * 3), Image.NEAREST)
+        rel = "assets/regionmap/%s.png" % region
+        os.makedirs(os.path.dirname(ctx._path(rel)), exist_ok=True)
+        maprender.save_png(im, ctx._path(rel))
+        ctx.written_assets.add(rel)
+    return ctx.asset("regionmap", region)
+
+
 def _area_maps(ctx, rows):
     """The region maps with the places of the wild rows lit up, as the Pokédex of the game
     shows them. Places without a spot on a region map are left out."""
@@ -840,19 +859,7 @@ def _area_maps(ctx, rows):
                     spots.append(c)
         if not spots:
             continue
-        if (ctx.lang, region) not in _REGION_MAPS:
-            _REGION_MAPS.add((ctx.lang, region))
-            from PIL import Image
-            im = regionmap.render(region)
-            # three times the size with hard pixels, so the browser can scale it down smoothly
-            im = im.resize((im.width * 3, im.height * 3), Image.NEAREST)
-            # saved without a transparent colour: every colour of the map is part of the picture
-            import os
-            from gamedata import maprender
-            rel = "assets/regionmap/%s.png" % region
-            os.makedirs(os.path.dirname(ctx._path(rel)), exist_ok=True)
-            maprender.save_png(im, ctx._path(rel))
-            ctx.written_assets.add(rel)
+        src = region_map_asset(ctx, region)
         g = regionmap.grid(region)
         w, h = g["x0"] * 2 + g["cols"] * g["cell"], 160
         marks = "".join('<i style="left:%.3f%%;top:%.3f%%"></i>'
@@ -861,7 +868,7 @@ def _area_maps(ctx, rows):
         name = ctx.t("area_jk") if region == "jk" else ctx.ui("region_" + region)
         out.append('<figure class="rmap"><div class="rmap-box"><img src="%s" width="%d" height="%d" '
                    'alt="%s" loading="lazy" decoding="async">%s</div><figcaption>%s</figcaption></figure>'
-                   % (ctx.asset("regionmap", region), w * 2, h * 2, H.esc(ctx.t("area_alt", region=name)), marks,
+                   % (src, w * 2, h * 2, H.esc(ctx.t("area_alt", region=name)), marks,
                       H.esc(name)))
     return '<div class="rmaps">%s</div>' % "".join(out) if out else ""
 

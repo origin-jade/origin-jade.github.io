@@ -626,6 +626,10 @@ a.ent:hover { background: var(--jade-tint); box-shadow: none; }
 .letters:has(+ .is-filtered) { display: none; }
 .letters + .is-filtered > [data-group] > .sub > h3 { display: none; }
 .letters + .is-filtered > [data-group] > .sub { margin-top: 0; }
+.rmap-nav { max-width: 40rem; margin: 0 0 1.5rem; }
+.rmap-a { position: absolute; width: 3.3334%; height: 5%; border-radius: 25%; }
+.rmap-a:hover, .rmap-a:focus-visible, .rmap-a.is-hot { background: rgb(255 59 48 / .75); box-shadow: 0 0 0 1px #fff inset; outline: none; }
+.rmap-nav figcaption { min-height: 1.4em; }
 .sectabs { margin: 0 0 1.25rem; }
 .sectabs button { height: 2.25rem; }
 .is-tabbed > .sec { margin-top: 0; }

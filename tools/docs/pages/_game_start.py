@@ -65,8 +65,7 @@ S = {
                       "eigene Liga und einen eigenen Titel. Der Abspann läuft nach dem ersten Titel in Hoenn.",
         "st_q_johto": "Die Wache am Tor von Route 22 lässt mich nicht nach Johto – warum?",
         "st_a_johto": "Der Weg öffnet sich erst nach dem Titel in Kanto. Danach bittet dich Prof. Eich in sein Labor in {oak_lab} und gibt dir den {gs_ball}. Erst dann lässt dich die Wache im Tor am Ende von {route22} durch; von dort geht es über {route26} nach {elm_town}, wo Prof. Lind den {gs_ball} entgegennimmt.",
-        "st_a_johto_2": "Vor dem Titel sagt die Wache: {closed} Nach dem Titel, aber ohne den Besuch bei Prof. Eich: "
-                        "{oak}",
+        "st_a_johto_2": "Bis dahin sagt die Wache nur: {closed}",
         "st_q_hoenn": "Ich bin Champ von Johto, komme aber nicht nach Hoenn – was fehlt?",
         "st_a_hoenn": "Dir fehlt das {ticket}. Geh nach dem Titel in Prof. Eichs Labor in {oak_lab}: Dort wartet {troy} und gibt es dir. Das Schiff nach Hoenn fährt in {vermilion} und {olivine} ab. Die erste Fahrt endet auf {route104}, danach geht es zu Prof. Birk nach {birch}.",
         "st_a_hoenn_2": "Ohne Ticket sagt der Matrose: {no_ticket} Spätere Fahrten gehen direkt nach {slateport} "
@@ -196,8 +195,7 @@ S = {
                       "own League and its own title. The credits roll after the first title in Hoenn.",
         "st_q_johto": "The guard at the Route 22 gate will not let me through to Johto – why?",
         "st_a_johto": "The way only opens after the title in Kanto. Then Prof. Oak asks you to his lab in {oak_lab} and gives you the {gs_ball}. Only then does the guard in the gate at the end of {route22} let you through; from there {route26} leads to {elm_town}, where Prof. Elm takes the {gs_ball}.",
-        "st_a_johto_2": "Before the title the guard says: {closed} After the title, but without the visit to "
-                        "Prof. Oak: {oak}",
+        "st_a_johto_2": "Until then the guard only says: {closed}",
         "st_q_hoenn": "I am Champion of Johto but cannot travel to Hoenn – what is missing?",
         "st_a_hoenn": "You are missing the {ticket}. After the title, go to Prof. Oak's lab in {oak_lab}: {troy} is waiting there and gives it to you. The ship to Hoenn leaves from {vermilion} and {olivine}. The first crossing ends on {route104}; from there you go to Prof. Birch in {birch}.",
         "st_a_hoenn_2": "Without a ticket the sailor says: {no_ticket} Later crossings go straight to {slateport} "
@@ -381,7 +379,7 @@ def _faq(ctx):
         (t("st_q_johto"),
          U.p(ctx, "st_a_johto", oak_lab=lab, gs_ball=U.item(ctx, "ITEM_GS_BALL"), route22=U.place(ctx, "MAP_ROUTE22"),
              route26=U.place(ctx, "MAP_ROUTE26NORTH_HNS"), elm_town=U.place(ctx, "NewBarkTown_Lab_hns"))
-         + U.p(ctx, "st_a_johto_2", closed=U.quote(ctx, k2j["gate_closed"]), oak=U.quote(ctx, k2j["gate_oak"]))),
+         + U.p(ctx, "st_a_johto_2", closed=U.quote(ctx, k2j["gate_closed"]))),
         (t("st_q_hoenn"),
          U.p(ctx, "st_a_hoenn", oak_lab=lab, troy=troy, ticket=ticket, vermilion=vermilion, olivine=olivine,
              route104=U.place(ctx, "MAP_ROUTE104"), birch=U.place(ctx, "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB"))
