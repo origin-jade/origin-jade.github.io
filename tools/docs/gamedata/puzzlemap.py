@@ -47,6 +47,32 @@ def _area(grid, x, y):
     return frozenset(seen)
 
 
+def reach(map_dir, start, blocked=(), grid=None):
+    """Set of blocks the player can walk to from `start` (blocks in `blocked` are taken as walls)."""
+    grid = grid or collision(map_dir)
+    stop = set(blocked)
+    h, w = len(grid), len(grid[0])
+    seen = {tuple(start)}
+    q = deque([tuple(start)])
+    while q:
+        a, b = q.popleft()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (a + dx, b + dy)
+            if 0 <= n[0] < w and 0 <= n[1] < h and not grid[n[1]][n[0]] and n not in stop and n not in seen:
+                seen.add(n)
+                q.append(n)
+    return seen
+
+
+def objects(map_dir):
+    """Blocks taken by object events (people, items, trees)."""
+    return {(e["x"], e["y"]) for e in _map_json(map_dir)["object_events"]}
+
+
+def warps(map_dir):
+    return _map_json(map_dir)["warp_events"]
+
+
 def teleport_route(map_dir, const, start, goal):
     """Shortest list of warp pads (x, y, arrival x, arrival y) from tile `start` to tile `goal`
     over the warps of the map that lead into the same map (`const`, its MAP_ constant). ValueError when there is none."""
