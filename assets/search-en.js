@@ -1724,7 +1724,6 @@ window.OJ_SEARCH={lang:"en",kinds:["species", "move", "ability", "item", "locati
 ["Steel Gem",3,"data/items/steel-gem.html","","item/steel_gem.png","Items"],
 ["Sticky Barb",3,"data/items/sticky-barb.html","","item/sticky_barb.png","Items"],
 ["Storage Key",3,"data/items/storage-key.html","","item/storage_key.png","Key Items"],
-["Strange Souvenir",3,"data/items/strange-souvenir.html","","item/strange_souvenir.png","Items"],
 ["Sun Stone",3,"data/items/sun-stone.html","","item/sun_stone.png","Items"],
 ["Super Lure",3,"data/items/super-lure.html","","item/super_lure.png","Items"],
 ["Super Potion",3,"data/items/super-potion.html","","item/super_potion.png","Medicine"],

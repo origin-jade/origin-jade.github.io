@@ -633,6 +633,21 @@
   openHash();
   window.addEventListener("hashchange", openHash);
 
+  /* ---- clickable region maps: light up every spot of a place and name it ---- */
+  $$(".rmap-nav").forEach(function (fig) {
+    var cap = $("figcaption", fig), hint = cap ? cap.getAttribute("data-hint") : "";
+    var spots = $$(".rmap-a", fig);
+    function hot(name) {
+      spots.forEach(function (a) { a.classList.toggle("is-hot", !!name && a.getAttribute("data-name") === name); });
+      if (cap) cap.textContent = name || hint;
+    }
+    spots.forEach(function (a) {
+      a.addEventListener("mouseenter", function () { hot(a.getAttribute("data-name")); });
+      a.addEventListener("focus", function () { hot(a.getAttribute("data-name")); });
+    });
+    fig.addEventListener("mouseleave", function () { hot(""); });
+  });
+
   /* ---- visit counter: total of the whole site, shown small in the footer ---- */
   $$("[data-visits]").forEach(function (box) {
     if (!window.fetch) return;
