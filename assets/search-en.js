@@ -3347,6 +3347,7 @@ window.OJ_SEARCH={lang:"en",kinds:["species", "move", "ability", "item", "locati
 ["Gifts & in-game trades",6,"guides/gifts.html"],
 ["Completing the Pokédex",6,"guides/completion.html"],
 ["Key items",6,"guides/keyitems.html"],
+["Puzzles",6,"guides/puzzles.html"],
 ["Home",6,"index.html","home overview origin jade guide"],
 ["Items",6,"data/items/index.html"],
 ["TMs & HMs",6,"data/tms.html"],
