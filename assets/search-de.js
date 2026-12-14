@@ -1683,7 +1683,6 @@ window.OJ_SEARCH={lang:"de",kinds:["species", "move", "ability", "item", "locati
 ["Silberstaub",3,"data/items/silver-powder.html","","item/silver_powder.png","Items"],
 ["Silph Scope",3,"data/items/silph-scope.html","","item/silph_scope.png","Basis Items"],
 ["Sinelbeere",3,"data/items/oran-berry.html","","item/oran_berry.png","Beeren"],
-["Skurriloskulptur",3,"data/items/strange-souvenir.html","","item/strange_souvenir.png","Items"],
 ["Solo-Minze",3,"data/items/lonely-mint.html","","item/lonely_mint.png","Items"],
 ["Sonderbonbon",3,"data/items/rare-candy.html","","item/rare_candy.png","Medizin"],
 ["Sonnenstein",3,"data/items/sun-stone.html","","item/sun_stone.png","Items"],
