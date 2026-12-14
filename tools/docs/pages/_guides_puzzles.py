@@ -7,6 +7,7 @@ Every sentence that describes a solution is pinned with F.require, so a change i
 stops the build.
 """
 import json
+from collections import deque
 import os
 import re
 
@@ -52,10 +53,13 @@ S = {
         "pz_legendaries": "Legendäre Pokémon",
         "pz_grunt_f": "die Rüpelin",
         "pz_sec_ilex": "Porenta im Steineichenwald",
-        "pz_ilex_1": "Das {mon} im {place} läuft vor dir weg. Sprich es an seinem Startplatz von oben an. Es läuft "
-                     "dann ein Stück nach links unten. Sprich es dort von unten oder von rechts an, und es läuft "
-                     "zurück zum Lehrling.",
-        "pz_ilex_2": "Ist es woandershin gelaufen, sprich es wieder von oben an. So kommt es zum Startplatz zurück.",
+        "pz_ilex_1": "Das {mon} im {place} versperrt einen schmalen Gang und läuft vor dir weg. So bringst du es "
+                     "zurück zum Lehrling:",
+        "pz_ilex_s1": "Sprich es von unten an (1). Es läuft nach oben weg.",
+        "pz_ilex_s2": "Geh ihm nach und sprich es von oben an (2). Es läuft zurück zu seinem Startplatz.",
+        "pz_ilex_s3": "Jetzt stehst du oberhalb. Sprich es dort von oben an (3). Es läuft nach links unten.",
+        "pz_ilex_s4": "Sprich es dort von unten an (4). Es läuft zum Lehrling.",
+        "pz_ilex_2": "Ist es woandershin gelaufen, sprich es von oben an. So kommt es wieder zum Startplatz zurück.",
         "pz_sec_radio": "Quiz im Radioturm",
         "pz_radio_1": "Die Dame am Empfang des Radioturms in {place} stellt fünf Fragen. Wer alle richtig beantwortet, bekommt "
                       "den {item}. Die richtigen Antworten:",
@@ -69,7 +73,7 @@ S = {
         "pz_gifts": "Geschenke",
         "pz_red": "Rot",
         "pz_blue": "Blau",
-        "pz_cap_ilex": "Rot 1: hier stehen und Porenta ansprechen. Rot 2: hier stehen, wenn es weitergelaufen ist. Blau: Porenta.",
+        "pz_cap_ilex": "Rot: hier stehen und Porenta ansprechen, in der Reihenfolge 1 bis 4. Blau: wo Porenta dabei steht.",
         "pz_cap_gr": "Die Schalter in der Reihenfolge 1, 2, 3.",
         "pz_cap_rh1": "Rot: die Computer mit dem Schalter.",
         "pz_cap_rh3": "Rot: die beiden Rüpel mit den Passwörtern. Blau: die Tür.",
@@ -149,11 +153,13 @@ S = {
         "pz_legendaries": "Legendary Pokémon",
         "pz_grunt_f": "the female Grunt",
         "pz_sec_ilex": "Farfetch'd in Ilex Forest",
-        "pz_ilex_1": "The {mon} in {place} runs away from you. Talk to it at its starting spot from above. It then "
-                     "walks a bit down and to the left. Talk to it there from below or from the right and it "
-                     "walks back to the apprentice.",
-        "pz_ilex_2": "If it ran off somewhere else, talk to it from above again. That way it comes back to its "
-                     "starting spot.",
+        "pz_ilex_1": "The {mon} in {place} blocks a narrow path and runs away from you. This is how you get it "
+                     "back to the apprentice:",
+        "pz_ilex_s1": "Talk to it from below (1). It runs off upwards.",
+        "pz_ilex_s2": "Follow it and talk to it from above (2). It runs back to its starting spot.",
+        "pz_ilex_s3": "Now you are above it. Talk to it from above there (3). It runs down and to the left.",
+        "pz_ilex_s4": "Talk to it from below there (4). It runs to the apprentice.",
+        "pz_ilex_2": "If it ran off somewhere else, talk to it from above. That way it comes back to its starting spot.",
         "pz_sec_radio": "Radio Tower quiz",
         "pz_radio_1": "The receptionist of the Radio Tower in {place} asks five questions. Answer all of them correctly and you get "
                       "the {item}. The right answers:",
@@ -167,7 +173,7 @@ S = {
         "pz_gifts": "Gifts",
         "pz_red": "Red",
         "pz_blue": "Blue",
-        "pz_cap_ilex": "Red 1: stand here and talk to Farfetch'd. Red 2: stand here once it has moved on. Blue: Farfetch'd.",
+        "pz_cap_ilex": "Red: stand here and talk to Farfetch'd, in the order 1 to 4. Blue: where Farfetch'd stands.",
         "pz_cap_gr": "The switches in the order 1, 2, 3.",
         "pz_cap_rh1": "Red: the computers with the switch.",
         "pz_cap_rh3": "Red: the two Grunts with the passwords. Blue: the door.",
@@ -462,15 +468,94 @@ def _regice_path():
     return [(int(x), int(y)) for x, y in re.findall(r"\{\s*(\d+),\s*(\d+)\s*\}", body)]
 
 
+def _ilex_route():
+    """The way to solve the Farfetch'd puzzle, searched on the map: walls, people, the Cut tree
+    (Cut is the reward) and Farfetch'd itself block the way. Returns [(bird x, y, player x, y,
+    facing)] from the forest entrance to Farfetch'd walking home."""
+    from gamedata import puzzlemap as PM
+    sc = ILEX + "scripts.inc"
+    p = "IlexForest_EventScript_Farfetchd_"
+    m = _json(ILEX + "map.json")
+    grid = PM.collision("IlexForest_hns")
+    h, w = len(grid), len(grid[0])
+    pos, block = {}, set()
+    for e in m["object_events"]:
+        sm = re.match(p + r"(\d)A$", e.get("script", ""))
+        if sm:
+            pos[int(sm.group(1))] = (e["x"], e["y"])
+        elif "CUTTABLE_TREE" in e["graphics_id"] or not e["graphics_id"].startswith("OBJ_EVENT_GFX_MON_BASE"):
+            # people and the tree; the ones only shown later (Kurt, the kimono girl) stay out
+            if e.get("flag") not in ("FLAG_HIDE_CELEBI", "FLAG_HIDE_ILEX_FOREST_KIMONO"):
+                block.add((e["x"], e["y"]))
+    xy = re.search(r"setobjectxyperm LOCALID_ILEX_FOREST_FARFETCHD_1, (\d+), (\d+)", _label(sc, p + "1B"))
+    pos["L"] = (int(xy.group(1)), int(xy.group(2)))
+    step = {}
+    for n in (1, 2, 3, 4):
+        a = re.search(r"addobject LOCALID_ILEX_FOREST_FARFETCHD_(\d)", _label(sc, "%s%dA" % (p, n)))
+        step[(n, False)] = int(a.group(1))
+        step[(n, True)] = "L" if n == 1 else int(re.search(r"addobject LOCALID_ILEX_FOREST_FARFETCHD_(\d)",
+                                                         _label(sc, "%s%dB" % (p, n))).group(1))
+    entry = [x for x in m["warp_events"] if x["dest_map"] == "MAP_GATE_AZALEA_TOWN_ILEX_FOREST_HNS"][0]
+
+    def reach(start, bird):
+        stop = block | {bird}
+        seen = {start}
+        q = deque([start])
+        while q:
+            a, b = q.popleft()
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (a + dx, b + dy)
+                if 0 <= n[0] < w and 0 <= n[1] < h and not grid[n[1]][n[0]] and n not in stop and n not in seen:
+                    seen.add(n)
+                    q.append(n)
+        return seen
+
+    first = (1, (entry["x"], entry["y"] - 1))
+    prev = {first: None}
+    q = deque([first])
+    while q:
+        st, me = q.popleft()
+        if st == "DONE":
+            out, k = [], (st, me)
+            while prev[k]:
+                k, move = prev[k]
+                out.append(move)
+            return out[::-1]
+        r = reach(me, pos[st])
+        bx, by = pos[st]
+        for dx, dy, face in ((0, -1, "S"), (0, 1, "N"), (-1, 0, "E"), (1, 0, "W")):
+            t = (bx + dx, by + dy)
+            if t not in r:
+                continue
+            if st == "L":
+                nst = 1 if face in ("E", "S") else "DONE"
+            else:
+                nst = step[(st, face == "S")]
+            if (nst, t) not in prev:
+                prev[(nst, t)] = ((st, me), (bx, by, t[0], t[1], face))
+                q.append((nst, t))
+    raise ValueError("puzzles: the Farfetch'd puzzle has no solution on the map")
+
+
 def _pics_johto(ctx):
     from gamedata import puzzlemap as PM
     t = ctx.t
     R, B = PM.MARK, PM.MARK2
     pics = {}
-    bird = _obj("IlexForest_hns", "IlexForest_EventScript_Farfetchd_1A")
-    pics["ilex"] = _fig(ctx, "ilex", PM.draw("IlexForest_hns", [
-        (bird[0], bird[1], "", B), (33, 51, "", B), (bird[0], bird[1] - 1, 1, R), (34, 51, 2, R)],
-        crop=(24, 38, 45, 53)), H.esc(t("pz_cap_ilex")))
+    route = _ilex_route()
+    # the page text describes exactly this way: below, above, above, below
+    if [f for _, _, _, _, f in route] != ["N", "S", "S", "N"]:
+        raise ValueError("puzzles: the way to solve the Farfetch'd puzzle changed: %s" % route)
+    birds = []
+    for bx, by, _, _, _ in route:
+        if (bx, by) not in birds:
+            birds.append((bx, by))
+    marks = [(x, y, "", B) for x, y in birds] + [(px, py, i + 1, R) for i, (_, _, px, py, _) in enumerate(route)]
+    xs = [x for x, _ in birds] + [px for _, _, px, _, _ in route]
+    ys = [y for _, y in birds] + [py for _, _, _, py, _ in route]
+    pics["ilex"] = _fig(ctx, "ilex", PM.draw("IlexForest_hns", marks,
+                                             crop=(min(xs) - 3, min(ys) - 2, max(xs) + 3, max(ys) + 2)),
+                        H.esc(t("pz_cap_ilex")))
     sw = {int(re.search(r"Panel(\d)$", e["script"]).group(1)): (e["x"], e["y"])
           for e in _json(GR + "map.json")["bg_events"] if re.search(r"Panel\d$", e.get("script", ""))}
     pics["goldenrod"] = _fig(ctx, "goldenrod", PM.draw("GoldenrodCity_UndergroundSwitches_hns", [
@@ -618,8 +703,9 @@ def render(ctx):
 
     _check_ilex()
     out.append(H.section(t("pz_sec_ilex"), U.prose(
-        ctx, "pz_ilex_1", "pz_ilex_2", mon=U.species(ctx, "SPECIES_FARFETCHD"), place=U.place(ctx, "IlexForest_hns"))
-        + pics["ilex"], id="ilex"))
+        ctx, "pz_ilex_1", mon=U.species(ctx, "SPECIES_FARFETCHD"), place=U.place(ctx, "IlexForest_hns"))
+        + H.steps([U.fmt(ctx, k) for k in ("pz_ilex_s1", "pz_ilex_s2", "pz_ilex_s3", "pz_ilex_s4")])
+        + U.prose(ctx, "pz_ilex_2") + pics["ilex"], id="ilex"))
 
     _check_goldenrod()
     out.append(H.section(t("pz_sec_goldenrod"), U.prose(
