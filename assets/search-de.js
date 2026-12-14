@@ -3347,6 +3347,7 @@ window.OJ_SEARCH={lang:"de",kinds:["species", "move", "ability", "item", "locati
 ["Geschenke & Tausch",6,"guides/gifts.html"],
 ["Pokédex vervollständigen",6,"guides/completion.html"],
 ["Schlüssel-Items",6,"guides/keyitems.html"],
+["Rätsel",6,"guides/puzzles.html"],
 ["Start",6,"index.html","start übersicht origin jade doku"],
 ["Items",6,"data/items/index.html"],
 ["TMs & VMs",6,"data/tms.html"],
