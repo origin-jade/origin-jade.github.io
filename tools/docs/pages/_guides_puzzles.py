@@ -28,14 +28,15 @@ S = {
         "pz_sec_alph": "Schiebepuzzles in den Alph-Ruinen",
         "pz_alph_1": "In den vier Kammern der {place} liegt je ein Schiebepuzzle. Ist das Bild fertig, öffnet "
                      "sich ein Loch im Boden, und unten wartet eine Belohnung.",
-        "pz_alph_2": "Danach lohnt sich ein zweiter Besuch: Hast du das abgebildete Pokémon im Team und "
-                     "untersuchst den Sensor an der Rückwand der Kammer, öffnet sich ein Nebenraum mit "
-                     "weiteren Items.",
+        "pz_alph_2": "Außerdem sitzt an der Rückwand jeder Kammer ein Sensor. Hast du das abgebildete Pokémon "
+                     "dabei und untersuchst ihn, öffnet sich eine Geheimtür zu einem Nebenraum mit weiteren "
+                     "Items. Das Pokémon muss nur irgendwo im Team sein, nicht an erster Stelle, und das "
+                     "Puzzle muss dafür nicht gelöst sein.",
         "pz_solution": "Lösung",
         "pz_below": "Unten",
         "pz_sensor": "Sensor",
-        "pz_sensor_mon": "{mon} im Team",
-        "pz_room": "Nebenraum",
+        "pz_sensor_mon": "{mon} irgendwo im Team",
+        "pz_room": "Hinter der Geheimtür",
         "pz_sec_rocket": "Rocket-Versteck",
         "pz_rh_1": "Im ersten Untergeschoss ({place}) schlagen die Statuen Alarm, wenn du an ihnen "
                    "vorbeigehst. Einer der Computer dort ist ein Schalter, der sie abschaltet.",
@@ -129,13 +130,15 @@ S = {
         "pz_sec_alph": "Sliding puzzles in the Ruins of Alph",
         "pz_alph_1": "Each of the four chambers of {place} holds a sliding puzzle. Once the picture is complete, "
                      "a hole opens in the floor and a reward waits below.",
-        "pz_alph_2": "A second visit pays off: with the pictured Pokémon in your party, examine the sensor on the "
-                     "back wall of the chamber and a side room with more items opens.",
+        "pz_alph_2": "There is also a sensor on the back wall of each chamber. Examine it with the pictured "
+                     "Pokémon in your party and a secret door to a side room with more items opens. The Pokémon "
+                     "can be anywhere in your party, it does not have to lead, and the puzzle does not have to "
+                     "be solved for this.",
         "pz_solution": "Solution",
         "pz_below": "Below",
         "pz_sensor": "Sensor",
-        "pz_sensor_mon": "{mon} in your party",
-        "pz_room": "Side room",
+        "pz_sensor_mon": "{mon} anywhere in your party",
+        "pz_room": "Behind the secret door",
         "pz_sec_rocket": "Rocket hideout",
         "pz_rh_1": "On the first basement floor ({place}), the statues sound the alarm when you walk past them. "
                    "One of the computers there is a switch that turns them off.",
@@ -292,6 +295,11 @@ def _alph(name):
         raise ValueError("puzzles: reward of the %s puzzle not found" % name)
     chk = _label(sc, "RuinsOfAlph_PuzzleAndRewardChambers_EventScript_Check%s" % name)
     mon = re.search(r"checkspecies (SPECIES_\w+)\n", chk).group(1)
+    # the page says: anywhere in the party, puzzle not needed
+    if "COMPLETED" in chk or "OPEN_PARTY_SCREEN" in chk:
+        raise ValueError("puzzles: the %s sensor now needs more than the Pokémon in the party" % name)
+    F.require("src/scrcmd.c", r"bool8 Scrcmd_checkspecies\(struct ScriptContext \*ctx\)\n\{\n(?:.*\n){1,5}"
+                              r"\s*gSpecialVar_Result = CheckPartyHasSpecies\(givenSpecies\);")
     door = re.search(r"setmetatile (\d+), (\d+),", _label(sc, "RuinsOfAlph_PuzzleAndRewardChambers_MapScript_%sDoor" % name))
     dx, dy = int(door.group(1)), int(door.group(2))
     m = _json(ALPH + "map.json")
@@ -537,11 +545,96 @@ def _ilex_route():
     raise ValueError("puzzles: the Farfetch'd puzzle has no solution on the map")
 
 
+# ------------------------------------------------------------------ checks on the map itself
+def _near(r, x, y):
+    return any(q in r for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+
+
+def _walk_goldenrod():
+    """Walk the switch room: every switch is reachable with all walls shut, the storage door is
+    not, and once the room is solved (the walls of GoldenrodUnderground1_ClearTheWay) it is."""
+    from gamedata import puzzlemap as PM
+    sc = GR + "scripts.inc"
+    md = "GoldenrodCity_UndergroundSwitches_hns"
+    grid = PM.collision(md)
+    walls = {}
+    for n in range(1, 7):
+        tiles = [(int(x), int(y)) for x, y in re.findall(r"setmetatile (\d+), (\d+),",
+                                                         _label(sc, "GoldenrodCity_UndergroundSwitches_EventScript_CreateWall%d" % n))]
+        # the wall shuts the blocks that the map itself leaves open
+        walls[n] = {(x, y) for x, y in tiles if not grid[y][x]}
+        if not walls[n]:
+            raise ValueError("puzzles: wall %d under Goldenrod blocks nothing" % n)
+    ws = PM.warps(md)
+    entry = [w for w in ws if w["dest_map"] == "MAP_GOLDENROD_CITY_UNDERGROUND_TUNNEL_HNS"]
+    goal = [w for w in ws if w["dest_map"] == "MAP_GOLDENROD_CITY_UNDERGROUND_STORAGE_HNS"]
+    if len(entry) != 1 or len(goal) != 1:
+        raise ValueError("puzzles: doors of the switch room changed")
+    start = (entry[0]["x"], entry[0]["y"] + 1)
+    gxy = (goal[0]["x"], goal[0]["y"])
+    shut = set().union(*walls.values())
+    r = PM.reach(md, start, shut, grid)
+    for x, y in _bgs(md, "GoldenrodCity_UndergroundSwitches_EventScript_Panel1") + \
+            _bgs(md, "GoldenrodCity_UndergroundSwitches_EventScript_Panel2") + \
+            _bgs(md, "GoldenrodCity_UndergroundSwitches_EventScript_Panel3"):
+        if not _near(r, x, y):
+            raise ValueError("puzzles: switch at %d,%d under Goldenrod cannot be reached" % (x, y))
+    if gxy in r:
+        raise ValueError("puzzles: the storage door under Goldenrod is open without the switches")
+    clear = _label(sc, "GoldenrodUnderground1_ClearTheWay")
+    made = {int(n) for n in re.findall(r"EventScript_CreateWall(\d)", clear)}
+    r = PM.reach(md, start, set().union(*(walls[n] for n in made)), grid)
+    if gxy not in r:
+        raise ValueError("puzzles: the solved switch room does not lead to the storage")
+
+
+def _walk_regi():
+    """The fields the page names can be walked to from the cave entrance; the Regice lap is a
+    closed ring of walkable fields."""
+    from gamedata import puzzlemap as PM
+    for md, fields in (("DesertRuins", [(8, 21), (6, 21), (6, 23)]), ("AncientTomb", [(8, 21), (8, 25)]),
+                       ("IslandCave", [(8, 21)] + _regice_path())):
+        w = PM.warps(md)[0]
+        r = PM.reach(md, (w["x"], w["y"]), PM.objects(md))
+        for f in fields:
+            if f not in r:
+                raise ValueError("puzzles: %s: field %s cannot be reached" % (md, f))
+    lap = set(_regice_path())
+    for x, y in lap:
+        if sum((q in lap) for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))) != 2:
+            raise ValueError("puzzles: the Regice lap is no closed ring at %d,%d" % (x, y))
+    if (8, 21) not in lap:
+        raise ValueError("puzzles: the Regice lap does not pass the inscription")
+
+
+def _walk_rocket():
+    """The switch computers on B1F and the two password Grunts on B3F can be reached from the
+    way the player comes in."""
+    from gamedata import puzzlemap as PM
+    md = "RocketHideout_B1F_hns"
+    w = [x for x in PM.warps(md) if x["dest_map"] == "MAP_MAHOGANY_TOWN_SHOP_HNS"][0]
+    r = PM.reach(md, (w["x"], w["y"]), PM.objects(md))
+    for x, y in _bgs(md, "RocketHideout_B1F_EventScript_Switch"):
+        if not _near(r, x, y):
+            raise ValueError("puzzles: the switch at %d,%d in the Rocket hideout cannot be reached" % (x, y))
+    md = "RocketHideout_B3F_hns"
+    grunts = [_obj(md, "RocketHideout_B3F_EventScript_GruntF5"), _obj(md, "RocketHideout_B3F_EventScript_Eto")]
+    objs = PM.objects(md)
+    for w in PM.warps(md):
+        r = PM.reach(md, (w["x"], w["y"]), objs)
+        if all(_near(r, x, y) for x, y in grunts):
+            return
+    raise ValueError("puzzles: the password Grunts in the Rocket hideout cannot both be reached")
+
+
 def _pics_johto(ctx):
     from gamedata import puzzlemap as PM
     t = ctx.t
     R, B = PM.MARK, PM.MARK2
     pics = {}
+    _walk_goldenrod()
+    _walk_regi()
+    _walk_rocket()
     route = _ilex_route()
     # the page text describes exactly this way: below, above, above, below
     if [f for _, _, _, _, f in route] != ["N", "S", "S", "N"]:
