@@ -51,6 +51,22 @@ S = {
                          "die Mitte der Höhle und setz dort {move} ein.",
         "pz_legendaries": "Legendäre Pokémon",
         "pz_grunt_f": "die Rüpelin",
+        "pz_sec_ilex": "Porenta im Steineichenwald",
+        "pz_ilex_1": "Das {mon} im {place} läuft vor dir weg. Sprich es an seinem Startplatz von oben an. Es läuft "
+                     "dann ein Stück nach links unten. Sprich es dort von unten oder von rechts an, und es läuft "
+                     "zurück zum Lehrling.",
+        "pz_ilex_2": "Ist es woandershin gelaufen, sprich es wieder von oben an. So kommt es zum Startplatz zurück.",
+        "pz_sec_radio": "Quiz im Radioturm",
+        "pz_radio_1": "Die Dame am Empfang des Radioturms in {place} stellt fünf Fragen. Wer alle richtig beantwortet, bekommt "
+                      "den {item}. Die richtigen Antworten:",
+        "pz_yes": "Ja",
+        "pz_no": "Nein",
+        "pz_sec_dragon": "Prüfung im Drachenschrein",
+        "pz_dragon_1": "Im Schrein der {place} prüft dich der Älteste mit fünf Fragen. Beantwortest du alle ohne "
+                       "Fehler, ist das {mon}, das er dir danach schenkt, schillernd und kann {move} (siehe {gifts}). "
+                       "Richtig sind:",
+        "pz_or": "{a} oder {b}",
+        "pz_gifts": "Geschenke",
     },
     "en": {
         "pz_lead": "Solutions to the puzzles you can get stuck on in Origin Jade.",
@@ -85,6 +101,23 @@ S = {
                          "into the middle of the cave and use {move} there.",
         "pz_legendaries": "Legendary Pokémon",
         "pz_grunt_f": "the female Grunt",
+        "pz_sec_ilex": "Farfetch'd in Ilex Forest",
+        "pz_ilex_1": "The {mon} in {place} runs away from you. Talk to it at its starting spot from above. It then "
+                     "walks a bit down and to the left. Talk to it there from below or from the right and it "
+                     "walks back to the apprentice.",
+        "pz_ilex_2": "If it ran off somewhere else, talk to it from above again. That way it comes back to its "
+                     "starting spot.",
+        "pz_sec_radio": "Radio Tower quiz",
+        "pz_radio_1": "The receptionist of the Radio Tower in {place} asks five questions. Answer all of them correctly and you get "
+                      "the {item}. The right answers:",
+        "pz_yes": "Yes",
+        "pz_no": "No",
+        "pz_sec_dragon": "The test in the Dragon Shrine",
+        "pz_dragon_1": "In the shrine of {place} the elder tests you with five questions. Answer all of them without "
+                       "a mistake and the {mon} he gives you afterwards is shiny and knows {move} (see {gifts}). "
+                       "The right answers:",
+        "pz_or": "{a} or {b}",
+        "pz_gifts": "Gifts",
     },
 }
 
@@ -233,14 +266,102 @@ def _check_regi():
     F.require("src/fldeff_flash.c", r"ShouldDoBrailleRegisteelEffect\(\)")
 
 
+ILEX = "data/maps/IlexForest_hns/"
+RADIO = "data/maps/GoldenrodCity_RadioTower_1F_hns/"
+SHRINE = "data/maps/DragonsDen_Shrine_hns/"
+
+
+def _check_ilex():
+    sc = ILEX + "scripts.inc"
+    p = "IlexForest_EventScript_Farfetchd_"
+    if "goto_if_eq VAR_FACING, DIR_SOUTH, %s1B" % p not in _label(sc, p + "1A"):
+        raise ValueError("puzzles: Farfetch'd 1 changed")
+    b = _label(sc, p + "1B")
+    if "setvar VAR_ILEX_FOREST_FARFETCHD, 1" not in b or "setobjectxyperm LOCALID_ILEX_FOREST_FARFETCHD_1, 33, 51" not in b:
+        raise ValueError("puzzles: Farfetch'd 1 changed")
+    start = [e for e in _json(ILEX + "map.json")["object_events"] if e.get("script") == p + "1A"]
+    if len(start) != 1 or not (start[0]["x"] > 33 and start[0]["y"] < 51):
+        raise ValueError("puzzles: Farfetch'd no longer walks down and left")
+    lv = _label(sc, p + "Leave")
+    if not lv.startswith("\tgoto_if_eq VAR_FACING, DIR_EAST, %sReturn\n\tgoto_if_eq VAR_FACING, DIR_SOUTH, %sReturn\n" % (p, p)) \
+            or "setvar VAR_ILEX_FOREST_FARFETCHD, 2" not in lv:
+        raise ValueError("puzzles: Farfetch'd leaving changed")
+    # from above: 2 and 4 go back to 1, 3 goes to 4 and from there to 1
+    for n, to in ((2, 1), (3, 4), (4, 1)):
+        a = _label(sc, "%s%dA" % (p, n))
+        if "goto_if_eq VAR_FACING, DIR_SOUTH, %s%dB" % (p, n) not in a:
+            raise ValueError("puzzles: Farfetch'd %d changed" % n)
+        if "addobject LOCALID_ILEX_FOREST_FARFETCHD_%d" % to not in _label(sc, "%s%dB" % (p, n)):
+            raise ValueError("puzzles: Farfetch'd %d changed" % n)
+
+
+def _game_text(ctx, rel, label):
+    s = F.inc_string(rel, label, ctx.lang)
+    if ctx.lang == "en":
+        from gamedata import namestyle
+        s = re.sub(r"\b[A-Z][A-Zé'’]+\b", lambda m: namestyle.title(m.group(0)), s)
+    return s
+
+
+def _radio(ctx):
+    sc = RADIO + "scripts.inc"
+    out = []
+    for n in range(1, 6):
+        body = _label(sc, "RadioTower1F_EventScript_ReceptionQuiz%d" % n)
+        m = re.match(r"\tmsgbox (RadioTower1F_Text_QuizQuestion%d), MSGBOX_YESNO\n\tgoto_if_eq VAR_RESULT, (TRUE|FALSE), "
+                     r"RadioTower1F_EventScript_Reception(?:Quiz%d|GivePrize)\n" % (n, n + 1), body)
+        if not m:
+            raise ValueError("puzzles: radio quiz question %d changed" % n)
+        q = re.sub(r"^.*(?:Frage \d|Question \d|letzte Frage|final question):\s*", "", _game_text(ctx, sc, m.group(1)))
+        out.append("%s %s" % (U.quote(ctx, q), U.b(H.esc(ctx.t("pz_yes" if m.group(2) == "TRUE" else "pz_no")))))
+    prize = re.search(r"giveitem (ITEM_\w+)", _label(sc, "RadioTower1F_EventScript_ReceptionGivePrize")).group(1)
+    return prize, out
+
+
+def _dragon(ctx):
+    sc = SHRINE + "scripts.inc"
+    menus = F.raw("src/data/script_menu.h")
+    out = []
+    for n in range(1, 6):
+        body = _label(sc, "DragonsDen_Shrine_EventScript_ElderQuiz%d" % n)
+        m = re.match(r"\tmessage (DragonsDen_Shrine_Text_Question%d)\n\tmultichoice \d+, \d+, (MULTI_ELDERQUIIZ%d), FALSE\n"
+                     r"\tswitch VAR_RESULT\n((?:\tcase \d+, \w+\n)+)\tcase MULTI_B_PRESSED" % (n, n), body)
+        if not m:
+            raise ValueError("puzzles: dragon quiz question %d changed" % n)
+        lst = re.search(r"\[%s\]\s*= MULTICHOICE\((\w+)\)" % m.group(2), menus).group(1)
+        opts = re.findall(r"\{(gText_\w+)\}", re.search(r"%s\[\] =\s*\{(.*?)\};" % lst, menus, re.S).group(1))
+        right = [int(c) for c in re.findall(r"case (\d+),", m.group(3))]
+        names = [U.b(H.esc(F.c_string("src/strings.c", opts[i], ctx.lang))) for i in right]
+        ans = names[0] if len(names) == 1 else U.fmt(ctx, "pz_or", a=names[0], b=names[1])
+        if len(names) > 2:
+            raise ValueError("puzzles: dragon quiz question %d has more answers" % n)
+        out.append("%s %s" % (U.quote(ctx, _game_text(ctx, sc, m.group(1))), ans))
+    F.require(sc, r"DragonsDen_Shrine_EventScript_ElderWrong::\n.*\n\taddvar VAR_DRAGONS_DEN_QUIZ, 1")
+    F.require(sc, r"goto_if_eq VAR_DRAGONS_DEN_QUIZ, 0, DragonsDen_Shrine_EventScript_ElderGiveSpecialDratini")
+    F.require(sc, r"DragonsDen_Shrine_EventScript_ElderGiveSpecialDratini::\n(?:.*\n){1,6}\tgivenamedmon 4")
+    F.require("src/scrcmd.c", r"case 4: // DRATINI[^\n]*\n(?:.*\n){1,20}\s*personality = MakeShinyPidWithNature")
+    F.require("src/scrcmd.c", r"if \(giftId == 4\)\n\s*\{\n\s*u16 move = MOVE_EXTREME_SPEED;")
+    return out
+
+
 def render(ctx):
     t = ctx.t
     ctx.begin(PATH)
     out = []
 
+    _check_ilex()
+    out.append(H.section(t("pz_sec_ilex"), U.prose(
+        ctx, "pz_ilex_1", "pz_ilex_2", mon=U.species(ctx, "SPECIES_FARFETCHD"), place=U.place(ctx, "IlexForest_hns")),
+        id="ilex"))
+
     _check_goldenrod()
     out.append(H.section(t("pz_sec_goldenrod"), U.prose(
         ctx, "pz_gr_1", "pz_gr_2", place=U.place(ctx, "GoldenrodCity_UndergroundSwitches_hns")), id="goldenrod"))
+
+    prize, qs = _radio(ctx)
+    out.append(H.section(t("pz_sec_radio"), H.prose(
+        U.p(ctx, "pz_radio_1", place=U.place(ctx, "GoldenrodCity_RadioTower_1F_hns"), item=U.item(ctx, prize))
+        + H.ul(qs)), id="radio"))
 
     cards = []
     for name, folder, const in ALPH_PUZZLES:
@@ -262,6 +383,12 @@ def render(ctx):
         ctx, "pz_rh_1", "pz_rh_2", place=U.place(ctx, "RocketHideout_B1F_hns"),
         a=U.trainer(ctx, a, t("pz_grunt_f")), b=U.trainer(ctx, b)), id="rocket"))
 
+    qs = _dragon(ctx)
+    out.append(H.section(t("pz_sec_dragon"), H.prose(
+        U.p(ctx, "pz_dragon_1", place=U.place(ctx, "DragonsDen_Shrine_hns"), mon=U.species(ctx, "SPECIES_DRATINI"),
+            move=U.move(ctx, "MOVE_EXTREME_SPEED"), gifts=U.page(ctx, "guides/gifts", t("pz_gifts")))
+        + H.ul(qs)), id="dragon"))
+
     _check_regi()
     lines = [U.fmt(ctx, "pz_regi_rock", mon=U.species(ctx, "SPECIES_REGIROCK"), place=U.place(ctx, "DesertRuins"),
                    move=U.move(ctx, "MOVE_ROCK_SMASH")),
@@ -271,4 +398,7 @@ def render(ctx):
     intro = U.fmt(ctx, "pz_regi_0", legendaries=U.page(ctx, "guides/legendaries", t("pz_legendaries")))
     out.append(H.section(t("pz_sec_regi"), H.prose("<p>%s</p>" % intro + H.ul(lines)), id="regi"))
 
+    # in the order the player meets them
+    order = ("alph", "ilex", "radio", "rocket", "goldenrod", "dragon", "regi")
+    out.sort(key=lambda sec: order.index(re.search(r'id="([\w-]+)"', sec).group(1)))
     ctx.end("".join(out), lead=H.esc(t("pz_lead")), outline=False, cls="no-tabs")
