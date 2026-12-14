@@ -7,7 +7,7 @@
   var lang = html.getAttribute("data-lang") || "de";
   var root = html.getAttribute("data-root") || "";
   var assets = root + "../assets/";
-  var T = ({"de":{"close":"Schließen","filter_count":"{shown} von {total}","filter_none":"Kein Eintrag passt zu diesem Filter.","fold_all":"Alles einklappen","kind_ability":"Fähigkeiten","kind_item":"Items","kind_location":"Orte","kind_move":"Attacken","kind_page":"Seiten","kind_species":"Pokémon","kind_trainer":"Trainer","menu":"Menü","menu_close":"Menü schließen","search":"Suche","search_failed":"Der Suchindex konnte nicht geladen werden.","search_hint":"Tippe, um alles zu durchsuchen.","search_keys_close":"schließen","search_keys_move":"wählen","search_keys_open":"öffnen","search_loading":"Suchindex wird geladen …","search_more":"+ {n} weitere – Suche verfeinern","search_none":"Nichts gefunden für „{q}“.","search_placeholder":"Pokémon, Attacken, Items, Orte …","search_results":"Suchergebnisse","unfold_all":"Alles ausklappen"},"en":{"close":"Close","filter_count":"{shown} of {total}","filter_none":"Nothing matches this filter.","fold_all":"Collapse all","kind_ability":"Abilities","kind_item":"Items","kind_location":"Places","kind_move":"Moves","kind_page":"Pages","kind_species":"Pokémon","kind_trainer":"Trainers","menu":"Menu","menu_close":"Close menu","search":"Search","search_failed":"The search index could not be loaded.","search_hint":"Type to search everything.","search_keys_close":"close","search_keys_move":"select","search_keys_open":"open","search_loading":"Loading the search index …","search_more":"+ {n} more – refine your search","search_none":"Nothing found for “{q}”.","search_placeholder":"Pokémon, moves, items, places …","search_results":"Search results","unfold_all":"Expand all"}})[lang] || {};
+  var T = ({"de":{"close":"Schließen","filter_all":"Alle","filter_count":"{shown} von {total}","filter_none":"Kein Eintrag passt zu diesem Filter.","filter_picked":"{n} gewählt","fold_all":"Alles einklappen","kind_ability":"Fähigkeiten","kind_item":"Items","kind_location":"Orte","kind_move":"Attacken","kind_page":"Seiten","kind_species":"Pokémon","kind_trainer":"Trainer","menu":"Menü","menu_close":"Menü schließen","search":"Suche","search_failed":"Der Suchindex konnte nicht geladen werden.","search_hint":"Tippe, um alles zu durchsuchen.","search_keys_close":"schließen","search_keys_move":"wählen","search_keys_open":"öffnen","search_loading":"Suchindex wird geladen …","search_more":"+ {n} weitere – Suche verfeinern","search_none":"Nichts gefunden für „{q}“.","search_placeholder":"Pokémon, Attacken, Items, Orte …","search_results":"Suchergebnisse","unfold_all":"Alles ausklappen"},"en":{"close":"Close","filter_all":"All","filter_count":"{shown} of {total}","filter_none":"Nothing matches this filter.","filter_picked":"{n} selected","fold_all":"Collapse all","kind_ability":"Abilities","kind_item":"Items","kind_location":"Places","kind_move":"Moves","kind_page":"Pages","kind_species":"Pokémon","kind_trainer":"Trainers","menu":"Menu","menu_close":"Close menu","search":"Search","search_failed":"The search index could not be loaded.","search_hint":"Type to search everything.","search_keys_close":"close","search_keys_move":"select","search_keys_open":"open","search_loading":"Loading the search index …","search_more":"+ {n} more – refine your search","search_none":"Nothing found for “{q}”.","search_placeholder":"Pokémon, moves, items, places …","search_results":"Search results","unfold_all":"Expand all"}})[lang] || {};
 
   function $(sel, el) { return (el || doc).querySelector(sel); }
   function $$(sel, el) { return Array.prototype.slice.call((el || doc).querySelectorAll(sel)); }
@@ -356,38 +356,89 @@
     var facets = {};
     var timer = 0;
 
-    function chipValue(set) {
-      var b = $("button[aria-pressed=true]", set);
-      return b ? b.getAttribute("data-value") : "";
+    /* every facet can hold several values: any of them fits, or all of them with data-match="all" */
+    function chipValues(set) {
+      return $$("button[aria-pressed=true]", set).map(function (b) { return b.getAttribute("data-value"); });
     }
-    /* select options bound to a region are only offered for the chosen region */
+    /* a select box becomes a drop-down list with check boxes */
+    var picks = selects.map(function (s) {
+      var wrap = el("div", "msel");
+      var btn = el("button", "msel-btn");
+      btn.type = "button";
+      btn.setAttribute("aria-haspopup", "true");
+      btn.setAttribute("aria-expanded", "false");
+      var list = el("div", "msel-list");
+      list.hidden = true;
+      var boxes = $$("option", s).filter(function (o) { return o.value; }).map(function (o) {
+        var lab = el("label", "msel-opt");
+        var cb = doc.createElement("input");
+        cb.type = "checkbox";
+        cb.value = o.value;
+        lab.appendChild(cb);
+        lab.appendChild(doc.createTextNode(" " + o.textContent));
+        list.appendChild(lab);
+        return { cb: cb, lab: lab, region: o.getAttribute("data-region") };
+      });
+      wrap.appendChild(btn);
+      wrap.appendChild(list);
+      s.hidden = true;
+      s.parentNode.insertBefore(wrap, s.nextSibling);
+      function label() {
+        var on = boxes.filter(function (x) { return x.cb.checked; });
+        btn.textContent = on.length === 0 ? T.filter_all
+          : on.length === 1 ? on[0].lab.textContent.trim() : fmt(T.filter_picked, { n: on.length });
+        btn.classList.toggle("is-on", on.length > 0);
+      }
+      function open(yes) {
+        list.hidden = !yes;
+        btn.setAttribute("aria-expanded", yes ? "true" : "false");
+      }
+      btn.addEventListener("click", function () { open(list.hidden); });
+      list.addEventListener("change", function () { label(); apply(); });
+      doc.addEventListener("click", function (e) { if (!wrap.contains(e.target)) open(false); });
+      wrap.addEventListener("keydown", function (e) { if (e.key === "Escape") { open(false); btn.focus(); } });
+      var p = {
+        name: s.name, all: s.getAttribute("data-match") === "all", boxes: boxes, label: label,
+        values: function () { return boxes.filter(function (x) { return x.cb.checked; }).map(function (x) { return x.cb.value; }); },
+        set: function (vals) { boxes.forEach(function (x) { x.cb.checked = vals.indexOf(x.cb.value) >= 0; }); label(); }
+      };
+      label();
+      return p;
+    });
+    var all = {};
+    picks.forEach(function (p) { all[p.name] = p.all; });
+    chipsets.forEach(function (s) { all[s.getAttribute("data-key")] = s.getAttribute("data-match") === "all"; });
+    /* options bound to a region are only offered for the chosen regions */
     function regionOptions() {
-      var region = "";
-      chipsets.forEach(function (s) { if (s.getAttribute("data-key") === "region") region = chipValue(s); });
-      selects.forEach(function (s) {
-        $$("option[data-region]", s).forEach(function (o) {
-          var off = !!region && o.getAttribute("data-region") !== region;
-          o.hidden = off;
-          o.disabled = off;
-          if (off && o.selected) s.value = "";
+      var regions = [];
+      chipsets.forEach(function (s) { if (s.getAttribute("data-key") === "region") regions = chipValues(s); });
+      picks.forEach(function (p) {
+        p.boxes.forEach(function (x) {
+          var off = !!x.region && regions.length > 0 && regions.indexOf(x.region) < 0;
+          x.lab.hidden = off;
+          if (off && x.cb.checked) x.cb.checked = false;
         });
+        p.label();
       });
     }
     function apply() {
       regionOptions();
       var toks = text ? fold(text.value).split(" ").filter(Boolean) : [];
       var keys = [];
-      selects.forEach(function (s) { facets[s.name] = s.value; });
-      chipsets.forEach(function (s) { facets[s.getAttribute("data-key")] = chipValue(s); });
-      for (var k in facets) if (facets[k]) keys.push(k);
-      var shown = 0, i, j, it, ok, v;
+      picks.forEach(function (p) { facets[p.name] = p.values(); });
+      chipsets.forEach(function (s) { facets[s.getAttribute("data-key")] = chipValues(s); });
+      for (var k in facets) if (facets[k].length) keys.push(k);
+      var shown = 0, i, j, n, it, ok, v, want, hit;
       for (i = 0; i < items.length; i++) {
         it = items[i];
         ok = true;
         for (j = 0; ok && j < toks.length; j++) if (it.t.indexOf(toks[j]) < 0) ok = false;
         for (j = 0; ok && j < keys.length; j++) {
-          v = it.n.getAttribute("data-" + keys[j]);
-          if (!v || (" " + v + " ").indexOf(" " + facets[keys[j]] + " ") < 0) ok = false;
+          v = " " + (it.n.getAttribute("data-" + keys[j]) || "") + " ";
+          want = facets[keys[j]];
+          hit = 0;
+          for (n = 0; n < want.length; n++) if (v.indexOf(" " + want[n] + " ") >= 0) hit++;
+          if (all[keys[j]] ? hit < want.length : hit === 0) ok = false;
         }
         if (it.n.hidden === ok) it.n.hidden = !ok;
         if (ok) shown++;
@@ -414,7 +465,7 @@
       try {
         var p = new URLSearchParams(location.search);
         if (text) { if (text.value.trim()) p.set("q", text.value.trim()); else p.delete("q"); }
-        for (k in facets) { if (facets[k]) p.set(k, facets[k]); else p.delete(k); }
+        for (k in facets) { if (facets[k].length) p.set(k, facets[k].join(",")); else p.delete(k); }
         var qs = p.toString();
         history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
       } catch (e) { /* file:// may refuse; the filter still works */ }
@@ -424,27 +475,25 @@
     try {
       var p0 = new URLSearchParams(location.search);
       if (text && p0.get("q")) text.value = p0.get("q");
-      selects.forEach(function (s) { if (p0.get(s.name)) s.value = p0.get(s.name); });
+      picks.forEach(function (p) { if (p0.get(p.name)) p.set(p0.get(p.name).split(",")); });
       chipsets.forEach(function (set) {
-        var v = p0.get(set.getAttribute("data-key"));
-        if (v) $$("button", set).forEach(function (b) { if (b.getAttribute("data-value") === v) b.setAttribute("aria-pressed", "true"); });
+        var v = (p0.get(set.getAttribute("data-key")) || "").split(",");
+        $$("button", set).forEach(function (b) { if (v.indexOf(b.getAttribute("data-value")) >= 0) b.setAttribute("aria-pressed", "true"); });
       });
     } catch (e) { /* no URL state */ }
     if (text) text.addEventListener("input", later);
-    selects.forEach(function (s) { s.addEventListener("change", apply); });
     chipsets.forEach(function (set) {
       set.addEventListener("click", function (e) {
         var b = e.target.closest ? e.target.closest("button") : null;
         if (!b) return;
-        var on = b.getAttribute("aria-pressed") === "true";
-        $$("button", set).forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
-        b.setAttribute("aria-pressed", on ? "false" : "true");
+        b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
         apply();
       });
     });
     form.addEventListener("submit", function (e) { e.preventDefault(); apply(); });
     form.addEventListener("reset", function () {
       chipsets.forEach(function (set) { $$("button", set).forEach(function (o) { o.setAttribute("aria-pressed", "false"); }); });
+      picks.forEach(function (p) { p.set([]); });
       setTimeout(apply, 0);
     });
     form.hidden = false;

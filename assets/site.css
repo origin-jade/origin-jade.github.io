@@ -695,6 +695,13 @@ summary.tr-h:hover { background: var(--jade-tint); }
 .pz-fig { margin: .75rem 0 1.25rem; }
 .pz-fig img { display: block; border-radius: 6px; }
 .pz-fig figcaption { margin-top: .35rem; font-size: .875rem; color: var(--muted); }
+.msel { position: relative; }
+.msel-btn { height: 2.4rem; min-width: 6rem; padding: 0 1.8rem 0 .6rem; border: 1px solid var(--jade); border-radius: var(--r-s); background: var(--jade-tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E") no-repeat right .6rem center; font-size: .9375rem; font-weight: 600; color: var(--jade-strong); text-align: left; }
+.msel-btn.is-on { background-color: var(--jade); color: var(--surface); }
+.msel-list { position: absolute; z-index: 20; top: calc(100% + .25rem); left: 0; min-width: 12rem; max-height: 20rem; overflow: auto; padding: .35rem; border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--surface); box-shadow: var(--shadow); }
+.msel-opt { display: flex; align-items: center; gap: .45rem; padding: .3rem .4rem; border-radius: var(--r-s); font-size: .9375rem; font-weight: 500; color: var(--text); white-space: nowrap; cursor: pointer; }
+.msel-opt:hover { background: var(--surface-2); }
+.msel-opt input { accent-color: var(--jade); }
 /* type colours */
 .t-normal{--t:173 173 123}
 .t-fighting{--t:198 49 41}
