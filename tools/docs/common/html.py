@@ -385,8 +385,9 @@ def filter_bar(ctx, target, *, text=True, facets=(), placeholder=None, label=Non
             a select option may be (value, label, region): it is only offered while that region
             is chosen in the region facet, or none
             style default: chips up to 6 options, otherwise a select box
-    Hidden without JavaScript (the list is simply complete then). The state is
-    kept in the URL (?q=...&type=fire), so filtered lists can be linked.
+            match "all": every picked value must fit (types); default: any of them
+    Several values of one facet can be picked. Hidden without JavaScript (the list is simply
+    complete then). The state is kept in the URL (?q=...&gen=1,2), so filtered lists can be linked.
     """
     o = ['<form class="filter" data-filter="%s" role="search" aria-label="%s" hidden>'
          % (esc(target), esc(label or ctx.ui("filter")))]
@@ -398,14 +399,16 @@ def filter_bar(ctx, target, *, text=True, facets=(), placeholder=None, label=Non
         opts = f["options"]
         style = f.get("style") or ("chips" if len(opts) <= 6 else "select")
         if style == "select":
-            o.append('<label class="filter-sel"><span>%s</span><select name="%s"><option value="">%s</option>%s'
-                     '</select></label>' % (esc(f["label"]), esc(f["key"]), esc(ctx.ui("filter_all")),
+            o.append('<div class="filter-sel"><span>%s</span><select name="%s"%s><option value="">%s</option>%s'
+                     '</select></div>' % (esc(f["label"]), esc(f["key"]),
+                                            ' data-match="all"' if f.get("match") == "all" else "",
+                                            esc(ctx.ui("filter_all")),
                                             "".join('<option value="%s"%s>%s</option>'
                                                     % (esc(o_[0]), ' data-region="%s"' % esc(o_[2])
                                                        if len(o_) > 2 else "", esc(o_[1])) for o_ in opts)))
         else:
-            o.append('<fieldset class="filter-chips" data-key="%s"><legend>%s</legend>%s</fieldset>'
-                     % (esc(f["key"]), esc(f["label"]),
+            o.append('<fieldset class="filter-chips" data-key="%s"%s><legend>%s</legend>%s</fieldset>'
+                     % (esc(f["key"]), ' data-match="all"' if f.get("match") == "all" else "", esc(f["label"]),
                         "".join('<button type="button" aria-pressed="false" data-value="%s">%s</button>'
                                 % (esc(v), esc(l)) for v, l in opts)))
     o.append('<output class="filter-count" aria-live="polite"></output>')
@@ -418,8 +421,9 @@ def type_facet(ctx):
     """Ready-made facet: the 18 types (key "type", values = type slugs)."""
     from gamedata import typeinfo
     tys = sorted(typeinfo.battle_types(), key=lambda t: _search.fold(t.name))
+    # two types picked means a Pokémon with both of them
     return {"key": "type", "label": ctx.ui("filter_type"), "options": [(t.slug, t.name) for t in tys],
-            "style": "select"}
+            "style": "select", "match": "all"}
 
 
 def region_facet(ctx):
