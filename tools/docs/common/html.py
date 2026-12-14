@@ -385,7 +385,7 @@ def filter_bar(ctx, target, *, text=True, facets=(), placeholder=None, label=Non
             a select option may be (value, label, region): it is only offered while that region
             is chosen in the region facet, or none
             style default: chips up to 6 options, otherwise a select box
-            match "all": every picked value must fit (types); default: any of them
+            match "all": every picked value must fit; default: any of them
     Several values of one facet can be picked. Hidden without JavaScript (the list is simply
     complete then). The state is kept in the URL (?q=...&gen=1,2), so filtered lists can be linked.
     """
@@ -421,9 +421,8 @@ def type_facet(ctx):
     """Ready-made facet: the 18 types (key "type", values = type slugs)."""
     from gamedata import typeinfo
     tys = sorted(typeinfo.battle_types(), key=lambda t: _search.fold(t.name))
-    # two types picked means a Pokémon with both of them
     return {"key": "type", "label": ctx.ui("filter_type"), "options": [(t.slug, t.name) for t in tys],
-            "style": "select", "match": "all"}
+            "style": "select"}
 
 
 def region_facet(ctx):
