@@ -777,3 +777,94 @@ def level_span():
                 lo, hi = out.get(key, (10 ** 6, 0))
                 out[key] = (min(lo, em.level), max(hi, em.level))
     return out
+
+
+# ------------------------------------------------------------------ Yellow start
+YELLOW_SRC = "src/yellow_start.c"
+YELLOW_VARIANTS = ("YELLOW_RIVAL_JOLTEON", "YELLOW_RIVAL_FLAREON", "YELLOW_RIVAL_VAPOREON")
+
+
+@functools.lru_cache(maxsize=None)
+def _yellow_parties():
+    """{trainer const: [(variant const or None, [raw mon dicts])]} of YellowStart_GetRivalParty:
+    with the Yellow start these parties replace the Squirtle rival's (CreateNPCTrainerParty),
+    level and species scaling as for that trainer."""
+    text = open(repo_path(YELLOW_SRC), encoding="utf-8").read()
+    text = re.sub(r"//[^\n]*", "", text)
+    macros = {m.group(1): m.group(2).strip() for m in re.finditer(r"^#define (\w+)\s+(MOVE_\w+(?:,\s*MOVE_\w+)*)\s*$",
+                                                                  text, re.M)}
+
+    def mons(block):
+        out = []
+        for m in re.finditer(r"YMON\(\s*(\w+),\s*(\d+),\s*(\d+),\s*(\w+)\s*(?:,\s*([^)]*))?\)", block):
+            moves = []
+            for x in (m.group(5) or "").split(","):
+                x = x.strip()
+                if not x:
+                    continue
+                for y in macros.get(x, x).split(","):
+                    y = y.strip()
+                    if y and y != "MOVE_NONE":
+                        moves.append(y)
+            out.append({"species": "SPECIES_" + m.group(1), "level": int(m.group(2)), "iv": int(m.group(3)),
+                        "item": m.group(4), "moves": moves})
+        return out
+
+    arrays = {}
+    for m in re.finditer(r"static const struct TrainerMon (sParty_\w+)\[\](\[\d+\])? = \{(.*?)\n\};", text, re.S):
+        name, indexed, body = m.group(1), m.group(2), m.group(3)
+        if indexed:
+            arrays[name] = [(v.group(1), mons(v.group(2)))
+                            for v in re.finditer(r"\[(YELLOW_RIVAL_\w+)\] = \{(.*?)\n    \},", body, re.S)]
+        else:
+            arrays[name] = [(None, mons(body))]
+    body = text[text.index("const struct TrainerMon *YellowStart_GetRivalParty("):]
+    out = {}
+    for m in re.finditer(r"case (TRAINER_\w+):\s*RETURN_PARTY\((sParty_\w+)(\[variant\])?\);", body):
+        if m.group(2) not in arrays:
+            raise TU.DataError("%s: party %s not found" % (YELLOW_SRC, m.group(2)))
+        out[m.group(1)] = arrays[m.group(2)]
+    if not out:
+        raise TU.DataError("%s: no Yellow rival parties found" % YELLOW_SRC)
+    for const, lst in out.items():
+        if len(lst) > 1 and [v for v, _ in lst] != list(YELLOW_VARIANTS):
+            raise TU.DataError("%s: %s does not have the three Eevee variants" % (YELLOW_SRC, const))
+    return out
+
+
+def yellow_teams(const, lang=None):
+    """[(variant const or None, Trainer)] of a rival battle with the Yellow start: the Squirtle
+    trainer with the Eevee party of src/yellow_start.c (empty for other trainers)."""
+    lst = _yellow_parties().get(const)
+    base = by_const(const, lang)
+    if not lst or base is None:
+        return []
+    t = _t()
+    out = []
+    for variant, raw in lst:
+        mons = []
+        for r in raw:
+            sid = t.const(r["species"])
+            if sid is None:
+                raise TU.DataError("%s: unknown species %s" % (YELLOW_SRC, r["species"]))
+            mv = []
+            for x in r["moves"]:
+                if t.const(x) is None:
+                    raise TU.DataError("%s: unknown move %s" % (YELLOW_SRC, x))
+                mv.append(t.const(x))
+            item = t.const(r["item"]) if r["item"] != "ITEM_NONE" else 0
+            iv = {k: r["iv"] for k in _STAT_KEYS}
+            mons.append(TrainerMon(species=sid, species_const=r["species"], level=r["level"], item=item or 0,
+                                   ability=None, nature=None, moves=mv, ivs=iv, ivs_given=True, evs=_stats(None),
+                                   nickname=None, gender=None, shiny=False, raw={}))
+        tr = Trainer(**dict(base.__dict__))
+        tr.mons = mons
+        tr.items = list(base.items)
+        tr.yellow_variant = variant
+        out.append((variant, tr))
+    return out
+
+
+def yellow_variant_species(variant):
+    """The Eevee evolution of a variant (YELLOW_RIVAL_JOLTEON -> SPECIES_JOLTEON)."""
+    return "SPECIES_" + variant[len("YELLOW_RIVAL_"):]
