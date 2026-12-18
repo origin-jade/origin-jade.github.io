@@ -1629,6 +1629,7 @@ window.OJ_SEARCH={lang:"en",kinds:["species", "move", "ability", "item", "locati
 ["PP Up",3,"data/items/pp-up.html","","item/pp_up.png","Medicine"],
 ["Premier Ball",3,"data/items/premier-ball.html","","item/premier_ball.png","Poké Balls"],
 ["Pretty Feather",3,"data/items/pretty-feather.html","","item/pretty_feather.png","Items"],
+["Prism Scale",3,"data/items/prism-scale.html","","item/prism_scale.png","Items"],
 ["Protective Pads",3,"data/items/protective-pads.html","","item/protective_pads.png","Items"],
 ["Protector",3,"data/items/protector.html","","item/protector.png","Items"],
 ["Protein",3,"data/items/protein.html","","item/protein.png","Medicine"],

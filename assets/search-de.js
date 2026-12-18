@@ -1661,6 +1661,7 @@ window.OJ_SEARCH={lang:"de",kinds:["species", "move", "ability", "item", "locati
 ["Schlauglas",3,"data/items/wise-glasses.html","","item/wise_glasses.png","Items"],
 ["Schlohkraut",3,"data/items/white-herb.html","","item/white_herb.png","Items"],
 ["Schneeball",3,"data/items/snowball.html","","item/snowball.png","Items"],
+["Schönschuppe",3,"data/items/prism-scale.html","","item/prism_scale.png","Items"],
 ["Schrägrauch",3,"data/items/odd-incense.html","","item/odd_incense.png","Items"],
 ["Schukebeere",3,"data/items/shuca-berry.html","","item/shuca_berry.png","Beeren"],
 ["Schutz",3,"data/items/repel.html","","item/repel.png","Items"],
