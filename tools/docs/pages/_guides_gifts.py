@@ -46,6 +46,9 @@ S = {
                    "brauchen einen freien Platz im Team.",
         "gf_starter_oak": "Zu Beginn des Spiels im Labor von Professor Eich: eines von drei. Es schillert genau "
                           "dann, wenn es in der Vorschau des Pokéballs geschillert hat.",
+        "gf_starter_yellow": "Statt der Auswahl, wenn du beim neuen Spiel den Start wie in Gelb wählst: Professor "
+                             "Eich gibt dir dieses Pikachu mit {item}. Es schillert genau dann, wenn es in der "
+                             "Vorschau geschillert hat. Nicht mit Zufallsstarter oder der Ein-Typ-Herausforderung.",
         "gf_starter_elm": "Im Labor von Professor Lind, nachdem du ihm den {gsball} von Professor Eich gebracht "
                           "hast: eines von drei.",
         "gf_starter_birch": "Im Labor von Professor Birk: eines von drei. Erst nach dem Hoenn-Titel und wenn du "
@@ -106,6 +109,9 @@ S = {
                    "a free slot in your party.",
         "gf_starter_oak": "At the start of the game in Professor Oak's lab: one of three. It is shiny exactly "
                           "when it was shiny in the Poké Ball's preview.",
+        "gf_starter_yellow": "Instead of the choice, if you start the new game as in Yellow: Professor Oak gives "
+                             "you this Pikachu holding {item}. It is shiny exactly when it was shiny in the preview. "
+                             "Not with the random starter or the one-type challenge.",
         "gf_starter_elm": "In Professor Elm's lab, after you bring him the {gsball} from Professor Oak: one of "
                           "three.",
         "gf_starter_birch": "In Professor Birch's lab: one of three. Only after the Hoenn title and once you "
@@ -144,6 +150,7 @@ S = {
 GIFTS = (
     ("starter", "PalletTown_ProfessorOaksLab_Frlg",
      ("SPECIES_BULBASAUR", "SPECIES_CHARMANDER", "SPECIES_SQUIRTLE"), "gf_starter_oak"),
+    ("starter", "PalletTown_ProfessorOaksLab_Frlg", ("SPECIES_PIKACHU_STARTER",), "gf_starter_yellow"),
     ("starter", "NewBarkTown_Lab_hns", ("SPECIES_CHIKORITA", "SPECIES_CYNDAQUIL", "SPECIES_TOTODILE"),
      "gf_starter_elm"),
     ("starter", "LittlerootTown_ProfessorBirchsLab",
@@ -234,6 +241,12 @@ def render(ctx):
             if folder in FOSSIL_LABS:
                 continue
             by[(folder, SP.by_id(e.species, "de").const)] = e
+
+    # the Yellow start: shiny as the preview, not with the random starter or the one-type challenge
+    F.require("src/yellow_start.c", r"bool32 IsYellowStartAllowed\(void\)\n\{\n(?:.*\n){0,3}\s*if \(RandomizerFeatureEnabled"
+                                    r"\(RANDOMIZE_STARTER_AND_GIFT_MON\)\)\n(?:.*\n){1,3}\s*if \(IsOneTypeChallengeActive\(\)\)")
+    F.require("data/maps/PalletTown_ProfessorOaksLab_Frlg/scripts.inc",
+              r"EventScript_GiveYellowStarter::\n\tgoto_if_set FLAG_SHINY_STARTER_3, ")
 
     # ---- gifts
     rows = {"starter": [], "kanto": [], "johto": [], "hoenn": []}

@@ -709,9 +709,13 @@ def effective_team(tr, map_id, mode="normal", steps=None, count=None):
     party = tr.mons if count is None else tr.mons[:count]
     data_levels = [m.level for m in party]
     party_max = max(data_levels) if data_levels else 0
-    eff = [levels.trainer_level(map_id, tr.class_const, lv) for lv in data_levels]
     eff_ace = levels.trainer_level(map_id, tr.class_const, party_max)
     phone = mode == "phone"
+    if mode == "normal":
+        # route balancing: the map's row of the level table and the cap at the next leader's ace
+        eff = levels.trainer_levels(map_id, tr.class_const, data_levels)
+    else:
+        eff = [levels.trainer_level(map_id, tr.class_const, lv) for lv in data_levels]
 
     def mons_at(lvls):
         out = []
@@ -720,6 +724,24 @@ def effective_team(tr, map_id, mode="normal", steps=None, count=None):
             out.append(EffMon(slot=i, species=sp, level=lv, level_range=(lv, lv), data_level=m.level, mon=m))
         return out
 
+    if mode == "normal" and tr.class_const == "TRAINER_CLASS_LEADER_FRLG" and data_levels:
+        # Kanto's leaders by badges (KANTO_LEADERS_BY_BADGES): Koga, Sabrina and Blaine in any order
+        counts = levels.KANTO_LEADER_BADGES.get(map_id)
+        if counts is None:
+            raise ValueError("trainers: Kanto leader %s fought on %s, a map the docs do not know" % (tr.const, map_id))
+        per = [(levels.band_steps()[c], mons_at(levels.kanto_leader_levels(data_levels, c))) for c in counts]
+        if len(per) == 1:
+            return Team(mons=per[0][1], dynamic=False, band=None, by_step=None, region=levels.remap_region(map_id))
+        mons = []
+        for i, m in enumerate(party):
+            lv = [ms[i].level for _, ms in per]
+            sps = []
+            for _, ms in per:
+                if ms[i].species not in sps:
+                    sps.append(ms[i].species)
+            mons.append(EffMon(slot=i, species=sps[0] if len(sps) == 1 else None, species_options=sps, level=None,
+                               level_range=(min(lv), max(lv)), data_level=m.level, mon=m))
+        return Team(mons=mons, dynamic=True, band=None, by_step=per, region=levels.remap_region(map_id))
     if mode == "normal":
         return Team(mons=mons_at(eff), dynamic=False, band=None, by_step=None, region=levels.remap_region(map_id))
     band = levels.phone_band() if phone else band_of(tr)

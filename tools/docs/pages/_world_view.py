@@ -379,8 +379,13 @@ def _team(ctx, tr, b, detail):
     """([member dicts], last level or None, level range or None)."""
     lang = ctx.lang
     out = []
-    if b.mode in ("leader", "phone"):
-        team = T.effective_team(tr, b.map_id, b.mode, steps=b.steps)
+    team = None
+    if b.mode not in ("leader", "phone"):
+        team = T.effective_team(tr, b.map_id, "normal", count=T.party_count(tr, b.command))
+    if b.mode in ("leader", "phone") or team.dynamic:
+        # rematch bands, and Kanto's leaders that go by the number of badges
+        if team is None:
+            team = T.effective_team(tr, b.map_id, b.mode, steps=b.steps)
         los, his = [], []
         for em in team.mons:
             opts = getattr(em, "species_options", None) or [em.species]
@@ -399,7 +404,6 @@ def _team(ctx, tr, b, detail):
             out.append(m)
         rng = (min(los), max(his)) if los else None
         return out, None, rng
-    team = T.effective_team(tr, b.map_id, "normal", count=T.party_count(tr, b.command))
     last = None
     for em in team.mons:
         sp = SP.by_id(em.species, lang) if em.species else None

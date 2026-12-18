@@ -150,38 +150,30 @@ def _bgr555(data):
 
 
 def title_lettering():
-    """The title screen's lettering as the game puts it together (src/title_screen.c):
-    four 64x64 8bpp pieces of graphics/title_screen/hns/pokemon_logo_obj.bin (OBJ
-    palette entries 16-143, pokemon_logo_obj_pal.bin), centres x 21/85/149/213, y 28
-    (CreateJadeLogoSprites), and the version banner graphics/title_screen/origin_jade/
-    emerald_version.png, two 64x32 halves centred at VERSION_BANNER_LEFT_X/RIGHT_X and
-    VERSION_BANNER_Y_GOAL (constants read from the preprocessed src/title_screen.c)."""
-    gfx = open(repo_path("graphics", "title_screen", "hns", "pokemon_logo_obj.bin"), "rb").read()
-    pal = _bgr555(open(repo_path("graphics", "title_screen", "hns", "pokemon_logo_obj_pal.bin"), "rb").read())
-    canvas = Image.new("RGBA", (256, 96), (0, 0, 0, 0))
-    banner = Image.open(repo_path("graphics", "title_screen", "origin_jade", "emerald_version.png"))
-    bpal = graphics.palette("graphics/title_screen/origin_jade/emerald_version.gbapal",
-                            "graphics/title_screen/origin_jade/emerald_version.png")
-    banner = graphics.render("graphics/title_screen/origin_jade/emerald_version.png", bpal).convert("RGBA")
+    """The title screen's lettering as the game puts it together (src/title_screen.c): the Pokémon
+    logo (graphics/title_screen/hns/pokemon_logo.png, JADE_LOGO_PIECES 64x64 pieces from the left,
+    left edge JADE_LOGO_X, top JADE_LOGO_Y once it has landed) and the Origin Jade lettering below it
+    (graphics/title_screen/origin_jade/schriftzug.png, JADE_LETTERING_PIECES 64x32 pieces at
+    JADE_LETTERING_X, JADE_LETTERING_Y). Colour 0 of both pictures is transparent."""
     t = tu.load("src/title_screen.c")
-    y_goal = t.need("VERSION_BANNER_Y_GOAL")
-    for i, cx in enumerate((t.need("VERSION_BANNER_LEFT_X"), t.need("VERSION_BANNER_RIGHT_X"))):
-        half = banner.crop((0, i * 32, 64, (i + 1) * 32))
-        # sprite x/y are centres; the lettering's left edge (x -11) and top edge
-        # (y 28 - 32 = -4) are canvas 0, 0
-        canvas.alpha_composite(half, (cx - 32 + 11, y_goal - 16 + 4))
-    letters = Image.new("RGBA", (256, 64), (0, 0, 0, 0))
-    px = letters.load()
-    for piece in range(4):
-        base = piece * 4096
-        for t in range(64):
-            tx, ty = t % 8, t // 8
-            for y in range(8):
-                for x in range(8):
-                    p = gfx[base + t * 64 + y * 8 + x]
-                    if p >= 16 and p - 16 < len(pal):
-                        px[piece * 64 + tx * 8 + x, ty * 8 + y] = pal[p - 16] + (255,)
-    canvas.alpha_composite(letters, (0, 0))
+
+    def layer(rel, width):
+        im = Image.open(repo_path(*rel.split("/")))
+        if im.mode != "P":
+            raise ValueError("%s: expected an indexed picture" % rel)
+        rgba = im.convert("RGBA")
+        px, src = rgba.load(), im.load()
+        for y in range(im.size[1]):
+            for x in range(im.size[0]):
+                if src[x, y] == 0:
+                    px[x, y] = (0, 0, 0, 0)
+        return rgba.crop((0, 0, width, im.size[1]))
+
+    logo = layer("graphics/title_screen/hns/pokemon_logo.png", t.need("JADE_LOGO_PIECES") * 64)
+    letters = layer("graphics/title_screen/origin_jade/schriftzug.png", t.need("JADE_LETTERING_PIECES") * 64)
+    canvas = Image.new("RGBA", (240, 160), (0, 0, 0, 0))
+    canvas.alpha_composite(logo, (t.need("JADE_LOGO_X"), t.need("JADE_LOGO_Y")))
+    canvas.alpha_composite(letters, (t.need("JADE_LETTERING_X"), t.need("JADE_LETTERING_Y")))
     return canvas.crop(canvas.getbbox())
 
 

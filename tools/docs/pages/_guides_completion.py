@@ -53,13 +53,15 @@ S = {
         "co_aides_note": "Gezählt wird der Kanto-Pokédex; spielst du mit zufällig vertauschten Pokémon-Arten, "
                          "zählt der Nationale. Hast du den {expshare} schon, bekommst du stattdessen: {small}.",
         "co_sec_stars": "Sterne auf dem Trainerpass",
-        "co_stars_intro": "Jeder erfüllte Punkt gibt einen Stern, die Reihenfolge ist egal. Mit allen {n} "
+        "co_stars_intro": "Jeder erfüllte Punkt gibt einen Stern, die Reihenfolge ist egal. Ab {n} "
                           "Sternen begrüßt dich die Schwester im Pokémon-Center anders.",
         "co_star_johto": "Champ von Johto werden",
         "co_star_kanto": "Champ von Kanto werden",
         "co_star_hoenn": "Champ von Hoenn werden",
         "co_star_trainer": "{name} besiegen ({where})",
         "co_star_bosses": "Alle drei Endgegner besiegen: {names}",
+        "co_star_dex": "Den Pokédex vervollständigen, wie für das {diploma}",
+        "co_star_diploma": "Diplom",
         "co_sec_lists": "Welche Pokémon zählen",
         "co_lists_intro": "Diese Arten musst du für die jeweilige Liste gefangen haben.",
         "co_list_sum": "{label}: {n} Pokémon",
@@ -101,13 +103,15 @@ S = {
         "co_aides_note": "The Kanto Pokédex is counted; if you play with randomly swapped species, the National "
                          "one counts. If you already have the {expshare}, you get the {small} instead.",
         "co_sec_stars": "Stars on the Trainer Card",
-        "co_stars_intro": "Each completed goal gives one star, in any order. With all {n} stars the nurse at "
+        "co_stars_intro": "Each completed goal gives one star, in any order. From {n} stars on the nurse at "
                           "the Pokémon Center greets you differently.",
         "co_star_johto": "Become Champion of Johto",
         "co_star_kanto": "Become Champion of Kanto",
         "co_star_hoenn": "Become Champion of Hoenn",
         "co_star_trainer": "Defeat {name} ({where})",
         "co_star_bosses": "Defeat all three superbosses: {names}",
+        "co_star_dex": "Complete the Pokédex, as for the {diploma}",
+        "co_star_diploma": "diploma",
         "co_sec_lists": "Which Pokémon count",
         "co_lists_intro": "You need to have caught these species for each list.",
         "co_list_sum": "{label}: {n} Pokémon",
@@ -194,9 +198,9 @@ def render(ctx):
 
     # ---- stars
     stars = HC.stars()
-    F.require("data/scripts/pkmn_center_nurse.inc",
-              r"specialvar VAR_RESULT, CountPlayerTrainerStars\n\tgoto_if_eq VAR_RESULT, %d, EventScript_PkmnCenterNurse_GoldCard"
-              % len(stars))
+    gold = int(F.require("data/scripts/pkmn_center_nurse.inc",
+                         r"specialvar VAR_RESULT, CountPlayerTrainerStars\n\tgoto_if_ge VAR_RESULT, (\d+), "
+                         r"EventScript_PkmnCenterNurse_GoldCard").group(1))
     lis = []
     for st in stars:
         if st.kind == "flag":
@@ -212,6 +216,8 @@ def render(ctx):
                             where.append(x)
                 names.append("%s (%s)" % (U.trainer(ctx, c), ", ".join(where)) if where else U.trainer(ctx, c))
             lis.append(U.fmt(ctx, "co_star_bosses", names=U.join(ctx, names)))
+        elif st.kind == "dex":
+            lis.append(U.fmt(ctx, "co_star_dex", diploma=U.anchor_link(ctx, PATH, "diplomas", t("co_star_diploma"))))
         else:
             where = []
             for b in trainers.battles(st.const):
@@ -221,7 +227,7 @@ def render(ctx):
                         where.append(x)
             lis.append(U.fmt(ctx, "co_star_trainer", name=U.trainer(ctx, st.const), where=", ".join(where)))
     out.append(H.section(t("co_sec_stars"), H.ul(lis), id="stars",
-                         intro=H.esc(t("co_stars_intro", n=len(stars)))))
+                         intro=H.esc(t("co_stars_intro", n=gold))))
 
     # ---- which species count
     folds = []

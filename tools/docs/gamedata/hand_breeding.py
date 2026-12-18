@@ -63,8 +63,11 @@ def egg_check_steps():
 
 
 def cycle_steps():
-    """TryProduceOrHatchEgg: 256 (<= Gen 3, Gen 7), 255 (Gen 4), 257 (Gen 5/6), 128 (Gen 8+)."""
-    F.require(DAYCARE_C, r"P_EGG_CYCLE_LENGTH >= GEN_8 && daycare->stepCounter >= 128")
+    """GetEggCycleSteps: 256 (<= Gen 3, Gen 7), 255 (Gen 4), 257 (Gen 5/6), 128 (Gen 8+), normal hatch speed."""
+    # GetEggCycleSteps; the option for half the steps (OPTIONS_EGG_HATCH_HALF) halves it, the docs
+    # show the default
+    F.require(DAYCARE_C, r"static u32 GetEggCycleSteps\(void\)\n\{\n(?:.*\n){1,12}?\s*else\n\s*steps = 128;\n")
+    F.require(DAYCARE_C, r"daycare->stepCounter >= GetEggCycleSteps\(\)")
     g = cfg("P_EGG_CYCLE_LENGTH")
     G = lambda n: n - 1
     if g <= G(3) or g == G(7):
