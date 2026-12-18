@@ -377,7 +377,7 @@ KANTO = (
     (("SPECIES_ARTICUNO",), "SeafoamIslands_B4F_Frlg", (40,), ("lg_free_1",), (), ()),
     (("SPECIES_ZAPDOS",), "PowerPlant_Frlg", (40,), ("lg_free_1",), (), ()),
     (("SPECIES_MOLTRES",), "VictoryRoad_4F_Frlg", (40,), ("lg_free_1",), (), ()),
-    (("SPECIES_MEWTWO",), "CeruleanCave_B1F_Frlg", (50,), ("lg_mewtwo_1", "lg_mewtwo_2"), (), ()),
+    (("SPECIES_MEWTWO",), "CeruleanCave_B1F_Frlg", (45,), ("lg_mewtwo_1", "lg_mewtwo_2"), (), ()),
     (("SPECIES_MEW",), "MtMoon_Cave_Frlg", (30,), ("lg_mew_1",), (), ()),
     (("SPECIES_JIRACHI",), "Route4_Frlg", (80,), ("lg_jirachi_1", "lg_jirachi_2", "lg_jirachi_3"),
      ("lg_jirachi_note",), ()),

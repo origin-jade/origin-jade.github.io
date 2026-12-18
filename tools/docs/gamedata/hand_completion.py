@@ -39,7 +39,7 @@ MIRRORED = {
     ("src/pokedex.c", "bool16 HasAllMons(void)"): "ef390ce671e0",
     ("src/pokedex.c", "bool16 HasAllRegionalMons(void)"): "e0b8442e122d",
     ("src/region_rule_oj.c", "enum Region GetSpeciesRegion(u16 species)"): "7d373d1a0dab",
-    ("src/trainer_card.c", "static u8 GetHnSTrainerStars(struct TrainerCard *trainerCard)"): "e5dbbe0869ea",
+    ("src/trainer_card.c", "static u8 GetHnSTrainerStars(struct TrainerCard *trainerCard)"): "b5134f581793",
     ("src/birch_pc.c", "u16 GetFrlgPokedexCount(void)"): "4582598c5049",
     ("src/diploma.c", "static void DisplayDiplomaText(void)"): "8998cfd7f61e",
 }
@@ -99,6 +99,9 @@ def stars():
               r"&& HasTrainerBeenFought\(TRAINER_STEVEN\)\)\s*stars\+\+;")
     F.require("src/trainer_card.c", r"Silver on the Mt\. Silver summit: one fixed team in TRAINER_RIVAL_CHIKORITA_6_HNS")
     out.append(Star("bosses", ("TRAINER_BLUE_FINAL_HNS", "TRAINER_RIVAL_CHIKORITA_6_HNS", "TRAINER_STEVEN")))
+    # the complete Pokédex as for the diploma (HasAllMons)
+    if re.search(r"if \(HasAllMons\(\)\)\s*stars\+\+;", body):
+        out.append(Star("dex", "HasAllMons"))
     if len(out) != body.count("stars++"):
         raise TU.DataError("GetHnSTrainerStars: %d conditions for %d stars" % (len(out), body.count("stars++")))
     return out

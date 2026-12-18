@@ -43,14 +43,23 @@ MIRRORED = {
     (SRC, "static enum RemapRegion GetRemapRegion(void)"): "214925abe5e1",
     (SRC, "static u8 RemapLevel(enum RemapRegion region, u8 level)"): "3dbcfc1b2f4c",
     (SRC, "static u8 RemapTrainerLevel(const struct Trainer *trainer, u8 level)"): "89604e2ec8ca",
-    (SRC, "static u32 GetRematchProgressStep(void)"): "04ff2e38646b",
+    (SRC, "static u32 GetRematchProgressStep(void)"): "207bb163dfc5",
     (SRC, "static u8 ApplyRematchLevelBand(u8 level, u8 ace, s32 low, s32 high)"): "edb2bfc296db",
-    (SRC, "u32 GetRemapExpPercent(u8 receiverLevel, u8 opponentLevel)"): "8f47e24955dc",
-    (SRC, "u8 ScaleWildMonLevel(u8 level)"): "63496bb4e8d8",
-    (SRC, "u8 ScaleStaticMonLevel(u8 level)"): "44c83068cb49",
+    (SRC, "u32 GetRemapExpPercent(u8 receiverLevel, u8 opponentLevel, u32 faintedBattler)"): "9ecb2a3da243",
+    (SRC, "u8 ScaleWildMonLevel(u8 level)"): "3382df961627",
+    (SRC, "u8 ScaleStaticMonLevel(u16 species, u8 level)"): "0e5cd47dc4b1",
+    (SRC, "u8 CapFieldMonLevel(u16 species, u8 level)"): "708948c459a7",
+    (SRC, "static const struct MapLevelRemap *FindMapLevelRemap(const struct MapLevelRemap *table, u16 map, u8 level)"): "97227b47b0eb",
+    (SRC, "static u8 MapRemapLevel(const struct MapLevelRemap *row, s32 level)"): "f16aac50a450",
+    (SRC, "static bool32 IsMapRemapExcludedClass(u32 trainerClass)"): "c8218d6bf94c",
+    (SRC, "static s32 GetMapProgressAce(const struct MapLevelRemap *row, s32 newAce)"): "45acde739841",
+    (SRC, "static u8 ApplyMapTrainerRemap(const struct Trainer *trainer, u8 level, u8 ace)"): "e759a4dee0fd",
+    (SRC, "static u8 ApplyMapWildRemap(u16 map, u8 level)"): "4cf6cfac0251",
+    ("src/caps.c", "u32 GetLeaderAceForStep(u32 step)"): "8cf7c27d2e82",
+    ("src/caps.c", "u32 GetNextLeaderAceLevel(void)"): "a6f87e140f36",
     (SRC, "static u32 TrainerEvoHash(u16 trainerId, u8 partyIndex, u8 step)"): "2082056e35a7",
     (SRC, "u16 ScaleTrainerMonSpecies(u16 species, u8 scaledLevel, u16 trainerId, u8 partyIndex)"): "b38c0226047e",
-    (SRC, "u8 ScaleTrainerMonLevel(const struct Trainer *trainer, u16 trainerId, u8 level, u8 partyMaxLevel)"): "03300355c654",
+    (SRC, "u8 ScaleTrainerMonLevel(const struct Trainer *trainer, u16 trainerId, u8 level, u8 partyMaxLevel)"): "5313d90abe0c",
     (SRC, "u8 ScalePartnerMonLevel(u8 level, u8 partyMaxLevel)"): "10e5ac21b81b",
     ("src/battle_setup.c", "bool32 IsNormalPhoneRematchBattle(u16 trainerId)"): "1e48591c4ace",
     ("src/battle_setup.c", "bool32 IsLeaderRematchBattle(u16 trainerId)"): "ae6db75612ee",
@@ -66,11 +75,15 @@ CONSUMED = {
     "REMAP_JOHTO_ENTRY_MIN",
     "REMATCH_BAND_BELOW", "REMATCH_BAND_ABOVE", "LEADER_REMATCH_BAND_LOW", "LEADER_REMATCH_BAND_HIGH",
     "REMATCH_BAND_PLAYER_LEVELS",
-    "REMAP_EXP_KANTO_LOW_UNTIL", "REMAP_EXP_KANTO_LOW_PERCENT", "REMAP_EXP_KANTO_PERCENT",
+    "REMAP_EXP_KANTO_FULL_UNTIL", "REMAP_EXP_KANTO_STEP", "REMAP_EXP_KANTO_PERCENT",
     "REMAP_EXP_JOHTO_PERCENT", "REMAP_EXP_HOENN_PERCENT",
-    "REMAP_EXP_SOFT_ABOVE", "REMAP_EXP_SOFT_ABOVE_PERCENT", "REMAP_EXP_SOFT_BELOW",
-    # the EXP systems HYBRID and NORMAL of the challenge menu: exp_percent() mirrors JADE, the default
-    "REMAP_EXP_HYBRID_ABOVE", "REMAP_EXP_HYBRID_ABOVE_PERCENT",
+    "REMAP_EXP_CATCHUP_FROM", "REMAP_EXP_CATCHUP_STEP", "REMAP_EXP_CATCHUP_MAX",
+    "REMAP_EXP_TARGET_NEXT_ACE", "REMAP_EXP_BRAKE_FROM", "REMAP_EXP_BRAKE_PERCENTS", "REMAP_EXP_MAX_PERCENT",
+    "REMAP_EXP_FOE_BRAKE_FROM", "REMAP_EXP_FOE_BRAKE_STEP", "REMAP_EXP_FOE_BRAKE_MIN", "REMAP_EXP_SOFT_BELOW",
+    # 0 (off): the per battle level up cap does not change any level the docs show
+    "REMAP_EXP_LEVEL_UP_CAP",
+    # the level table per map, the field cap and Kanto's leaders by badges (trainer_levels, wild_level)
+    "MAP_LEVEL_REMAP", "REMAP_FIELD_LEVEL_CAP",
 }
 JOHTO_ENTRY_MAPSECS = ("MAPSEC_ROUTE_26", "MAPSEC_ROUTE_27", "MAPSEC_TOHJO_FALLS")  # IsJohtoEntryMapsec
 HOENN_REMAP_EXTRA = ("MAPSEC_SOUTHERN_ISLAND", "MAPSEC_FARAWAY_ISLAND", "MAPSEC_BIRTH_ISLAND",
@@ -135,7 +148,7 @@ def check_mirror():
             problems.append("function body changed (fingerprint %s, mirrored %s): %s: %s"
                             % ((fp, MIRRORED[key]) + key))
     cfg = open(repo_path("include", "config", "level_remap.h"), encoding="utf-8").read()
-    defined = set(re.findall(r"#define\s+((?:REMAP|REMATCH|LEADER_REMATCH|LEVEL_REMAP)\w*)", cfg))
+    defined = set(re.findall(r"#define\s+((?:REMAP|REMATCH|LEADER_REMATCH|LEVEL_REMAP|MAP_LEVEL_REMAP)\w*)", cfg))
     for name in sorted(defined - CONSUMED):
         problems.append("new constant in include/config/level_remap.h not handled: %s" % name)
     for name in sorted(CONSUMED - defined):
@@ -146,6 +159,11 @@ def check_mirror():
             problems.append("table missing: %s" % table)
     if C("LEVEL_REMAP") != 1:
         problems.append("LEVEL_REMAP is not TRUE: the docs mirror the fixed-level rules only")
+    for flag in ("MAP_LEVEL_REMAP", "REMAP_FIELD_LEVEL_CAP", "KANTO_LEADERS_BY_BADGES", "REMAP_EXP_TARGET_NEXT_ACE"):
+        if C(flag) != 1:
+            problems.append("%s is not TRUE: the docs mirror it as TRUE" % flag)
+    if C("REMAP_EXP_LEVEL_UP_CAP") != 0:
+        problems.append("REMAP_EXP_LEVEL_UP_CAP is on: the docs mirror it as off")
     if len(band_player_levels()) != 3 * STEPS_PER_REGION:
         problems.append("REMATCH_BAND_PLAYER_LEVELS must have 30 entries")
     if problems:
@@ -260,11 +278,12 @@ def trainer_level(map_id, trainer_class, level):
 
 
 def wild_level(map_id, level):
-    """ScaleWildMonLevel(level): Kanto keeps the JSON level, the rest is remapped."""
+    """ScaleWildMonLevel(level): Kanto keeps the JSON level, the rest is remapped; then the map's
+    row of the level table and the cap at the next leader's ace (a player in the map's section)."""
     region = remap_region(map_id)
-    if region == KANTO:
-        return level
-    return remap_level(region, level, maps.by_id(map_id).mapsec)
+    if region != KANTO:
+        level = remap_level(region, level, maps.by_id(map_id).mapsec)
+    return map_wild_level(map_id, level)
 
 
 @functools.lru_cache(maxsize=None)
@@ -297,7 +316,9 @@ def scripted_wild_exceptions():
 
 
 def static_level(level):
-    """ScaleStaticMonLevel(level): scripted encounters, gifts and roamers keep their level."""
+    """ScaleStaticMonLevel(species, level): scripted encounters, gifts and roamers keep their level,
+    at most the next leader's ace (CapFieldMonLevel). The docs show the script level: a player on
+    the story path meets them there, one who comes early can meet them lower."""
     return level
 
 
@@ -483,21 +504,231 @@ def scale_species(species_id, scaled_level, trainer_id, party_index, map_id, pho
     return species_id
 
 
+# ------------------------------------------------------------------ level table per map, leader aces
+# MAP_LEVEL_REMAP (src/data/level_remap_maps.h, generated by the balancing simulation) and the
+# level cap tables of src/caps.c (GetLeaderAceForStep, GetNextLeaderAceLevel).
+MAP_TABLE = "src/data/level_remap_maps.h"
+CAPS = "src/caps.c"
+MAP_REMAP_FIXED = 0xFF
+
+
+class MapRow:
+    def __init__(self, map_id, src_lo, src_hi, dst_lo, dst_hi, story, earliest, section):
+        self.map_id, self.src_lo, self.src_hi, self.dst_lo, self.dst_hi = map_id, src_lo, src_hi, dst_lo, dst_hi
+        self.story, self.earliest = story, earliest
+        self.section = section      # progress step of the row's story section (from the "K0", "J3" ... column)
+
+    def __repr__(self):
+        return "MapRow(%s %d-%d -> %d-%d story %s sect %s)" % (self.map_id, self.src_lo, self.src_hi, self.dst_lo,
+                                                              self.dst_hi, self.story, self.section)
+
+
+def _section_step(code):
+    """"K0".."K8", "J0".., "H0".. -> progress step (badge before the section); "KP", "JP": after
+    the region's title (the first step that holds it)."""
+    if code[1] == "P":
+        return {"K": TITLE_STEPS[0], "J": TITLE_STEPS[1], "H": TITLE_STEPS[2]}[code[0]]
+    return {"K": 0, "J": 10, "H": 20}[code[0]] + int(code[1:])
+
+
+@functools.lru_cache(maxsize=None)
+def _map_tables():
+    text = open(repo_path(MAP_TABLE), encoding="utf-8").read()
+    out = {}
+    for name in ("sTrainerMapRemaps", "sWildMapRemaps"):
+        body = re.search(r"static const struct MapLevelRemap %s\[\] =\s*\{(.*?)\n\};" % name, text, re.S)
+        if not body:
+            raise MirrorError("%s: table %s missing" % (MAP_TABLE, name))
+        rows = []
+        for m in re.finditer(r"\{\s*(MAP_\w+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(0x[0-9A-Fa-f]+|\d+),\s*"
+                             r"(0x[0-9A-Fa-f]+|\d+)\s*\},\s*//\s*([KJH][\dP])\b", body.group(1)):
+            rows.append(MapRow(m.group(1), *(int(m.group(i), 0) for i in range(2, 8)), section=_section_step(m.group(8))))
+        if "MAP_UNDEFINED" not in body.group(1):
+            raise MirrorError("%s: %s has no MAP_UNDEFINED end row" % (MAP_TABLE, name))
+        n_rows = len(re.findall(r"\{\s*MAP_(?!UNDEFINED)\w+,", body.group(1)))
+        if n_rows != len(rows):
+            raise MirrorError("%s: %s has rows the docs cannot read (%d of %d)" % (MAP_TABLE, name, len(rows), n_rows))
+        out[name] = rows
+    curve = re.search(r"static const u8 sMapCurveStart\[\] =\s*\{([^}]*)\}", text)
+    if not curve:
+        raise MirrorError("%s: sMapCurveStart missing" % MAP_TABLE)
+    out["curve"] = [int(x) for x in re.findall(r"\d+", curve.group(1))]
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def _cap_tables():
+    text = open(repo_path(CAPS), encoding="utf-8").read()
+    out = {}
+    for name in ("sLevelCapTable_Normal", "sJohtoLevelCapTable_Normal", "sHoennLevelCapTable_Normal"):
+        body = re.search(r"static const u8 %s\[\] =\s*\{(.*?)\};" % name, text, re.S)
+        if not body:
+            raise MirrorError("%s: %s missing" % (CAPS, name))
+        vals = [int(v) for v in re.findall(r"\[\d\]\s*=\s*(\d+)", body.group(1))]
+        if len(vals) != 9:
+            raise MirrorError("%s: %s needs 9 entries" % (CAPS, name))
+        out[name] = vals
+    return out
+
+
+def leader_ace_for_step(step):
+    """GetLeaderAceForStep(step): the next leader's ace at a progress step, 100 after the Hoenn title."""
+    t = _cap_tables()
+    badges = min(step % 10, 8)
+    if step >= 29:
+        return C("MAX_LEVEL")
+    if step >= 20:
+        return t["sHoennLevelCapTable_Normal"][badges]
+    if step >= 10:
+        return t["sJohtoLevelCapTable_Normal"][badges]
+    return t["sLevelCapTable_Normal"][badges]
+
+
+def _find_row(rows, map_id, level):
+    """FindMapLevelRemap: the row whose source span holds level, else the nearest (first on a tie)."""
+    best, best_d = None, 0
+    for r in rows:
+        if r.map_id != map_id:
+            continue
+        d = r.src_lo - level if level < r.src_lo else (level - r.src_hi if level > r.src_hi else 0)
+        if best is None or d < best_d:
+            best, best_d = r, d
+    return best
+
+
+def _c_div(num, den):
+    """C integer division (towards zero)."""
+    q = abs(num) // abs(den)
+    return q if (num >= 0) == (den > 0) else -q
+
+
+def map_remap_level(row, level):
+    """MapRemapLevel(row, level)."""
+    if row.src_hi == row.src_lo:
+        res = _c_div(row.dst_lo + row.dst_hi + 1, 2) + (level - row.src_lo)
+    else:
+        num = (level - row.src_lo) * (row.dst_hi - row.dst_lo)
+        den = row.src_hi - row.src_lo
+        res = row.dst_lo + (_c_div(num + _c_div(den, 2), den) if num >= 0 else -_c_div(-num + _c_div(den, 2), den))
+    return max(2, min(C("MAX_LEVEL"), res))
+
+
+MAP_REMAP_EXCLUDED = ("TRAINER_CLASS_LEADER", "TRAINER_CLASS_ELITE_FOUR", "TRAINER_CLASS_CHAMPION",
+                      "TRAINER_CLASS_LEADER_HNS", "TRAINER_CLASS_LEADER_KANTO_HNS", "TRAINER_CLASS_ELITE_FOUR_HNS",
+                      "TRAINER_CLASS_CHAMPION_HNS", "TRAINER_CLASS_LEADER_FRLG", "TRAINER_CLASS_ELITE_FOUR_FRLG",
+                      "TRAINER_CLASS_CHAMPION_FRLG")   # IsMapRemapExcludedClass
+
+
+def trainer_row(map_id, ace):
+    return _find_row(_map_tables()["sTrainerMapRemaps"], map_id, ace)
+
+
+def trainer_section(map_id):
+    """Progress step of the story section the map's trainers belong to (None: no row)."""
+    rows = [r for r in _map_tables()["sTrainerMapRemaps"] if r.map_id == map_id]
+    return min(r.section for r in rows) if rows else None
+
+
+def trainer_levels(map_id, trainer_class, data_levels, step=None):
+    """ScaleTrainerMonLevel for a normal battle (no level band) on map_id: the region remap
+    (RemapTrainerLevel), then the map's row (ApplyMapTrainerRemap with GetMapProgressAce) and the
+    cap at the next leader's ace. step: the progress step of the player; default the row's story
+    step (fixed rows: the row's section), the way a player on the story path meets the trainer.
+    Kanto's gym leaders (TRAINER_CLASS_LEADER_FRLG) go by badges: kanto_leader_levels()."""
+    if not data_levels:
+        return []
+    party_max = max(data_levels)
+    eff = [trainer_level(map_id, trainer_class, lv) for lv in data_levels]
+    ace = trainer_level(map_id, trainer_class, party_max)
+    new_ace = ace
+    row = None if trainer_class in MAP_REMAP_EXCLUDED else trainer_row(map_id, ace)
+    if row is not None:
+        new_ace = map_remap_level(row, ace)
+        s = step
+        if row.story != MAP_REMAP_FIXED:
+            if s is None:
+                s = row.story
+            last = (row.story // 10) * 10 + 8
+            s = max(row.earliest, min(s, last))
+            curve = _map_tables()["curve"]
+            new_ace += curve[s] - curve[row.story]
+            new_ace = min(new_ace, leader_ace_for_step(s))
+        elif s is None:
+            s = row.section
+        # no trainer above the ace of the next leader (GetNextLeaderAceLevel at that step)
+        new_ace = min(new_ace, leader_ace_for_step(s))
+    elif step is not None and trainer_class not in MAP_REMAP_EXCLUDED:
+        new_ace = min(new_ace, leader_ace_for_step(step))
+    return [max(2, min(C("MAX_LEVEL"), lv + new_ace - ace)) for lv in eff]
+
+
+# Kanto's leaders by badges (KANTO_LEADERS_BY_BADGES): the badge counts at which each gym can be
+# fought. Brock to Erika and Giovanni have their place in the story; Koga, Sabrina and Blaine come
+# in any order (config/level_remap.h).
+KANTO_LEADER_BADGES = {
+    "MAP_PEWTER_CITY_GYM": (0,), "MAP_CERULEAN_CITY_GYM": (1,), "MAP_VERMILION_CITY_GYM": (2,),
+    "MAP_CELADON_CITY_GYM": (3,), "MAP_FUCHSIA_CITY_GYM": (4, 5, 6), "MAP_SAFFRON_CITY_GYM": (4, 5, 6),
+    "MAP_CINNABAR_ISLAND_GYM": (4, 5, 6), "MAP_VIRIDIAN_CITY_GYM": (7,),
+}
+
+
+def kanto_leader_levels(data_levels, badges):
+    """ScaleTrainerMonLevel for TRAINER_CLASS_LEADER_FRLG before the Kanto title: the leader fought
+    with `badges` Kanto badges has the ace of the badges-th leader, the rest keeps its distance."""
+    party_max = max(data_levels)
+    top = leader_ace_for_step(badges)
+    return [max(2, min(C("MAX_LEVEL"), lv + top - party_max)) for lv in data_levels]
+
+
+def wild_section(map_id):
+    rows = [r for r in _map_tables()["sWildMapRemaps"] if r.map_id == map_id]
+    return min(r.section for r in rows) if rows else None
+
+
+def map_wild_level(map_id, level):
+    """ApplyMapWildRemap(map, level) and CapFieldMonLevel for a player in the map's story section."""
+    row = _find_row(_map_tables()["sWildMapRemaps"], map_id, level)
+    if row is None:
+        return level
+    return min(map_remap_level(row, level), leader_ace_for_step(row.section))
+
+
 # ------------------------------------------------------------------ experience
-def exp_percent(map_id, receiver_level, opponent_level, has_badge3=True):
-    """GetRemapExpPercent(receiverLevel, opponentLevel) on map_id (has_badge3: FLAG_BADGE03_GET)."""
-    region = remap_region(map_id)
-    settled = True
+def exp_percent(map_id, receiver_level, opponent_level, has_badge3=True, step=None, band_trainer=False):
+    """GetRemapExpPercent(receiverLevel, opponentLevel, faintedBattler) on map_id at progress
+    step `step` (default: the step of the map's trainer section, else 0). has_badge3 is unused
+    since the Kanto badge rule is gone. band_trainer: the foe is a rematch with a level band."""
+    if step is None:
+        step = trainer_section(map_id) or 0
+    if band_trainer:
+        region = (KANTO, JOHTO, HOENN)[min(step // STEPS_PER_REGION, 2)]
+    else:
+        region = remap_region(map_id)
     if region == KANTO:
-        pct = C("REMAP_EXP_KANTO_LOW_PERCENT") if receiver_level <= C("REMAP_EXP_KANTO_LOW_UNTIL") \
-            else C("REMAP_EXP_KANTO_PERCENT")
-        settled = has_badge3
+        pct = 100
+        if receiver_level > C("REMAP_EXP_KANTO_FULL_UNTIL"):
+            pct -= C("REMAP_EXP_KANTO_STEP") * (receiver_level - C("REMAP_EXP_KANTO_FULL_UNTIL"))
+        pct = max(pct, C("REMAP_EXP_KANTO_PERCENT"))
     elif region == JOHTO:
         pct = C("REMAP_EXP_JOHTO_PERCENT")
     else:
         pct = C("REMAP_EXP_HOENN_PERCENT")
-    if receiver_level > opponent_level + C("REMAP_EXP_SOFT_ABOVE"):
-        pct = pct * C("REMAP_EXP_SOFT_ABOVE_PERCENT") // 100
-    elif settled and receiver_level + C("REMAP_EXP_SOFT_BELOW") < opponent_level:
+    if receiver_level + C("REMAP_EXP_SOFT_BELOW") < opponent_level and pct < 100:
         pct = 100
-    return pct
+    diff = band_player_levels()[step] - receiver_level
+    if diff >= C("REMAP_EXP_CATCHUP_FROM"):
+        factor = min(100 + C("REMAP_EXP_CATCHUP_STEP") * (diff - C("REMAP_EXP_CATCHUP_FROM") + 1),
+                     C("REMAP_EXP_CATCHUP_MAX"))
+        pct = pct * factor // 100
+    brake = 100
+    brakes = _t().array("sTargetBrakePercents")
+    diff = receiver_level - leader_ace_for_step(step) - C("REMAP_EXP_BRAKE_FROM")
+    if diff >= 0:
+        brake = brakes[min(diff, len(brakes) - 1)]
+    diff = receiver_level - opponent_level
+    if diff > C("REMAP_EXP_FOE_BRAKE_FROM"):
+        foe = max(100 - C("REMAP_EXP_FOE_BRAKE_STEP") * (diff - C("REMAP_EXP_FOE_BRAKE_FROM")),
+                  C("REMAP_EXP_FOE_BRAKE_MIN"))
+        brake = min(brake, foe)
+    pct = pct * brake // 100
+    return max(1, min(C("REMAP_EXP_MAX_PERCENT"), pct))

@@ -687,7 +687,7 @@ def main():
                         "%s %d%% Lv %d-%d" % (species.by_id(r.species).name, r.pct, r.eff_min, r.eff_max) for r in rows)))
     day = encounters.summary("MAP_ROUTE1", "land", "TIME_DAY")
     check("Route 1 Tag", [(species.by_id(r.species).name, r.pct, r.eff_min, r.eff_max) for r in day],
-          [("Taubsi", 50, 2, 4), ("Rattfratz", 50, 2, 3)])
+          [("Taubsi", 50, 3, 5), ("Rattfratz", 50, 3, 4)])
 
     print("trainers: Kanto, Johto, Hoenn mit effektiven Leveln")
     for const in ("TRAINER_LEADER_BROCK", "TRAINER_FALKNER_1_HNS", "TRAINER_ROXANNE_1"):
@@ -708,16 +708,16 @@ def main():
     mode = trainers.battle_mode(bh, bb)
     team = trainers.effective_team(bh, bb.map_id, mode, steps=range(19, 30))
     print("  Rocko-Revanche (%s, Band %s): Lv %s nach Johto-Titel bis Hoenn-Titel" % (mode, team.band, team.mons[0].level_range))
-    check("Rocko-Revanche Band", (mode, team.mons[0].level_range), ("leader", (74, 97)))
+    check("Rocko-Revanche Band", (mode, team.mons[0].level_range), ("leader", (79, 100)))
     joey = trainers.by_const("TRAINER_JOEY_2_HNS")
     jb = trainers.battles("TRAINER_JOEY_2_HNS")[0]
     jt = trainers.effective_team(joey, jb.map_id, trainers.battle_mode(joey, jb))
     by = {s.step: [x.level for x in ms] for s, ms in jt.by_step}
-    check("Julian 2 Telefon-Band P=55/65/96", (by[13][0], by[18][0], by[29][0]), (55, 62, 93))
+    check("Julian 2 Telefon-Band P=54/68/100", (by[13][0], by[18][0], by[29][0]), (54, 65, 97))
 
     print("trainers: Mehrfachkämpfe (multi_2_vs_2, je Gegner die ersten 3 Pokémon)")
-    for const, want in (("TRAINER_ARIANA_1_HNS", [("Arbok", 59), ("Snobilikat", 59), ("Giflor", 59)]),
-                        ("TRAINER_GRUNT_23_HNS", [("Golbat", 56), ("Iksbat", 56), ("Arbok", 59)]),
+    for const, want in (("TRAINER_ARIANA_1_HNS", [("Arbok", 60), ("Snobilikat", 60), ("Giflor", 60)]),
+                        ("TRAINER_GRUNT_23_HNS", [("Golbat", 57), ("Iksbat", 57), ("Arbok", 60)]),
                         ("TRAINER_MAXIE_MOSSDEEP", [("Magnayen", 90), ("Iksbat", 91), ("Camerupt", 92)]),
                         ("TRAINER_TABITHA_MOSSDEEP", [("Camerupt", 87), ("Magnayen", 88), ("Iksbat", 89)])):
         tr = trainers.by_const(const)
@@ -742,8 +742,8 @@ def main():
     print("levels: tatsächliche Bereiche und Skript-Ausnahmen")
     span = encounters.level_span()
     print("  wilde Pokémon: %s" % span)
-    check("Johto wild", span[("Johto", False)], (43, 100))
-    check("Hoenn wild ab", span[("Hoenn", False)][0], 66)
+    check("Johto wild", span[("Johto", False)], (42, 100))
+    check("Hoenn wild ab", span[("Hoenn", False)][0], 68)
     check("Skript-Ausnahmen (ScaleWildMonLevel)", [(c, lv) for c, _d, lv, _m, _s in levels.scripted_wild_exceptions()],
           [("SPECIES_RALTS", 68), ("SPECIES_LINOONE", 69)])
 
