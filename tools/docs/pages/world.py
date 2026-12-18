@@ -176,6 +176,12 @@ STRINGS = {
         "cond_league": "nach dem Ligawechsel",
         "cond_daily": "einmal täglich",
         "tab_rival": "Rivale: {name}",
+        "tab_yellow": "Gelb-Start",
+        "yellow_chip": "Gelb-Start: du hast {name}, der Rivale {rival}",
+        "yellow_note": "Welche Entwicklung von {eevee} der Rivale später hat, entscheiden die ersten beiden Kämpfe: "
+                       "Kampf im Labor verloren: {vap}. Gewonnen und den ersten Kampf auf Route 22 gewonnen: {jol}. "
+                       "Im Labor gewonnen und auf Route 22 verloren: {fla}.",
+        "yellow_first": "Oben das Team mit {name}, darunter die beiden anderen.",
         "tab_you": "Du: {name}",
         "rematch": "Rückkampf",
         "rematch_n": "Rückkampf {n}",
@@ -357,6 +363,12 @@ STRINGS = {
         "cond_league": "after the League change",
         "cond_daily": "once a day",
         "tab_rival": "Rival: {name}",
+        "tab_yellow": "Yellow start",
+        "yellow_chip": "Yellow start: you have {name}, the rival {rival}",
+        "yellow_note": "Which evolution of {eevee} the rival has later depends on the first two battles: lost "
+                       "in the lab: {vap}. Won there and won the first battle on Route 22: {jol}. Won in the lab "
+                       "and lost on Route 22: {fla}.",
+        "yellow_first": "Above the team with {name}, below the other two.",
         "tab_you": "You: {name}",
         "rematch": "Rematch",
         "rematch_n": "Rematch {n}",

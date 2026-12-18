@@ -522,6 +522,45 @@ def _rematch_variants(ctx, loc_cards, phone):
     return extra, folded
 
 
+def _yellow_note(ctx):
+    """Which Eevee evolution the rival gets (YellowStart_GetRivalVariant)."""
+    from gamedata import hand_facts as F
+    F.require("src/yellow_start.c",
+              r"if \(!\(bits & YELLOW_START_WON_LAB\)\)\s*return YELLOW_RIVAL_VAPOREON;\s*"
+              r"if \(bits & YELLOW_START_WON_ROUTE22\)\s*return YELLOW_RIVAL_JOLTEON;\s*return YELLOW_RIVAL_FLAREON;")
+    name = lambda c: H.species_link(ctx, SP.by_const(c, ctx.lang))
+    return _fmt(ctx, "yellow_note", eevee=name("SPECIES_EEVEE"), vap=name("SPECIES_VAPOREON"),
+                jol=name("SPECIES_JOLTEON"), fla=name("SPECIES_FLAREON"))
+
+
+def _yellow_card(ctx, b, detail):
+    """The rival's battle with the Yellow start (src/yellow_start.c): the Eevee team, with the
+    three evolutions as further teams where the battle has them. None for other battles."""
+    lang = ctx.lang
+    ys = T.yellow_teams(b.const, lang)
+    if not ys:
+        return None
+    base = T.by_const(b.const, lang)
+    cards = []
+    for variant, ytr in ys:
+        team, _last, _rng = _team(ctx, ytr, b, detail)
+        if team:
+            label = SP.by_const(T.yellow_variant_species(variant), lang).name if variant else None
+            cards.append((label, team))
+    if not cards:
+        return None
+    pika = SP.by_const("SPECIES_PIKACHU", lang).name
+    rival = SP.by_const("SPECIES_EEVEE", lang).name
+    meta = list(_cond_chips(ctx, b)) + [H.chip(ctx.t("yellow_chip", name=pika, rival=rival), "gold")]
+    first_label, first = cards[0]
+    note = None
+    if len(cards) > 1:
+        note = "<p>%s</p><p>%s</p>" % (_yellow_note(ctx), H.esc(ctx.t("yellow_first", name=first_label)))
+    more = [(lab, team, None) for lab, team in cards[1:]]
+    return H.trainer_card(ctx, trainer_name(ctx, base), first, cls_name=base.class_name, pic=base, id=None,
+                          detail=detail, double=bool(base.double), meta=meta, note=note, variants=more)
+
+
 def trainer_section(ctx, loc):
     lang = ctx.lang
     cards, phone = visible_battles(loc.key)
@@ -533,6 +572,7 @@ def trainer_section(ctx, loc):
     used_ids = set()
     groups, order = {}, []           # area label -> [(kind, payload, leader?)]
     variants, vorder = {}, []        # variant key -> [(starter, card html)]
+    yellow = {}                      # variant key -> (label, card html) of the Yellow start
     any_phone = False
     for idx, b in enumerate(cards):
         if idx in folded:
@@ -626,6 +666,9 @@ def trainer_section(ctx, loc):
                 vorder.append(vkey)
                 groups[lab].append(("variant", vkey, last_in_group))
             variants[vkey].append((vlabel, card))
+            ycard = _yellow_card(ctx, b, detail)
+            if ycard:
+                yellow[vkey] = (ctx.t("tab_yellow"), ycard)
         else:
             groups[lab].append(("card", card, last_in_group))
     if not order:
@@ -642,7 +685,7 @@ def trainer_section(ctx, loc):
             if run:
                 parts.append(H.trainer_list(run))
                 run = []
-            vs = variants[x]
+            vs = variants[x] + ([yellow[x]] if x in yellow else [])
             if len(vs) == 1:
                 parts.append(H.trainer_list([vs[0][1]]))
             else:
