@@ -7,7 +7,7 @@
   var lang = html.getAttribute("data-lang") || "de";
   var root = html.getAttribute("data-root") || "";
   var assets = root + "../assets/";
-  var T = ({"de":{"close":"Schließen","filter_all":"Alle","filter_count":"{shown} von {total}","filter_none":"Kein Eintrag passt zu diesem Filter.","filter_picked":"{n} gewählt","fold_all":"Alles einklappen","kind_ability":"Fähigkeiten","kind_item":"Items","kind_location":"Orte","kind_move":"Attacken","kind_page":"Seiten","kind_species":"Pokémon","kind_trainer":"Trainer","menu":"Menü","menu_close":"Menü schließen","search":"Suche","search_failed":"Der Suchindex konnte nicht geladen werden.","search_hint":"Tippe, um alles zu durchsuchen.","search_keys_close":"schließen","search_keys_move":"wählen","search_keys_open":"öffnen","search_loading":"Suchindex wird geladen …","search_more":"+ {n} weitere – Suche verfeinern","search_none":"Nichts gefunden für „{q}“.","search_placeholder":"Pokémon, Attacken, Items, Orte …","search_results":"Suchergebnisse","unfold_all":"Alles ausklappen"},"en":{"close":"Close","filter_all":"All","filter_count":"{shown} of {total}","filter_none":"Nothing matches this filter.","filter_picked":"{n} selected","fold_all":"Collapse all","kind_ability":"Abilities","kind_item":"Items","kind_location":"Places","kind_move":"Moves","kind_page":"Pages","kind_species":"Pokémon","kind_trainer":"Trainers","menu":"Menu","menu_close":"Close menu","search":"Search","search_failed":"The search index could not be loaded.","search_hint":"Type to search everything.","search_keys_close":"close","search_keys_move":"select","search_keys_open":"open","search_loading":"Loading the search index …","search_more":"+ {n} more – refine your search","search_none":"Nothing found for “{q}”.","search_placeholder":"Pokémon, moves, items, places …","search_results":"Search results","unfold_all":"Expand all"}})[lang] || {};
+  var T = ({"de":{"close":"Schließen","filter_all":"Alle","filter_count":"{shown} von {total}","filter_none":"Kein Eintrag passt zu diesem Filter.","filter_picked":"{n} gewählt","fold_all":"Alles einklappen","kind_ability":"Fähigkeiten","kind_item":"Items","kind_location":"Orte","kind_move":"Attacken","kind_page":"Seiten","kind_section":"Guides & FAQ","kind_species":"Pokémon","kind_trainer":"Trainer","menu":"Menü","menu_close":"Menü schließen","search":"Suche","search_best":"Vielleicht hilft das:","search_failed":"Der Suchindex konnte nicht geladen werden.","search_hint":"Tippe, um alles zu durchsuchen.","search_keys_close":"schließen","search_keys_move":"wählen","search_keys_open":"öffnen","search_loading":"Suchindex wird geladen …","search_more":"+ {n} weitere – Suche verfeinern","search_none":"Nichts gefunden für „{q}“.","search_placeholder":"Name, Stichwort oder Frage …","search_results":"Suchergebnisse","unfold_all":"Alles ausklappen"},"en":{"close":"Close","filter_all":"All","filter_count":"{shown} of {total}","filter_none":"Nothing matches this filter.","filter_picked":"{n} selected","fold_all":"Collapse all","kind_ability":"Abilities","kind_item":"Items","kind_location":"Places","kind_move":"Moves","kind_page":"Pages","kind_section":"Guides & FAQ","kind_species":"Pokémon","kind_trainer":"Trainers","menu":"Menu","menu_close":"Close menu","search":"Search","search_best":"This might help:","search_failed":"The search index could not be loaded.","search_hint":"Type to search everything.","search_keys_close":"close","search_keys_move":"select","search_keys_open":"open","search_loading":"Loading the search index …","search_more":"+ {n} more – refine your search","search_none":"Nothing found for “{q}”.","search_placeholder":"Name, keyword or question …","search_results":"Search results","unfold_all":"Expand all"}})[lang] || {};
 
   function $(sel, el) { return (el || doc).querySelector(sel); }
   function $$(sel, el) { return Array.prototype.slice.call((el || doc).querySelectorAll(sel)); }
@@ -105,7 +105,7 @@
 
   /* ---- search: command palette over the whole site ---- */
   var search = (function () {
-    var dlg, input, list, entries = null, state = "idle", active = -1, options = [], lastFocus = null, waiting = "";
+    var dlg, input, list, entries = null, state = "idle", active = -1, options = [], lastFocus = null, waiting = "", section = -1;
     var PER_GROUP = 7, SINGLE = 40;
 
     function build() {
@@ -151,6 +151,10 @@
       dlg.addEventListener("cancel", function () { /* Esc: native close */ });
       input.addEventListener("input", function () { run(input.value); });
       input.addEventListener("keydown", onKey);
+      list.addEventListener("click", function (e) {
+        var o = e.target.closest ? e.target.closest(".search-o") : null;
+        if (o && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); go(o); }
+      });
       list.addEventListener("mousemove", function (e) {
         var o = e.target.closest ? e.target.closest(".search-o") : null;
         if (o) select(options.indexOf(o), false);
@@ -175,9 +179,12 @@
         entries = d.e.map(function (r, i) {
           var f = fold(r[0]);
           return { t: r[0], k: r[1], u: r[2], i: r[4] || "", s: r[5] || "", f: f, a: altFold(r[0]),
-            w: fold((r[3] || "") + " " + (r[5] || "")), n: i };
+            w: fold((r[3] || "") + " " + (r[5] || "")), b: r[6] || "", n: i };
         });
         entries.kinds = d.kinds;
+        section = d.kinds.indexOf("section");
+        /* the seventh field: words of the text for a section, a second spelling for a name */
+        entries.forEach(function (e) { if (e.k !== section && e.b) { e.a = e.b; e.b = ""; } });
         state = "ready";
         run(waiting);
       };
@@ -201,14 +208,130 @@
         if (e.a) { var s2 = hit(e.a, toks[i]); if (s2 >= 0 && (s < 0 || s2 < s)) s = s2; }
         if (s < 0) {
           var k = e.w ? hit(e.w, toks[i]) : -1;
-          if (k < 0) return -1;
-          s = k <= 2 ? 5 : 6;
+          if (k >= 0) s = k <= 2 ? 5 : 6;
+          else if (toks[i].length > 2 && e.b && (" " + e.b).indexOf(" " + toks[i]) >= 0) s = 8;
+          else return -1;
         } else {
           s += 1;
         }
         total += s;
       }
-      return total;
+      /* sections of the guides come after a name with the same score */
+      return e.k === section ? total + .5 : total;
+    }
+    function strict(toks, whole) {
+      var found = [], i, s;
+      for (i = 0; i < entries.length; i++) {
+        s = score(entries[i], toks, whole);
+        if (s >= 0) found.push({ e: entries[i], s: s });
+      }
+      return found;
+    }
+    function inTitle(e, toks) {
+      return toks.every(function (t) { return hit(e.f, t) >= 0 || (e.a && hit(e.a, t) >= 0); });
+    }
+
+    /* ---- whole questions: filler words are left out, rare words count more, small typos are fine ---- */
+    var STOP = {};
+    ("a actually already an and any anybody anyone anywhere are as at am be been but by can cant could did didnt do does doesnt doing dont else ever everywhere excuse for from game get gets getting got had has hasnt have havent having he hello help her here hey hi him his how i idea idk if im in into is isnt it its ive just keep kindly know let like lol looked looking many me mean my n need no nobody nothin nothing now obtain obtained of on one only or our please pls possible really seem seems searched searching she should since so some somehow someone somewhere sorry still stuck supposed sure tell than thank thanks that thats the their them then there these they thing things think this those to too tried try trying u ur us very wanna want was wasnt we were what whats when whenever where wheres which who whole whos whose why will with wont work working would wrong yall yes yet you your" +
+      (lang === "de" ? " ab aber alle alles als also am an auch auf aus bei beim bekomme bekommen bekommt bekommst bin bitte brauche braucht da damit dann das dass dem den denn der des die dies diese diesem diesen dieser dieses doch dort du durch ein eine einem einen einer eines einfach er es etwas finde finden findet findest frage für fur gar geht geben gibt gibts habe haben hab hallo hast hat hatte helfen hey hier hilfe ich ihm ihn ihr im immer in irgendwie irgendwo ist ja jemand jetzt kann kannst kein keine keinen klappt komme kommen kommt konnen kriege kriegen leute mache machen macht mal man mein meine meinem meinen mich mir mit mochte moin muss mussen nach nicht nichts noch nun nur ob oder paar schon sehr sein seit sich sie sind so soll spiel steht uber um und uns vom von vor wann war warum was weil weiss weiter welche welchen welcher welches wenn wer wie wieso will wir wird wo woher wohin zu zum zur" : ""))
+      .split(" ").forEach(function (w) { STOP[w] = 1; });
+
+    /* the regions are named in almost every guide */
+    var REGION = { kanto: 1, johto: 1, hoenn: 1 };
+
+    var words = null, vocab = [], known = {};
+    function buildWords() {
+      words = Object.create(null);
+      entries.forEach(function (e) {
+        var seen = Object.create(null);
+        function add(text, weight) {
+          text.split(" ").forEach(function (w) {
+            if (w.length < 2 || seen[w]) return;
+            seen[w] = 1;
+            if (!words[w]) { words[w] = []; vocab.push(w); }
+            words[w].push([e, weight]);
+          });
+        }
+        add(e.f, 3);
+        if (e.a) add(e.a, 3);
+        if (e.k === section) { add(e.w, 2.5); add(e.b, 1); }
+      });
+    }
+    /* edits between two words (two swapped letters count as one), gives up above max */
+    function edits(a, b, max) {
+      var pp = [], p = [], c, i, j, low;
+      for (j = 0; j <= b.length; j++) p[j] = j;
+      for (i = 1; i <= a.length; i++) {
+        c = [i]; low = i;
+        for (j = 1; j <= b.length; j++) {
+          c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], pp[j - 2] + 1);
+          if (c[j] < low) low = c[j];
+        }
+        if (low > max) return max + 1;
+        pp = p; p = c;
+      }
+      return p[b.length];
+    }
+    /* words of the index that a typed word can stand for: [word, how sure 0-1] */
+    function similar(tok) {
+      if (known[tok]) return known[tok];
+      if (!words) buildWords();
+      var out = [];
+      if (words[tok]) out.push([tok, 1]);
+      if (tok.length > 3) vocab.forEach(function (w) {
+        if (w === tok || Math.abs(w.length - tok.length) > 3 || w.length < 4) return;
+        if (w.indexOf(tok) === 0 || tok.indexOf(w) === 0) out.push([w, .8]);
+      });
+      if (!out.length && tok.length > 3) {
+        var best = tok.length > 7 ? 2 : 1;
+        if (tok.length > 4) vocab.forEach(function (w) {
+          if (w[0] !== tok[0] || Math.abs(w.length - tok.length) > best) return;
+          var d = edits(tok, w, best);
+          if (d < best) { best = d; out = []; }
+          if (d === best) out.push([w, .6]);
+        });
+        /* four letters: only one missing letter is forgiven */
+        else vocab.forEach(function (w) {
+          if (w.length === 5 && w[0] === tok[0] && edits(tok, w, 1) === 1) out.push([w, .6]);
+        });
+      }
+      known[tok] = out;
+      return out;
+    }
+    function ask(toks) {
+      var acc = {}, list = [], best = 0;
+      toks.forEach(function (tok) {
+        var near = similar(tok), hits = {}, n = 0;
+        near.forEach(function (x) {
+          words[x[0]].forEach(function (p) {
+            var e = p[0], h = hits[e.n];
+            if (!h) { h = hits[e.n] = { e: e, v: 0, len: 0, title: false }; n++; }
+            if (x[1] * p[1] > h.v) { h.v = x[1] * p[1]; h.len = Math.min(tok.length, x[0].length); h.title = p[1] > 1; }
+          });
+        });
+        var rare = Math.log(1 + entries.length / (n + 1)) * (REGION[tok] ? .5 : 1);
+        for (var id in hits) {
+          var h = hits[id], a = acc[id] || (acc[id] = { e: h.e, s: 0, len: 0, n: 0, strong: false });
+          a.s += rare * h.v; a.len += h.len; a.n++; a.strong = a.strong || h.title;
+        }
+      });
+      for (var id in acc) {
+        var r = acc[id];
+        if (r.e.k === section) {
+          /* one ordinary word somewhere in the text is not an answer */
+          if (!r.strong && (r.n < 2 || r.n * 3 < toks.length)) continue;
+        } else {
+          /* a name counts only when most of it was typed */
+          var part = r.len / r.e.f.replace(/ /g, "").length;
+          if (part <= .67) continue;
+          r.s *= .85 * Math.min(1, part);
+        }
+        if (r.s > best) best = r.s;
+        list.push(r);
+      }
+      return list.filter(function (r) { return r.s >= best * .4; }).map(function (r) { return { e: r.e, s: -r.s }; });
     }
 
     function mark(node, title, toks) {
@@ -231,11 +354,26 @@
       if (state === "failed") { message(T.search_failed); return; }
       var whole = fold(q);
       if (!whole) { message(T.search_hint); return; }
-      var toks = whole.split(" "), found = [], i, e, s;
-      for (i = 0; i < entries.length; i++) {
-        e = entries[i];
-        s = score(e, toks, whole);
-        if (s >= 0) found.push({ e: e, s: s });
+      var toks = whole.split(" "), found = strict(toks, whole), question = false;
+      var main = toks.filter(function (t) { return t.length > 1 && !STOP[t]; });
+      if (main.length && (!found.length || (main.length < toks.length && !found.some(function (r) { return inTitle(r.e, toks); })))) {
+        var other = [];
+        if (main.length === 1) {
+          other = strict(main, main[0]);
+          if (!other.length && similar(main[0]).length) {
+            main = [similar(main[0])[0][0]];
+            other = strict(main, main[0]);
+          }
+          /* entries with the word in their name, and first of all the section that explains it */
+          var named = other.filter(function (r) { return r.e.k === section || inTitle(r.e, main); });
+          if (named.length) other = named;
+          other.forEach(function (r) {
+            if (r.e.k === section && inTitle(r.e, main)) r.s -= r.e.u.indexOf("#faq-") > 0 ? 2 : 1;
+          });
+        } else {
+          other = ask(main);
+        }
+        if (other.length) { found = other; toks = main; question = true; }
       }
       if (!found.length) { message(fmt(T.search_none, { q: q.trim() })); return; }
       found.sort(function (a, b) { return a.s - b.s || a.e.t.length - b.e.t.length || a.e.n - b.e.n; });
@@ -245,9 +383,11 @@
         groups[r.e.k].push(r);
       });
       order.sort(function (a, b) { return groups[a][0].s - groups[b][0].s || a - b; });
-      var limit = order.length === 1 ? SINGLE : PER_GROUP;
+      var limit = order.filter(function (k) { return +k !== section; }).length <= 1 ? SINGLE : PER_GROUP;
+      if (question && toks.length > 1) limit = 4;
       list.textContent = "";
       options = [];
+      if (question && toks.length > 1) list.appendChild(el("p", "search-more", T.search_best));
       order.forEach(function (k) {
         var g = el("div");
         g.setAttribute("role", "group");
@@ -304,9 +444,16 @@
         e.preventDefault();
         if (active >= 0 && options[active]) {
           if (e.ctrlKey || e.metaKey) window.open(options[active].href, "_blank");
-          else location.href = options[active].href;
+          else go(options[active]);
         }
       }
+    }
+    /* a section of the page that is already open: close the search, then jump */
+    function go(a) {
+      var here = a.href.split("#")[0] === location.href.split("#")[0];
+      if (here) close();
+      if (here && a.href === location.href) openHash();
+      else location.href = a.href;
     }
 
     function open() {
