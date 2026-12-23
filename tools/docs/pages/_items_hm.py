@@ -2,6 +2,7 @@
 there, how to use it and from which badge, for both journeys (gamedata.field_moves)."""
 from common import html as H
 from gamedata import field_moves as FM
+from gamedata import hand_facts as F
 from gamedata import hand_progress as P
 from gamedata import moves as MOVES
 from pages import _fresh_view as FV
@@ -45,7 +46,7 @@ STRINGS = {
                           "besuchten Orte in Hoenn",
         "hm_permit": "In Johto und Hoenn bekommst du mit diesem Orden auch die Befugnis oder Erlaubnis für {move}. "
                      "Ohne sie geht die Attacke dort nicht, auch wenn du sie in Kanto schon benutzt hast.",
-        "hm_corridor": "In diesen Gebieten reichen bei „{a}“ deine Orden aus Kanto: {r26}, {r27}, {falls}. Bei „{b}“ "
+        "hm_corridor": "In diesen Gebieten reichen bei „{a}“ deine Orden aus Kanto: {places}. Bei „{b}“ "
                        "zählen sie zu Johto.",
         "hm_giovanni": "In Kanto gibt dir erst {giovanni} die VM.",
         "hm_icepath": "Die VM findest du erst in Johto. Den Wasserfall in Kanto kannst du also erst danach hinauf.",
@@ -105,7 +106,7 @@ STRINGS = {
                           "places you visited in Hoenn",
         "hm_permit": "In Johto and Hoenn this Badge also brings the permit or licence for {move}. Without it the move "
                      "does not work there, even if you already used it in Kanto.",
-        "hm_corridor": "In “{a}” your Kanto Badges are enough in these places: {r26}, {r27}, {falls}. In “{b}” they "
+        "hm_corridor": "In “{a}” your Kanto Badges are enough in these places: {places}. In “{b}” they "
                        "count as Johto.",
         "hm_giovanni": "In Kanto you only get the HM from {giovanni}.",
         "hm_icepath": "You only find the HM in Johto. So the waterfall in Kanto has to wait until after that.",
@@ -198,8 +199,11 @@ def section(ctx, it, mv):
     text.append(U.p(ctx, "hm_need_whirlpool" if whirl else "hm_need", move=name, all=every))
     notes = []
     if move in CORRIDOR:
-        notes.append(U.fmt(ctx, "hm_corridor", a=a, b=b, r26=U.mapsec(ctx, "MAPSEC_ROUTE_26"),
-                           r27=U.mapsec(ctx, "MAPSEC_ROUTE_27"), falls=U.mapsec(ctx, "MAPSEC_TOHJO_FALLS")))
+        places = ["MAPSEC_ROUTE_26", "MAPSEC_ROUTE_27", "MAPSEC_TOHJO_FALLS"]
+        if move == "MOVE_SURF":
+            F.require("src/johto_permits.c", r"JohtoPermitsApply\(\) && gMapHeader\.regionMapSectionId != MAPSEC_NEW_BARK_TOWN;")
+            places.insert(0, "MAPSEC_NEW_BARK_TOWN")
+        notes.append(U.fmt(ctx, "hm_corridor", a=a, b=b, places=", ".join(U.mapsec(ctx, x) for x in places)))
     if move not in MENU_MOVES and not whirl:
         notes.insert(0, U.fmt(ctx, "hm_permit", move=name))
     if move == "MOVE_ROCK_SMASH":

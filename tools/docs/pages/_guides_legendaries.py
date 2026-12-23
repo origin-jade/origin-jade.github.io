@@ -56,6 +56,7 @@ S = {
         "lg_none_text": "Die Insel im Süden, das Ferneiland und der Nabelfels sind nicht erreichbar. {eon}, "
                         "{map} und {mystic} bekommst du nirgends. Jedes legendäre Pokémon gibt es genau einmal, "
                         "an den Orten auf dieser Seite.",
+        "lg_none_sevii": "Auch die Sevii Eilande kannst du nicht besuchen. {moltres} findest du stattdessen in der Siegesstraße.",
         "lg_free_1": "Keine Bedingung: Das Pokémon wartet dort, sobald du den Ort erreichst.",
         "lg_moltres_1": "Geh in der Siegesstraße auf die Ebene {below}. Links unten auf der Karte führt eine "
                         "Leiter weiter nach oben. Davor liegt ein Felsen, den du mit {rocksmash} zerschlägst.",
@@ -221,6 +222,7 @@ S = {
         "lg_none_text": "Southern Island, Faraway Island and Navel Rock cannot be reached. The {eon}, the {map} "
                         "and the {mystic} are not handed out anywhere. Every legendary Pokémon exists exactly "
                         "once, at the places on this page.",
+        "lg_none_sevii": "You cannot visit the Sevii Islands either. {moltres} is found in Victory Road instead.",
         "lg_free_1": "No condition: the Pokémon waits there as soon as you reach the place.",
         "lg_moltres_1": "Go to {below} of Victory Road. A ladder in the bottom left part of the map leads further "
                         "up. A rock blocks the way to it. Break it with {rocksmash}.",
@@ -616,5 +618,7 @@ def render(ctx):
         [(t("lg_col_mon"), "main"), t("lg_where")] + FV.level_cols(ctx, t("lg_level")) + [t("lg_col_how")], rows),
         id="fixed", intro=H.esc(t("lg_fixed_intro"))))
 
-    out.append(H.section(t("lg_sec_none"), H.prose("<p>%s</p>" % U.fmt(ctx, "lg_none_text", **vals)), id="none"))
+    out.append(H.section(t("lg_sec_none"), H.prose(U.p(ctx, "lg_none_text", **vals)
+                                                         + U.p(ctx, "lg_none_sevii", moltres=U.species(ctx, "SPECIES_MOLTRES"))),
+                         id="none"))
     ctx.end("".join(out), lead=H.esc(t("lg_lead")))

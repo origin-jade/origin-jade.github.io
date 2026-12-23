@@ -113,6 +113,8 @@ S = {
         "st_q_hm": "Muss ich VM-Attacken beibringen?",
         "st_a_hm": "Nein. Es reicht, wenn die VM im Beutel liegt und ein Pokémon im Team die Attacke lernen könnte. Dazu "
                    "brauchst du den passenden Orden der Region. Welcher das ist, zeigt die Tabelle unter {guide}.",
+        "st_a_hm_3": "Die VMs aus Kanto behältst du. Wer dir in Johto eine VM schenken würde, die du schon hast, gibt dir "
+                     "ein anderes Item.",
         "st_a_hm_2": "Mit manchen Herausforderungen – etwa Nuzlocke, Teamlimit oder nur einem Typ – darf das erste "
                      "Pokémon im Team die Feldattacke auch dann einsetzen, wenn es sie nicht lernen kann.",
         "st_q_levels": "Warum sind die Pokémon in Johto und Hoenn so stark?",
@@ -150,6 +152,8 @@ S = {
                       "PC. Die simulierte Uhr läuft nur, während du spielst. Ihr Tempo wählst du unter „{speed}“:",
         "st_a_clock_2": "Meldet die echte Uhr beim Start eines neuen Spiels einen Fehler, wählt das Spiel die "
                         "simulierte Uhr von selbst vor.",
+        "st_a_clock_3": "Die Uhrzeit stellst du an der Wanduhr in deinem Zimmer. Das geht später an jeder Wanduhr noch einmal. "
+                        "Mit L und R änderst du den Wochentag.",
         "st_q_nuzlocke": "Wann beginnen und enden die Nuzlocke-Regeln?",
         "st_a_nuzlocke": "Sie beginnen, sobald du bei Prof. Eich den Pokédex bekommst, und enden mit dem ersten "
                          "Titel in Hoenn. Die Stufen im Spiel:",
@@ -255,6 +259,8 @@ S = {
         "st_q_hm": "Do I have to teach HM moves?",
         "st_a_hm": "No. It is enough to have the HM in your Bag and a Pokémon in your party that could learn the move. You "
                    "also need the right Badge of the region. The table under {guide} shows which one.",
+        "st_a_hm_3": "You keep the HMs from Kanto. People in Johto who would hand you an HM you already own give you another "
+                     "item instead.",
         "st_a_hm_2": "With some challenges – Nuzlocke, a party limit or a single type, for example – the first "
                      "Pokémon in your party may use the field move even if it cannot learn it.",
         "st_q_levels": "Why are the Pokémon in Johto and Hoenn so strong?",
@@ -291,6 +297,8 @@ S = {
                       "simulated clock only runs while you play. You choose its speed under “{speed}”:",
         "st_a_clock_2": "If the real clock reports an error when a new game starts, the game selects the simulated "
                         "clock by itself.",
+        "st_a_clock_3": "You set the time at the wall clock in your room. You can do that again later at any wall clock. L and R "
+                        "change the weekday.",
         "st_q_nuzlocke": "When do the Nuzlocke rules start and end?",
         "st_a_nuzlocke": "They start as soon as Prof. Oak gives you the Pokédex and end with the first title in "
                          "Hoenn. The levels in the game:",
@@ -355,6 +363,9 @@ def _pins():
     F.require("data/scripts/new_game.inc", r"^\tadditem ITEM_EXP_SHARE$")
     F.require("data/scripts/new_game.inc", r"^\tadditem ITEM_GB_PLAYER$")
     F.require("data/scripts/new_game.inc", r"^\tsetflag FLAG_EXP_SHARE_ENABLED$")
+    F.require("src/wallclock.c", r"if \(JOY_NEW\(R_BUTTON\)\)\s*\{\s*tWeekday =")
+    F.require("data/scripts/players_house.inc", r"PlayersHouse_2F_Text_SetClockQuestion, MSGBOX_YESNO")
+    F.require("data/maps/IlexForest_hns/scripts.inc", r"IlexForest_EventScript_HasCut::")
     F.require("src/battle_script_commands.c", r"\*exp = SAFE_DIV\(calculatedExp / 2, viaSentIn\);")
     F.require("src/scrcmd.c", r"CheckBagHasItem\(itemId, 1\)")
     F.require("data/scripts/day_care.inc", r"call_if_unset FLAG_RECEIVED_OVAL_CHARM, DayCare_EventScript_GiveOvalCharm")
@@ -478,7 +489,7 @@ def _faq(ctx):
          + U.p(ctx, "st_a_rematch_2",
                opt=H.esc(X.option(ctx, OPTION_CALLS).name))),
         ("exp-share", t("st_q_share"), U.p(ctx, "st_a_share", share=U.item(ctx, "ITEM_EXP_SHARE"))),
-        ("hm", t("st_q_hm"), U.p(ctx, "st_a_hm", guide=FV.guide_link(ctx, frag="hms")) + U.p(ctx, "st_a_hm_2")),
+        ("hm", t("st_q_hm"), U.p(ctx, "st_a_hm", guide=FV.guide_link(ctx, frag="hms")) + U.p(ctx, "st_a_hm_3") + U.p(ctx, "st_a_hm_2")),
         ("pokedex-rewards", t("st_q_dex"), U.p(ctx, "st_a_dex", oak_lab=lab, rewards="; ".join(rewards))
          + more("st_a_dex_2", "guides/completion", "completion")),
     ]
@@ -522,7 +533,7 @@ def _faq(ctx):
                                          locked=U.join(ctx, [U.quote(ctx, x) for x in (FR.menu_names(lang)[1], pool.name,
                                                                                       candy.name)]))),
         ("clock", t("st_q_clock"), U.p(ctx, "st_a_clock", rtc=H.esc(rtc.name), fake=H.esc(rtc.choices[1].name),
-                                       speed=H.esc(speed.name)) + _choice_list(speed) + U.p(ctx, "st_a_clock_2")),
+                                       speed=H.esc(speed.name)) + _choice_list(speed) + U.p(ctx, "st_a_clock_3") + U.p(ctx, "st_a_clock_2")),
         ("nuzlocke", t("st_q_nuzlocke"), U.p(ctx, "st_a_nuzlocke") + _choice_list(nuz)
          + U.p(ctx, "st_nuz_after") + FV.both(ctx, U.fmt(ctx, "st_nuz_a"), U.fmt(ctx, "st_nuz_b"))),
         ("randomizer", t("st_q_random"), U.p(ctx, "st_a_random") + FV.both(

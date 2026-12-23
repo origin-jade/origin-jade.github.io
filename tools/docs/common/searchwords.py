@@ -67,6 +67,25 @@ WORDS = {
         "chain": (
             "kette chain reißt ab level suchlevel versteckte fähigkeit zuchtattacke",
             "chain chaining break breaks level search level hidden ability egg move"),
+        "find": None,
+        "region-rule": (
+            "johto hoenn pokémon in kanto finden fehlen nicht da andere region baby entwicklung",
+            "johto hoenn pokemon in kanto find missing not there other region baby evolution"),
+        "headbutt": (
+            "kopfnuss bäume baum schütteln wo lernen kanto johto camper",
+            "headbutt trees tree shake where learn tutor kanto johto camper"),
+        "time": (
+            "tag nacht uhrzeit wochentag käferturnier nachtara psiana wann",
+            "day night time weekday bug catching contest umbreon espeon when"),
+        "trade-evolution": (
+            "tausch tauschen entwickeln entwicklung ohne tausch simsala gengar machomei geowaz stahlos scherox level",
+            "trade trading evolve evolution without trade alakazam gengar machamp golem steelix scizor level"),
+        "stones": (
+            "entwicklungsstein steine feuerstein wasserstein kaufen kaufhaus metallmantel king stein drachenhaut up grade wo",
+            "evolution stone stones fire water buy department store metal coat kings rock dragon scale up grade where"),
+        "travel": (
+            "reisen zwischen regionen zurück kanto johto hoenn schiff magnetzug fahrschein fliegen select karte",
+            "travel between regions back kanto johto hoenn ship magnet train pass fly select map"),
         "bag": (
             "beutel gruppen gruppe rad räder fahrrad weg angeln schlüssel schlüsselbund tickets pins select",
             "bag groups group bike bikes gone rods keys key ring tickets charms select"),
@@ -93,6 +112,9 @@ WORDS = {
             "zurückholen ankunft",
             "team gone items gone pokemon missing new starter pc boxes item storage super rod tms keep get back "
             "arrival"),
+        "shops": (
+            "läden laden markt pokébälle superbälle verkaufen keine wenig items rosalia johto",
+            "shops shop mart poke balls great balls sell no few items cherrygrove johto"),
         "hms": (
             "vm vms tabelle orden befugnis erlaubnis surfen surfer fliegen zerschneider beibringen geht nicht ab wann",
             "hm hms table badge badges permit licence surf fly cut teach not working when"),
@@ -196,6 +218,9 @@ WORDS = {
         "day-care": (
             "pension züchten zucht brüten eier ei ditto wo abgeben",
             "day care daycare breed breeding eggs egg ditto where leave"),
+        "hatching": (
+            "eier schneller schlüpfen brüten sofort halb schritte",
+            "eggs hatch faster hatching now half steps"),
         "oval-charm": (
             "ovalpin mehr eier schneller zucht",
             "oval charm more eggs faster breeding"),
@@ -366,9 +391,9 @@ WORDS = {
             "electrode tentacruel voltorb asleep sleeping"),
         "none": (
             "eon ticket alte seekarte geheimticket südliche insel ferne insel nabelfels gibt es nicht "
-            "event",
+            "event sevii eilande inseln",
             "eon ticket old sea map mystic ticket southern island faraway island navel rock not available "
-            "event"),
+            "event sevii islands"),
     },
     "guides/puzzles": {
         "alph": (
@@ -424,6 +449,249 @@ WORDS = {
         "skypillar": (
             "himmelturm eilrad risse brüchiger boden",
             "sky pillar mach bike cracked floor tiles"),
+    },
+    "world/pallet-town": {
+        "story": None,
+        "story-mom": (
+            "mama mutter spart sparen geld erspartes geschenke konto",
+            "mom mother save saving savings money gifts account"),
+    },
+    "world/viridian-city": {
+        "story": None,
+        "story-old-man": (
+            "alter mann liegt straße blockiert paket eich vertania norden",
+            "old man lying road blocked parcel oak north drunk sleeping"),
+        "story-radio": (
+            "radio radiomodul pokécom fangen vorführung",
+            "radio card pokegear catching demonstration"),
+    },
+    "world/cerulean-city": {
+        "story": None,
+        "story-exits": (
+            "ausgang ausgänge versperrt polizist bootsticket bill nugget brücke azuria",
+            "exit exits blocked policeman ss ticket bill nugget bridge"),
+    },
+    "world/s-s-anne": {
+        "story": None,
+        "story-cut": (
+            "zerschneider kapitän ms anne schiff weg abgelegt",
+            "cut captain ss anne ship gone left"),
+    },
+    "world/rock-tunnel": {
+        "story": None,
+        "story-dark": (
+            "dunkel blitz licht felstunnel durch",
+            "dark flash light through"),
+    },
+    "world/pokemon-tower": {
+        "story": None,
+        "story-ghost": (
+            "geist knogga silph scope turm lavandia rocket versteck liftöffner",
+            "ghost marowak silph scope lavender tower lift key"),
+    },
+    "world/saffron-city": {
+        "story": None,
+        "story-guards": (
+            "wächter wachen tee durst tor saffronia gesperrt",
+            "guard guards tea thirsty gate blocked"),
+        "story-gym": (
+            "arena zu gesperrt rocket sabrina saffronia",
+            "gym closed blocked rocket sabrina"),
+    },
+    "world/silph-co": {
+        "story": None,
+        "story-silph": (
+            "silph co giovanni türöffner lapras meisterball präsident türen",
+            "silph co giovanni card key lapras master ball president doors"),
+    },
+    "world/route-16": {
+        "story": None,
+        "story-fly": (
+            "fliegen vm mädchen haus baum radweg",
+            "fly hm girl house tree cycling road"),
+    },
+    "world/fuchsia-city": {
+        "story": None,
+        "story-surf": (
+            "surfer stärke goldzähne wärter safari zone geheimhaus fuchsania",
+            "surf strength gold teeth warden safari zone secret house"),
+    },
+    "world/indigo-plateau": {
+        "story": None,
+        "story-after-kanto": (
+            "nach kanto liga titel champ was jetzt johto beginnt",
+            "after kanto league title champion what now next johto begins"),
+        "story-johto-league": (
+            "johto liga rein hineinkommen geschlossen wo lugia ho oh orden kimono",
+            "johto league enter closed where lugia ho oh badges kimono"),
+        "story-after-johto": (
+            "nach johto liga titel was jetzt aqua silberberg hoennticket",
+            "after johto league title what now next aqua mt silver hoenn ticket"),
+    },
+    "world/new-bark-town": {
+        "story": None,
+        "story-arrival": (
+            "ankunft johto neuborkia lind starter mädchen ausgang mr pokémon polizei",
+            "arrive arrival johto elm starter girl exit mr pokemon police"),
+    },
+    "world/route-32": {
+        "story": None,
+        "story-blocked": (
+            "mann schickt zurück gesperrt route 32 knofensa turm ei viola",
+            "man sends back blocked route 32 sprout tower egg violet"),
+    },
+    "world/azalea-town": {
+        "story": None,
+        "story-kurt": (
+            "kurt flegmon brunnen arena kai porenta azalea steineichenwald",
+            "kurt slowpoke well gym bugsy farfetchd ilex forest"),
+    },
+    "world/route-36": {
+        "story": None,
+        "story-tree": (
+            "seltsamer baum mogelbaum schiggykanne blumenladen im weg",
+            "strange weird tree sudowoodo squirt bottle flower shop blocks"),
+    },
+    "world/goldenrod-city": {
+        "story": None,
+        "story-whitney": (
+            "bianka weint heult orden bekomme nicht normal arena dukatia",
+            "whitney cries crying badge gym"),
+        "story-radio-tower": (
+            "radioturm rocket besetzt direktor kelleröffner türöffner keller sieben orden",
+            "radio tower rocket takeover director basement key card key cellar seven badges"),
+    },
+    "world/ecruteak-city": {
+        "story": None,
+        "story-surf": (
+            "teak city turmruine tanztheater kimono rocket jens befugnis surfer eusin",
+            "burned tower dance theater kimono rocket morty permit surf eusine"),
+    },
+    "world/olivine-city": {
+        "story": None,
+        "story-jasmine": (
+            "jasmin leuchtturm ampharos geheimtrank medizin apotheke arena leer",
+            "jasmine lighthouse ampharos secret potion medicine pharmacy gym empty"),
+    },
+    "world/lake-of-rage": {
+        "story": None,
+        "story-gyarados": (
+            "rotes garados see des zorns siegfried laden mahagonia",
+            "red gyarados lance mahogany shop"),
+    },
+    "world/rocket-hideout-hns": {
+        "story": None,
+        "story-boss": (
+            "passwort passwörter tür boss generator lektrobal rocket hq mahagonia whirlpool",
+            "password passwords door boss generator electrode rocket hq mahogany whirlpool"),
+    },
+    "world/ice-path": {
+        "story": None,
+        "story-kimono": (
+            "kimono girl ausgerutscht eis schieben eispfad kaskade",
+            "kimono girl slipped ice push waterfall"),
+    },
+    "world/blackthorn-city": {
+        "story": None,
+        "story-clair": (
+            "sandra gibt keinen orden drachenhöhle ältester fragen ebenholz",
+            "clair no badge dragons den elder quiz questions"),
+    },
+    "world/tohjo-falls": {
+        "story": None,
+        "story-giovanni": (
+            "giovanni versteckter raum celebi tohjo höhle",
+            "giovanni hidden room celebi tohjo cave"),
+    },
+    "world/littleroot-town": {
+        "story": None,
+        "story-arrival": (
+            "ankunft hoenn birk labor starter geckarbor flemmli hydropi wurzelheim",
+            "arrive arrival hoenn birch lab starter treecko torchic mudkip"),
+    },
+    "world/petalburg-city": {
+        "story": None,
+        "story-gym": (
+            "norman arena geschlossen vier orden heiko blütenburg",
+            "norman gym closed four badges wally"),
+    },
+    "world/rustboro-city": {
+        "story": None,
+        "story-devon": (
+            "devon waren gestohlen dieb brack boot faustauhaven brief troy metarost",
+            "devon goods stolen thief briney boat dewford letter steven"),
+    },
+    "world/slateport-city": {
+        "story": None,
+        "story-museum": (
+            "museum schlange team aqua werft dock brigg devon waren graphitport",
+            "museum line queue team aqua shipyard dock stern devon goods"),
+    },
+    "world/mauville-city": {
+        "story": None,
+        "story-wally": (
+            "heiko onkel arena walter malvenfroh blockiert",
+            "wally uncle gym wattson blocks"),
+        "story-bikes": (
+            "fahrrad fahrräder eilrad kunstrad radla tauschen hoenn",
+            "bike bikes mach acro rydel swap switch hoenn"),
+    },
+    "world/route-111": {
+        "story": None,
+        "story-desert": (
+            "wüste wüstenglas sandsturm rein flavia route 111",
+            "desert go goggles sandstorm enter flannery route 111"),
+    },
+    "world/mirage-tower": {
+        "story": None,
+        "story-missing": (
+            "wunderturm nicht da weg verschwunden fata morgana",
+            "mirage tower not there gone missing disappeared"),
+    },
+    "world/fortree-city": {
+        "story": None,
+        "story-kecleon": (
+            "unsichtbar kecleon devon scope brücke troy baumhausen arena",
+            "invisible kecleon devon scope bridge steven gym"),
+    },
+    "world/lilycove-city": {
+        "story": None,
+        "story-next": (
+            "seegrasulb weiter pyroberg magmaemblem u boot aquas versteck wailmer",
+            "next mt pyre magma emblem submarine aqua hideout wailmer"),
+    },
+    "world/mossdeep-city": {
+        "story": None,
+        "story-dive": (
+            "taucher troy haus raumfahrtzentrum magma moosbach",
+            "dive steven house space center magma"),
+    },
+    "world/seafloor-cavern": {
+        "story": None,
+        "story-way": (
+            "tiefseehöhle eingang route 128 tauchen u boot kyogre",
+            "seafloor cavern entrance route 128 dive submarine kyogre"),
+    },
+    "world/sootopolis-city": {
+        "story": None,
+        "story-crisis": (
+            "xeneroville hinkommen krater groudon kyogre wassili himmelturm rayquaza antwort",
+            "sootopolis reach crater groudon kyogre wallace sky pillar rayquaza answer"),
+        "story-waterfall": (
+            "kaskade wassili juan liga prachtpolis weg hoenn",
+            "waterfall wallace juan league ever grande way hoenn"),
+    },
+    "world/route-119": {
+        "story": None,
+        "story-feebas": (
+            "barschwa milotic angeln sechs felder schönschuppe",
+            "feebas milotic fishing six tiles prism scale"),
+    },
+    "world/ever-grande-city": {
+        "story": None,
+        "story-after-hoenn": (
+            "nach hoenn liga titel was jetzt abspann postgame danach",
+            "after hoenn league title what now next credits postgame"),
     },
     "guides/shiny": {
         "locks": (

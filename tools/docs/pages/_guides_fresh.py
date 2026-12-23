@@ -3,6 +3,8 @@
 Rules: src/fresh_regions.c, src/fresh_shops.c, data/scripts/fresh_regions.inc and the locks of
 src/challenge_menu.c, pinned in _pins(); the badges of the HMs come from gamedata.field_moves.
 """
+import re
+
 from common import html as H
 from gamedata import field_moves as FM
 from gamedata import fresh as FR
@@ -14,6 +16,7 @@ from pages import _game_util as U
 from pages import _items_hm as HM
 
 PATH = FV.GUIDE
+MARTS = "src/data/fresh_marts.h"
 
 S = {
     "de": {
@@ -42,6 +45,15 @@ S = {
         "fr_exp": "Frei wählbar: {jade} oder {normal}", "fr_exp_b": "Immer {normal}",
         "fr_cap_a": "Frei wählbar", "fr_cap_b": "Gibt es nicht", "fr_random_b": "Gesperrt",
         "fr_rematch": "Rückkämpfe", "fr_rematch_a": "Level nach Fortschritt", "fr_rematch_b": "Feste Level",
+        "fr_sec_shops": "Läden und Pokébälle",
+        "fr_mart": "Die Läden verkaufen, was sie in den Originalspielen verkaufen. In Johto wächst das Angebot mit deinen Johto "
+                   "Orden.",
+        "fr_mart_0": "Am Anfang gibt es in {cherry} nur {potion} und {antidote}.",
+        "fr_mart_1": "Nach der Szene mit dem Polizisten in Prof. Linds Labor schenkt dir sein Gehilfe fünf Pokébälle. Ab dann "
+                     "verkaufen die Läden auch welche.",
+        "fr_mart_2": "Ab dem 1. Orden gibt es {great}. Ab dem 5. Orden gibt es {ultra}, {hyper} und {revive}.",
+        "fr_mart_3": "Mehr Auswahl hat das Kaufhaus von {goldenrod}. Dort gibt es auch alle Entwicklungssteine.",
+        "fr_mart_4": "Deine alten Bälle und Tränke liegen im Item-Lager auf dem PC.",
         "fr_sec_arrival": "Ankunft in Johto und Hoenn",
         "fr_arrival": "In Johto passiert es in Prof. Linds Labor, in Hoenn in Prof. Birks Labor. Bevor du deinen neuen "
                       "Starter wählst, räumt das Spiel auf:",
@@ -127,6 +139,14 @@ S = {
         "fr_exp": "Your choice: {jade} or {normal}", "fr_exp_b": "Always {normal}",
         "fr_cap_a": "Your choice", "fr_cap_b": "Not available", "fr_random_b": "Locked",
         "fr_rematch": "Rematches", "fr_rematch_a": "Levels follow your progress", "fr_rematch_b": "Fixed levels",
+        "fr_sec_shops": "Shops and Poké Balls",
+        "fr_mart": "The shops sell what they sell in the original games. In Johto the stock grows with your Johto Badges.",
+        "fr_mart_0": "At first {cherry} only sells {potion} and {antidote}.",
+        "fr_mart_1": "After the scene with the policeman in Prof. Elm's lab his aide gives you five Poké Balls. From then on the "
+                     "shops sell them too.",
+        "fr_mart_2": "From Badge 1 there is {great}. From Badge 5 there are {ultra}, {hyper} and {revive}.",
+        "fr_mart_3": "The Department Store of {goldenrod} has a bigger choice. All evolution stones are there too.",
+        "fr_mart_4": "Your old Balls and Potions are in Item Storage on your PC.",
         "fr_sec_arrival": "Arriving in Johto and Hoenn",
         "fr_arrival": "In Johto it happens in Prof. Elm's lab, in Hoenn in Prof. Birch's lab. Before you choose your new "
                       "starter, the game clears things away:",
@@ -304,11 +324,26 @@ def render(ctx):
     what = (H.prose(U.p(ctx, "fr_what", tab=U.quote(ctx, tab), item=H.esc(item), a=a, b=b) + U.p(ctx, "fr_what_2")
                     + U.p(ctx, "fr_what_3"))
             + H.callout(ctx, "tip", U.p(ctx, "fr_wiki_text", a=a, b=b), title=t("fr_wiki")))
+    for n, items in ((0, "POKE_BALL"), (1, "GREAT_BALL"), (5, "ULTRA_BALL|HYPER_POTION|REVIVE")):
+        for i in items.split("|"):
+            F.require(MARTS, r"sFreshJohtoMart%d\[\] =\n\{[^}]*\bITEM_%s\b" % (n, i))
+            if n and re.search(r"sFreshJohtoMart%d\[\] =\n\{[^}]*\bITEM_%s\b" % (n - 1, i), F.raw(MARTS)):
+                raise F.TU.DataError("%s: %s is sold earlier, review guides/fresh-regions" % (MARTS, i))
+    F.require(MARTS, r"sFreshMart_CherrygroveEarly\[\] =\n\{\n\s*ITEM_POTION, ITEM_ANTIDOTE,\n\s*ITEM_NONE")
+    F.require("src/fresh_shops.c", r"johtoBadgeCount == 0 && VarGet\(VAR_NEWBARKTOWN_LABSTATE\) < LABSTATE_ERRAND_DONE\)")
+    shops = U.p(ctx, "fr_mart") + H.ul([
+        U.fmt(ctx, "fr_mart_0", cherry=U.mapsec(ctx, "MAPSEC_CHERRYGROVE_CITY"), potion=U.item(ctx, "ITEM_POTION"),
+              antidote=U.item(ctx, "ITEM_ANTIDOTE")),
+        U.fmt(ctx, "fr_mart_1"),
+        U.fmt(ctx, "fr_mart_2", great=U.item(ctx, "ITEM_GREAT_BALL"), ultra=U.item(ctx, "ITEM_ULTRA_BALL"),
+              hyper=U.item(ctx, "ITEM_HYPER_POTION"), revive=U.item(ctx, "ITEM_REVIVE")),
+        U.fmt(ctx, "fr_mart_3", goldenrod=U.mapsec(ctx, "MAPSEC_GOLDENROD_CITY"))]) + U.p(ctx, "fr_mart_4")
     body = [
         FV.preview_note(ctx),
         H.section(t("fr_sec_what"), what, id="what"),
         H.section(t("fr_sec_compare"), _compare(ctx), id="compare"),
         H.section(t("fr_sec_arrival"), _arrival(ctx), id="arrival"),
+        H.section(t("fr_sec_shops"), H.prose(shops), id="shops"),
         H.section(t("fr_sec_hms"), _hm_table(ctx) + H.prose(U.p(ctx, "fr_hms_teach", b=b) + U.p(ctx, "fr_hms_more")),
                   id="hms", intro=H.esc(t("fr_hms_intro"))),
         H.section(t("fr_sec_fly"), _fly(ctx), id="fly"),

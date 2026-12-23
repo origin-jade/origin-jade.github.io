@@ -97,6 +97,8 @@ def section_entries(lang, pages, complete=True):
         page_title, secs = pages[path]
         for frag, title, text in secs:
             if frag not in WORDS[path]:
+                if path.startswith("world/"):
+                    continue                 # a place: only its story hints, the page itself is an entity
                 warnings.append("%s#%s: section without search words (common/searchwords.py)" % (path, frag))
             words = WORDS[path].get(frag, ("", ""))
             if words is None:

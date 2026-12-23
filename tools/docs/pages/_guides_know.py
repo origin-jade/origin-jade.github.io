@@ -10,6 +10,7 @@ from gamedata import hand_facts as F
 from gamedata import items as IT
 from pages import _fresh_view as FV
 from pages import _game_shared as X
+from pages import _guides_know2 as K2
 from pages import _game_util as U
 from pages import _items_data as D
 
@@ -18,7 +19,7 @@ DEXNAV, SHOWER = "include/config/dexnav.h", "include/config/weather_shower.h"
 
 S = {
     "de": {
-        "kn_lead": "Kurz erklärt: DexNav, Beutel, Item-Lager, Erfahrung und Wetter.",
+        "kn_lead": "Kurz erklärt: DexNav, Pokémon finden, Entwickeln ohne Tausch, Reisen, Beutel, Item-Lager, Erfahrung und Wetter.",
         "kn_sec_dexnav": "DexNav",
         "kn_dn_where": "Den DexNav findest du im {hideout} unter der Spielhalle von {celadon}. Besiege dort Giovanni. "
                        "Danach leuchtet im selben Raum ein Laptop. Untersuche ihn, dann steht der DexNav im Menü.",
@@ -32,6 +33,8 @@ S = {
         "kn_missing_2": "Der Pokédex im Spiel zählt diese Orte trotzdem mit. Ein Beispiel ist {mon} auf {route}: Der Pokédex nennt "
                         "die Route, der DexNav zeigt es dort nicht. Wie du ein Pokémon findest, steht hier im Wiki auf seiner "
                         "Seite.",
+        "kn_missing_3": "Es kann auch an der Tageszeit liegen. Der DexNav zeigt nur, was gerade unterwegs ist. Pokémon, die du noch "
+                        "nie gesehen hast, sind ein Fragezeichen.",
         "kn_chain_h": "Die Kette",
         "kn_chain": "Jedes gesuchte Pokémon, das du besiegst oder fängst, verlängert die Kette. Je länger sie ist, desto höher "
                     "ist das Level der nächsten Funde.",
@@ -65,7 +68,7 @@ S = {
                         "Regen bleiben kurz Pfützen stehen.",
     },
     "en": {
-        "kn_lead": "Explained in short: DexNav, Bag, Item Storage, experience and weather.",
+        "kn_lead": "Explained in short: DexNav, finding Pokémon, evolving without a trade, travelling, Bag, Item Storage, experience and weather.",
         "kn_sec_dexnav": "DexNav",
         "kn_dn_where": "You find the DexNav in the {hideout} below the Game Corner of {celadon}. Defeat Giovanni there. After "
                        "that a laptop glows in the same room. Check it and the DexNav appears in the menu.",
@@ -79,6 +82,8 @@ S = {
         "kn_missing_2": "The Pokédex in the game counts these places anyway. One example is {mon} on {route}: the Pokédex names "
                         "the route, but the DexNav does not show it there. The page of a Pokémon in this wiki says how to find "
                         "it.",
+        "kn_missing_3": "It can also be the time of day. The DexNav only shows what is around right now. Pokémon you have never "
+                        "seen are a question mark.",
         "kn_chain_h": "The chain",
         "kn_chain": "Every searched Pokémon you defeat or catch adds to the chain. The longer it is, the higher the level of "
                     "the next ones.",
@@ -109,6 +114,10 @@ S = {
                         "puddles stay for a short while.",
     },
 }
+
+
+for _lang in S:
+    S[_lang].update(K2.S[_lang])
 
 
 def _pins():
@@ -165,7 +174,8 @@ def _dexnav(ctx):
                     + U.p(ctx, "kn_dn_sneak", name=H.esc(opt.name)) + _choices(opt))
             + H.sub(ctx.t("kn_missing_h"), H.prose(
                 U.p(ctx, "kn_missing", head=U.move(ctx, "MOVE_HEADBUTT"), rock=U.move(ctx, "MOVE_ROCK_SMASH"))
-                + U.p(ctx, "kn_missing_2", mon=U.species(ctx, "SPECIES_HERACROSS"), route=U.mapsec(ctx, "MAPSEC_ROUTE_42"))),
+                + U.p(ctx, "kn_missing_2", mon=U.species(ctx, "SPECIES_HERACROSS"), route=U.mapsec(ctx, "MAPSEC_ROUTE_42"))
+                + U.p(ctx, "kn_missing_3")),
                 id="dexnav-missing")
             + H.sub(ctx.t("kn_chain_h"), H.prose(chain), id="chain"))
 
@@ -192,6 +202,9 @@ def render(ctx):
     take = _string("src/player_pc.c", "sText_WithdrawItem", ctx.lang)
     body = [
         H.section(t("kn_sec_dexnav"), _dexnav(ctx), id="dexnav"),
+        H.section(t("kn_sec_find"), K2.find(ctx), id="find"),
+        H.section(t("kn_sec_evo"), K2.evolution(ctx), id="trade-evolution"),
+        H.section(t("kn_sec_travel"), K2.travel(ctx), id="travel"),
         H.section(t("kn_sec_bag"), _bag(ctx), id="bag"),
         H.section(t("kn_sec_pc"), H.prose(U.p(ctx, "kn_pc", n=F.C("PC_ITEMS_COUNT", "src/player_pc.c"),
                                               take=H.esc(take if ctx.lang == "de" else take.title()))), id="pc"),

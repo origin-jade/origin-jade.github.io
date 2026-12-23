@@ -19,6 +19,7 @@ from gamedata import trainers as T
 
 from pages import _fresh_view as FV
 from pages import _game_util as U
+from pages import _hints
 from pages import _world_areas as A
 from pages import _world_data as D
 from pages import _world_view as V
@@ -459,6 +460,7 @@ STRINGS = {
 
 for _lang in STRINGS:
     STRINGS[_lang].update(A.STRINGS[_lang])
+    STRINGS[_lang].update(_hints.STRINGS[_lang])
 
 
 def _path(loc):
@@ -666,7 +668,10 @@ def _render_location(ctx, loc, prev, nxt):
     body = ['<div class="place-top">%s%s</div>' % (V.overview(ctx, loc), V.map_side(ctx, loc))]
     secs = [V.wild_section(ctx, loc), V.special_section(ctx, loc), V.trainer_section(ctx, loc),
             V.items_section(ctx, loc), V.shops_section(ctx, loc), V.tutors_section(ctx, loc)]
+    story = _hints.section(ctx, loc)
     secs = [s for s in secs if s]
+    if story:
+        secs.insert(1, story)            # second tab: the wild Pokémon stay in front
     maps_sec = V.map_section(ctx, loc)
     note = V.gate_note(ctx, loc) or V.access_note(ctx, loc)
     if note:

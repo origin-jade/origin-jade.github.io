@@ -8,8 +8,12 @@ leaving a wrong sentence. The lead says that everything else follows the recent 
 the settings behind that sentence are checked in render().
 """
 from common import html as H
+from gamedata import encounters as E
 from gamedata import hand_breeding as B
 from gamedata import hand_facts as F
+from gamedata import locations as LOC
+from gamedata import species as SP
+from pages import _game_shared as X
 from pages import _game_util as U
 
 PATH = "guides/breeding"
@@ -21,6 +25,9 @@ S = {
         "br_sec_special": "Besonderheiten",
         "br_daycare": "Pensionen",
         "br_daycare_text": "Es gibt eine Pension pro Region: {places}. Jede Pension hat ihre eigenen zwei Plätze.",
+        "br_ditto": "{ditto} lebt zum Beispiel hier: {places}.",
+        "br_hatch": "Schneller schlüpfen",
+        "br_hatch_text": "Wie schnell Eier schlüpfen, stellst du im Menü „Herausforderungen“ unter „{name}“ ein: {choices}.",
         "br_oval": "Ovalpin",
         "br_oval_text": "Den {oval} bekommst du mit dem ersten Ei aus einer Pension. Er erhöht die Chance auf "
                         "weitere Eier.",
@@ -44,6 +51,9 @@ S = {
         "br_sec_special": "What is special",
         "br_daycare": "Day Cares",
         "br_daycare_text": "There is one Day Care per region: {places}. Each Day Care has its own two slots.",
+        "br_ditto": "{ditto} lives here, for example: {places}.",
+        "br_hatch": "Hatching faster",
+        "br_hatch_text": "How fast eggs hatch is set in the challenge menu under “{name}”: {choices}.",
         "br_oval": "Oval Charm",
         "br_oval_text": "You receive the {oval} together with your first egg from a Day Care. It raises the "
                         "chance of further eggs.",
@@ -78,6 +88,13 @@ def _need(name, gen, pattern=None):
         F.require("src/daycare.c", pattern)
 
 
+def _ditto(ctx):
+    """The places of Kanto and Johto where Ditto can be met before the title there (no cave of the postgame)."""
+    keys = {LOC.key_of_map(mid) for mid, area, _t, _r in E.where(SP.by_const("SPECIES_DITTO", "de").id) if area == "land"}
+    return U.join(ctx, [U.mapsec(ctx, k) for r in ("kanto", "johto") for k in
+                        (l.key for l in LOC.in_region(r)) if k in keys and k != "MAPSEC_CERULEAN_CAVE"])
+
+
 def render(ctx):
     lang = ctx.lang
     ctx.begin(PATH)
@@ -96,12 +113,16 @@ def render(ctx):
     for d in ("data/scripts/day_care.inc", "data/maps/Route5_Frlg/scripts.inc",
               "data/maps/Route34_DayCare_hns/scripts.inc"):
         F.require(d, r"call_if_unset FLAG_RECEIVED_OVAL_CHARM, DayCare_EventScript_GiveOvalCharm")
+    hatch = X.challenge(ctx, "TAB_FEATURES", "ITEM_FEATURES_EGG_HATCH")
     if not all(w > p for _c, p, w in B.compat()):
         raise ValueError("breeding guide: the Oval Charm no longer raises the egg chance")
     F.require("src/daycare.c",
               r"if \(GetMonData\(&gPlayerParty\[GetMaxPartySize\(\) - 1\], MON_DATA_SPECIES\) != SPECIES_NONE\)\n\s*return;")
     _need("P_INCENSE_BREEDING", 9, r"if \(P_INCENSE_BREEDING < GEN_9\)\n\s*AlterEggSpeciesWithIncenseItem")
-    special = [_rule(ctx, "br_daycare", U.p(ctx, "br_daycare_text", places=places), "day-care"),
+    special = [_rule(ctx, "br_daycare", U.p(ctx, "br_daycare_text", places=places)
+                     + U.p(ctx, "br_ditto", ditto=U.species(ctx, "SPECIES_DITTO"), places=_ditto(ctx)), "day-care"),
+               _rule(ctx, "br_hatch", U.p(ctx, "br_hatch_text", name=H.esc(hatch.name),
+                                          choices=H.esc(", ".join(c.name for c in hatch.choices))), "hatching"),
                _rule(ctx, "br_oval", U.p(ctx, "br_oval_text", oval=oval), "oval-charm"),
                _rule(ctx, "br_space", U.p(ctx, "br_space_text"), "party-room"),
                _rule(ctx, "br_incense", U.p(ctx, "br_incense_text"), "babies")]

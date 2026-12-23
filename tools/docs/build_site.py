@@ -96,7 +96,7 @@ def cache_file(out, lang):
 def build_language(a):
     import gamedata
     from gamedata import REPO
-    from common import checks, search
+    from common import checks, redirects, search
     from common.context import BuildError, Context, Entry, Page
 
     lang = a.lang
@@ -154,6 +154,8 @@ def build_language(a):
             ctx.problem("%s: page %r was registered but not rendered" % (p.module, p.path))
     outside = checker.verify(ctx, rendered_only=not only)
 
+    moved = redirects.write(ctx, out) if not only else []
+
     n_search = 0
     if not fast:
         entries = []
@@ -182,6 +184,7 @@ def build_language(a):
     result = {
         "lang": lang,
         "pages": sorted(ctx.written),
+        "moved": moved,
         "registered": sorted(ctx.pages),
         "sizes": ctx.written,
         "used_assets": ctx.used_assets,
@@ -244,7 +247,7 @@ def prune(out, langs, results, keep_assets):
     """Remove files of earlier builds that this (full) build did not produce. -> count"""
     n = 0
     for lang in langs:
-        want = {os.path.normpath(os.path.join(out, lang, *(p + ".html").split("/"))) for p in results[lang]["pages"]}
+        want = {os.path.normpath(os.path.join(out, lang, *(p + ".html").split("/"))) for p in results[lang]["pages"] + results[lang]["moved"]}
         base = os.path.join(out, lang)
         for root, _dirs, files in os.walk(base, topdown=False):
             for f in files:
