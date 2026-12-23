@@ -93,8 +93,8 @@ S = {
         "fr_no_cap": "{name}: gibt es nicht.",
         "fr_no_exp": "{name}: steht fest auf „{normal}“.",
         "fr_nuz_h": "Nuzlocke geht",
-        "fr_nuz": "Nach einer Niederlage rückt aber nur ein Pokémon nach, das aus der aktuellen Region stammt. Lebt dort "
-                  "keines mehr, bekommst du ein Rattfratz auf Level 1. Auf „{hard}“ löscht jede Niederlage den "
+        "fr_nuz": "Kann nach einer Niederlage niemand im Team mehr kämpfen, rückt nur ein Pokémon aus der aktuellen "
+                  "Region nach. Lebt dort keines mehr, bekommst du ein Rattfratz auf Level 1. Auf „{hard}“ löscht jede Niederlage den "
                   "Spielstand, wie im normalen Spiel.",
         "fr_badges_h": "Orden zählen nur in ihrer Region",
         "fr_badges": "Die Werteboni der Orden und der Gehorsam getauschter Pokémon richten sich nach den Orden der Region, "
@@ -175,7 +175,7 @@ S = {
         "fr_no_cap": "{name}: not available.",
         "fr_no_exp": "{name}: fixed to “{normal}”.",
         "fr_nuz_h": "Nuzlocke works",
-        "fr_nuz": "But after a defeat only a Pokémon from the current region steps in. If none of them is left alive, you get "
+        "fr_nuz": "If nobody in your party can fight after a defeat, only a Pokémon from the current region steps in. If none of them is left alive, you get "
                   "a level 1 Rattata. On “{hard}” every defeat deletes the save file, as in the normal game.",
         "fr_badges_h": "Badges only count in their region",
         "fr_badges": "The stat boosts from Badges and the obedience of traded Pokémon depend on the Badges of the region you "

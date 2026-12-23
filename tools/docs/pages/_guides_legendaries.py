@@ -19,6 +19,8 @@ are written by hand from the map scripts:
           hall_of_fame.inc (roamers), BirthIsland_Exterior_hns + hoenn_arrival.inc +
           PalletTown_ProfessorOaksLab_Frlg (Aurora Ticket)
 """
+import re
+
 from common import html as H
 from gamedata import hand_facts as F
 from gamedata import items as IT, maps, species as SP
@@ -519,7 +521,8 @@ def _vals(ctx):
     v.update({k: U.item(ctx, c) for k, c in ITEMS.items()})
     v.update({k: U.species(ctx, c) for k, c in SPECIES.items()})
     v.update({k: U.move(ctx, c) for k, c in MOVES.items()})
-    v["flute"] = U.quote(ctx, F.c_string("src/data/text/radio_strings.h", "sRadioStationName_PokeFlute", ctx.lang).title())
+    names = re.findall(r'sRadioStationName_PokeFlute\[\]\s*= _\("([^"]+)"\)', F.raw("src/data/text/radio_strings.h"))
+    v["flute"] = U.quote(ctx, names[0] if ctx.lang == "de" else "Poké Flute")
     v["zuki"] = U.trainer(ctx, "TRAINER_ZUKI_HNS")
     v["eusine"] = U.trainer(ctx, "TRAINER_EUSINE_HNS")
     v["gold"] = U.quote(ctx, F.c_string("src/strings.c", "gText_Gold", ctx.lang).title())

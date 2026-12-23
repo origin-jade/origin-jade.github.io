@@ -61,6 +61,9 @@ WORDS = {
         "dexnav": (
             "dexnav wo bekommen laptop suche suchen anschleichen schleichen rocket versteck",
             "dexnav where get laptop search searching sneak sneaking rocket hideout"),
+        "dexnav-missing": (
+            "dexnav zeigt nicht an fehlt findet nicht pokémon kopfnuss bäume angeln zertrümmern skaraborn pokédex gebiet",
+            "dexnav does not show missing cannot find pokemon headbutt trees fishing rock smash heracross pokedex area"),
         "chain": (
             "kette chain reißt ab level suchlevel versteckte fähigkeit zuchtattacke",
             "chain chaining break breaks level search level hidden ability egg move"),

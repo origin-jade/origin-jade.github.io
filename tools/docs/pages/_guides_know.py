@@ -26,6 +26,12 @@ S = {
                      "dir, dann startet draußen ein Druck auf R die Suche.",
         "kn_dn_sneak": "Schleich dich an, sonst läuft es weg. Wie vorsichtig du sein musst, stellst du im Menü "
                        "„Herausforderungen“ unter „{name}“ ein:",
+        "kn_missing_h": "Was der DexNav nicht zeigt",
+        "kn_missing": "Er zeigt Pokémon im Gras, in Höhlen und beim Surfen, dazu versteckte Pokémon. Es fehlen alle, die du nur "
+                      "mit {head}, {rock} oder einer Angel findest.",
+        "kn_missing_2": "Der Pokédex im Spiel zählt diese Orte trotzdem mit. Ein Beispiel ist {mon} auf {route}: Der Pokédex nennt "
+                        "die Route, der DexNav zeigt es dort nicht. Wie du ein Pokémon findest, steht hier im Wiki auf seiner "
+                        "Seite.",
         "kn_chain_h": "Die Kette",
         "kn_chain": "Jedes gesuchte Pokémon, das du besiegst oder fängst, verlängert die Kette. Je länger sie ist, desto höher "
                     "ist das Level der nächsten Funde.",
@@ -67,6 +73,12 @@ S = {
                      "alone starts the search outside.",
         "kn_dn_sneak": "Sneak up on it or it runs away. How careful you have to be is set in the challenge menu under "
                        "“{name}”:",
+        "kn_missing_h": "What the DexNav does not show",
+        "kn_missing": "It shows Pokémon in grass, in caves and while surfing, plus hidden Pokémon. Missing are all that you only "
+                      "find with {head}, {rock} or a rod.",
+        "kn_missing_2": "The Pokédex in the game counts these places anyway. One example is {mon} on {route}: the Pokédex names "
+                        "the route, but the DexNav does not show it there. The page of a Pokémon in this wiki says how to find "
+                        "it.",
         "kn_chain_h": "The chain",
         "kn_chain": "Every searched Pokémon you defeat or catch adds to the chain. The longer it is, the higher the level of "
                     "the next ones.",
@@ -103,6 +115,9 @@ def _pins():
               r"RocketHideout_B4F_EventScript_Laptop::[\s\S]{0,500}?setflag FLAG_SYS_DEXNAV_GET")
     F.require("src/dexnav.c", r"if \(IsFreshRegionsMode\(\)\)\s*return TRUE;\s*#if IS_HNS\s*"
                               r"return FlagGet\(FLAG_IS_HOENN_CHAMPION\);")
+    if re.search(r"rockSmashMonsInfo|fishingMonsInfo", F.raw("src/dexnav.c")):
+        raise F.TU.DataError("src/dexnav.c reads rods or rocks now: review guides/good-to-know")
+    F.require("src/pokedex_area_screen.c", r"info->rockSmashMonsInfo, fallback->rockSmashMonsInfo\), species")
     if (F.C("WEATHER_RAIN_FRONTS_PER_REGION", SHOWER), F.C("WEATHER_SUN_FRONTS_PER_REGION", SHOWER)) != (1, 1):
         raise F.TU.DataError("number of weather fronts changed: review guides/good-to-know")
 
@@ -148,6 +163,10 @@ def _dexnav(ctx):
     return (H.prose(U.p(ctx, "kn_dn_where", hideout=U.place(ctx, "RocketHideout_B4F_Frlg"),
                         celadon=U.mapsec(ctx, "MAPSEC_CELADON_CITY")) + U.p(ctx, "kn_dn_use")
                     + U.p(ctx, "kn_dn_sneak", name=H.esc(opt.name)) + _choices(opt))
+            + H.sub(ctx.t("kn_missing_h"), H.prose(
+                U.p(ctx, "kn_missing", head=U.move(ctx, "MOVE_HEADBUTT"), rock=U.move(ctx, "MOVE_ROCK_SMASH"))
+                + U.p(ctx, "kn_missing_2", mon=U.species(ctx, "SPECIES_HERACROSS"), route=U.mapsec(ctx, "MAPSEC_ROUTE_42"))),
+                id="dexnav-missing")
             + H.sub(ctx.t("kn_chain_h"), H.prose(chain), id="chain"))
 
 

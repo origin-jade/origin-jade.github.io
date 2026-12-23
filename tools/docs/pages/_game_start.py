@@ -153,6 +153,10 @@ S = {
         "st_q_nuzlocke": "Wann beginnen und enden die Nuzlocke-Regeln?",
         "st_a_nuzlocke": "Sie beginnen, sobald du bei Prof. Eich den Pokédex bekommst, und enden mit dem ersten "
                          "Titel in Hoenn. Die Stufen im Spiel:",
+        "st_nuz_after": "Ist nach einer Niederlage niemand im Team mehr kampffähig, rückt ein Pokémon aus den Boxen nach:",
+        "st_nuz_a": "Das erste lebende Pokémon aus den Boxen. Lebt keines mehr, bekommst du ein Rattfratz auf Level 1.",
+        "st_nuz_b": "Nur ein Pokémon aus der Region, in der du gerade bist. Lebt dort keines mehr, bekommst du ein Rattfratz "
+                    "auf Level 1.",
         "st_q_random": "Stimmen diese Seiten auch mit Zufallsmodus?",
         "st_a_random": "Nein. Alle Seiten zeigen das Spiel ohne Zufallsmodus.",
         "st_a_random_a": "Welche Pokémon im Zufallsmodus vorkommen, wählst du beim neuen Spiel unter „{pool}“. Später "
@@ -290,6 +294,9 @@ S = {
         "st_q_nuzlocke": "When do the Nuzlocke rules start and end?",
         "st_a_nuzlocke": "They start as soon as Prof. Oak gives you the Pokédex and end with the first title in "
                          "Hoenn. The levels in the game:",
+        "st_nuz_after": "If nobody in your party can fight after a defeat, a Pokémon from the Boxes steps in:",
+        "st_nuz_a": "The first living Pokémon from the Boxes. If none is left, you get a level 1 Rattata.",
+        "st_nuz_b": "Only a Pokémon from the region you are in. If none of them is left, you get a level 1 Rattata.",
         "st_q_random": "Are these pages right with the randomizer on?",
         "st_a_random": "No. All pages describe the game without the randomizer.",
         "st_a_random_a": "Which Pokémon the randomizer uses is set under “{pool}” when you start a new game. You cannot "
@@ -504,6 +511,7 @@ def _faq(ctx):
     speed = X.challenge(ctx, "TAB_FEATURES", "ITEM_FEATURES_RTC_SPEED")
     nuz = X.challenge(ctx, "TAB_NUZLOCKE", "ITEM_NUZLOCKE_NUZLOCKE")
     pc_entry = X.pc_entry(ctx)
+    F.require("src/nuzlocke.c", r"NuzlockeRefillParty\(IsFreshRegionsMode\(\)\);")
     pool = X.challenge(ctx, "TAB_RANDOMIZER", "ITEM_RANDOM_POOL")
     candy = X.challenge(ctx, "TAB_DIFFICULTY", "ITEM_DIFFICULTY_RARE_CANDY")
     locks = set(re.findall(r"\+ (ITEM_\w+)\]\s*= LOCK_FULL", F.raw("src/challenge_menu.c")))
@@ -515,7 +523,8 @@ def _faq(ctx):
                                                                                       candy.name)]))),
         ("clock", t("st_q_clock"), U.p(ctx, "st_a_clock", rtc=H.esc(rtc.name), fake=H.esc(rtc.choices[1].name),
                                        speed=H.esc(speed.name)) + _choice_list(speed) + U.p(ctx, "st_a_clock_2")),
-        ("nuzlocke", t("st_q_nuzlocke"), U.p(ctx, "st_a_nuzlocke") + _choice_list(nuz)),
+        ("nuzlocke", t("st_q_nuzlocke"), U.p(ctx, "st_a_nuzlocke") + _choice_list(nuz)
+         + U.p(ctx, "st_nuz_after") + FV.both(ctx, U.fmt(ctx, "st_nuz_a"), U.fmt(ctx, "st_nuz_b"))),
         ("randomizer", t("st_q_random"), U.p(ctx, "st_a_random") + FV.both(
             ctx, U.fmt(ctx, "st_a_random_a", pool=H.esc(pool.name)) + " " + " ".join(
                 "%s: %s" % (U.b(H.esc(c.name)), H.esc(c.desc)) for c in pool.choices), U.fmt(ctx, "st_a_random_b"))),
