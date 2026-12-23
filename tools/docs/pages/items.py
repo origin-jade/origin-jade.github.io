@@ -488,9 +488,9 @@ def _render_tms(ctx, site):
             ty = typeinfo.by_id(mv.type, ctx.lang)
             where, _more = _short_where(ctx, site, it)
             other, _more = _short_where(ctx, site, it, fresh=True)
-            other = [x for x in other if x not in where]
-            if other:
-                where = where + ['<span class="muted">%s:</span> %s' % (H.esc(FV.name(ctx)), "; ".join(other))]
+            if other != where:
+                where = ["<strong>%s:</strong><br>%s" % (H.esc(FV.name(ctx, f)), "<br>".join(x) if x else "—")
+                         for f, x in ((False, where), (True, other))]
             use = [HM.use_link(ctx, it.const, t("hm_link_use"))] if hm else []
             rows.append([H.item_link(ctx, it, icon=True), H.move_link(ctx, mv)] + use + [ H.type_chip(ctx, ty),
                          H.cat_chip(ctx, mv.category), ctx.num(mv.power) if mv.power > 1 else None,
@@ -500,7 +500,7 @@ def _render_tms(ctx, site):
         counts[kind] = len(rows)
         cols = [(t("col_no"), "main"), ctx.ui("move")] + ([t("hm_col_use")] if hm else []) + [
                 ctx.ui("type"), ctx.ui("category"),
-                (ctx.ui("power"), "num"), (ctx.ui("accuracy"), "num"), (ctx.ui("pp"), "num"), t("col_where")]
+                (ctx.ui("power"), "num"), (ctx.ui("accuracy"), "num"), (ctx.ui("pp"), "num"), (t("col_where"), "wide")]
         blocks.append('<div data-group="%s">%s</div>' % (
             sid, H.section(t(sec), H.table(cols, rows, row_attrs=attrs), id=sid,
                            intro=H.esc(t("hm_tms_intro")) if hm else None)))

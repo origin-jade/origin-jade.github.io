@@ -100,8 +100,8 @@ WORDS = {
             "fliegen kann nicht fliegen gesperrt neue region orden hartwig wibke major bob",
             "fly cannot fly cant fly locked new region badge chuck winona lt surge"),
         "travel": (
-            "tauboss reise nach johto nach hoenn neuborkia fußweg gesperrt schiff zurück",
-            "pidgeot travel to johto to hoenn new bark town road closed ship back"),
+            "tauboss reise neuborkia fußweg gesperrt schiff zurück",
+            "pidgeot travel new bark town road closed ship back"),
         "league": (
             "tor gesperrt wache johto liga indigo plateau route 26 route 27 tohjo fälle zu fuß",
             "gate closed guard johto league indigo plateau route 26 route 27 tohjo falls on foot"),
@@ -132,7 +132,7 @@ WORDS = {
         "faq-hoenn": (
             "nach hoenn kommen reisen wechseln schiff boot fähre hafen matrose ticket troy nach der johto "
             "liga",
-            "get to hoenn from johto travel ship boat ferry harbor port sailor ticket steven after the "
+            "get to hoenn from johto from kanto travel ship boat ferry harbor port sailor ticket steven after the "
             "johto league"),
         "faq-deoxys": (
             "deoxys auroraticket entstehungsinsel schiff insel",
