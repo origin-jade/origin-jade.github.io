@@ -24,7 +24,7 @@ S = {
                        "Danach leuchtet im selben Raum ein Laptop. Untersuche ihn, dann steht der DexNav im Menü.",
         "kn_dn_use": "Er zeigt dir, welche Pokémon in der Gegend leben. Mit A suchst du nach einem davon. Mit R merkst du es "
                      "dir, dann startet draußen ein Druck auf R die Suche.",
-        "kn_dn_sneak": "Schleich dich an, sonst läuft es weg. Wie vorsichtig du sein musst, stellst du im Menü "
+        "kn_dn_sneak": "Bist du zu laut, läuft das Pokémon weg. Wie vorsichtig du sein musst, stellst du im Menü "
                        "„Herausforderungen“ unter „{name}“ ein:",
         "kn_missing_h": "Was der DexNav nicht zeigt",
         "kn_missing": "Er zeigt Pokémon im Gras, in Höhlen und beim Surfen, dazu versteckte Pokémon. Es fehlen alle, die du nur "
@@ -35,10 +35,10 @@ S = {
         "kn_chain_h": "Die Kette",
         "kn_chain": "Jedes gesuchte Pokémon, das du besiegst oder fängst, verlängert die Kette. Je länger sie ist, desto höher "
                     "ist das Level der nächsten Funde.",
-        "kn_chain_a": "{mode}: 1 Level mehr je {step} Funde, höchstens {top}. Selten kommen {luck} dazu. Die Funde bleiben "
-                      "unter dem stärksten Pokémon des nächsten Arenaleiters. Nach dem Titel in Hoenn gelten die Werte von "
-                      "„{fresh}“.",
-        "kn_chain_b": "{mode}: 1 Level mehr je {step} Funde, höchstens {top}. Selten kommen {luck} dazu. Eine Grenze durch "
+        "kn_chain_a": "1 Level mehr je {step} Funde, höchstens {top}. Selten kommen {luck} dazu. Die Funde bleiben "
+                      "unter dem stärksten Pokémon des nächsten Arenaleiters. Nach dem Titel in Hoenn fällt diese Grenze weg. "
+                      "Dann ist es 1 Level mehr je {step2} Funde, höchstens {top2}, und selten kommen {luck2} dazu.",
+        "kn_chain_b": "1 Level mehr je {step} Funde, höchstens {top}. Selten kommen {luck} dazu. Eine Grenze durch "
                       "Arenaleiter gibt es nicht.",
         "kn_chain_end": "Die Kette reißt ab, wenn du fliehst oder verlierst, einen anderen Kampf machst, die Karte wechselst "
                         "oder das Pokémon dich bemerkt.",
@@ -52,11 +52,11 @@ S = {
         "kn_pc": "In das Item-Lager auf deinem PC passen {n} verschiedene Items. Unter „{take}“ holst du sie zurück. Mit L und "
                  "R wechselst du zwischen den Taschen, zum Beispiel Bälle oder Beeren.",
         "kn_sec_exp": "Erfahrung und Level",
-        "kn_exp": "Im Menü „Herausforderungen“ wählst du unter „{name}“, wie viel Erfahrung du bekommst. Das geht auch später an "
-                  "jedem PC.",
+        "kn_exp": "Du wählst im Menü „Herausforderungen“ unter „{name}“, wie viel Erfahrung du bekommst. Das geht auch "
+                  "später an jedem PC.",
         "kn_exp_title": "Nach dem Titel in Hoenn gibt es auch bei „{jade}“ volle Erfahrung. Bis Level 100 geht es dann viel "
                         "schneller.",
-        "kn_exp_fresh": "Bei „{mode}“ gilt immer „{normal}“.",
+        "kn_exp_fresh": "Hier gilt immer „{normal}“. Du bekommst Erfahrung wie in den Originalspielen. Umstellen geht nicht.",
         "kn_sec_weather": "Wetter",
         "kn_weather": "Durch jede Region zieht eine Regenfront und eine Sonnenfront. Triffst du auf eine davon, ändert sich "
                       "draußen das Wetter und auch im Kampf: Regen stärkt Wasser-Attacken, starke Sonne stärkt "
@@ -71,7 +71,7 @@ S = {
                        "that a laptop glows in the same room. Check it and the DexNav appears in the menu.",
         "kn_dn_use": "It shows which Pokémon live nearby. Press A to look for one of them. Press R to register it, then R "
                      "alone starts the search outside.",
-        "kn_dn_sneak": "Sneak up on it or it runs away. How careful you have to be is set in the challenge menu under "
+        "kn_dn_sneak": "If you are too loud, the Pokémon runs away. How careful you have to be is set in the challenge menu under "
                        "“{name}”:",
         "kn_missing_h": "What the DexNav does not show",
         "kn_missing": "It shows Pokémon in grass, in caves and while surfing, plus hidden Pokémon. Missing are all that you only "
@@ -82,9 +82,10 @@ S = {
         "kn_chain_h": "The chain",
         "kn_chain": "Every searched Pokémon you defeat or catch adds to the chain. The longer it is, the higher the level of "
                     "the next ones.",
-        "kn_chain_a": "{mode}: 1 level more per {step} finds, {top} at most. Rarely {luck} more are added. They stay below the "
-                      "strongest Pokémon of the next Gym Leader. After the Hoenn title the values of “{fresh}” apply.",
-        "kn_chain_b": "{mode}: 1 level more per {step} finds, {top} at most. Rarely {luck} more are added. Gym Leaders set no "
+        "kn_chain_a": "1 level more per {step} finds, {top} at most. Rarely {luck} more are added. They stay below the "
+                      "strongest Pokémon of the next Gym Leader. After the Hoenn title this limit is gone. "
+                      "Then it is 1 level more per {step2} finds, {top2} at most, and rarely {luck2} more are added.",
+        "kn_chain_b": "1 level more per {step} finds, {top} at most. Rarely {luck} more are added. Gym Leaders set no "
                       "limit.",
         "kn_chain_end": "The chain breaks when you run or lose, fight another battle, change the map or when the Pokémon "
                         "notices you.",
@@ -100,7 +101,7 @@ S = {
         "kn_sec_exp": "Experience and levels",
         "kn_exp": "In the challenge menu “{name}” sets how much experience you get. You can change it later at any PC.",
         "kn_exp_title": "After the Hoenn title “{jade}” gives full experience too. Reaching level 100 is much faster then.",
-        "kn_exp_fresh": "In “{mode}” it is always “{normal}”.",
+        "kn_exp_fresh": "Here it is always “{normal}”. You get experience as in the original games. This cannot be changed.",
         "kn_sec_weather": "Weather",
         "kn_weather": "A rain front and a sun front move across every region. When you meet one of them, the weather changes "
                       "outside and in battle: rain boosts Water moves, harsh sunlight boosts Fire moves.",
@@ -150,15 +151,14 @@ def _groups(ctx):
 
 def _dexnav(ctx):
     opt = X.challenge(ctx, "TAB_FEATURES", "ITEM_FEATURES_DEXNAV")
-    a, b = H.esc(FV.name(ctx, False)), H.esc(FV.name(ctx))
 
     def c(name):
         return F.C(name, DEXNAV)
-    chain = (U.p(ctx, "kn_chain") + H.ul([
-        U.fmt(ctx, "kn_chain_a", mode=U.b(a), fresh=b, step=c("DEXNAV_CHAIN_LEVEL_STEP"), top=c("DEXNAV_CHAIN_LEVEL_MAX"),
-              luck=c("DEXNAV_LUCKY_LEVEL_BONUS")),
-        U.fmt(ctx, "kn_chain_b", mode=U.b(b), step=c("DEXNAV_CLASSIC_LEVEL_STEP"), top=c("DEXNAV_CLASSIC_LEVEL_MAX"),
-              luck=c("DEXNAV_CLASSIC_LUCKY_BONUS"))])
+    step, top, luck = c("DEXNAV_CLASSIC_LEVEL_STEP"), c("DEXNAV_CLASSIC_LEVEL_MAX"), c("DEXNAV_CLASSIC_LUCKY_BONUS")
+    chain = (U.p(ctx, "kn_chain") + FV.both(
+        ctx, U.fmt(ctx, "kn_chain_a", step=c("DEXNAV_CHAIN_LEVEL_STEP"), top=c("DEXNAV_CHAIN_LEVEL_MAX"),
+                   luck=c("DEXNAV_LUCKY_LEVEL_BONUS"), step2=step, top2=top, luck2=luck),
+        U.fmt(ctx, "kn_chain_b", step=step, top=top, luck=luck))
         + U.p(ctx, "kn_chain_end") + U.p(ctx, "kn_chain_level", n=c("DEXNAV_SEARCH_LEVEL_SLOTS")))
     return (H.prose(U.p(ctx, "kn_dn_where", hideout=U.place(ctx, "RocketHideout_B4F_Frlg"),
                         celadon=U.mapsec(ctx, "MAPSEC_CELADON_CITY")) + U.p(ctx, "kn_dn_use")
@@ -180,8 +180,9 @@ def _bag(ctx):
 def _exp(ctx):
     exp = X.challenge(ctx, "TAB_DIFFICULTY", "ITEM_DIFFICULTY_EXP_SYSTEM")
     jade, normal = (H.esc(c.name) for c in exp.choices[:2])
-    return H.prose(U.p(ctx, "kn_exp", name=H.esc(exp.name)) + _choices(exp) + U.p(ctx, "kn_exp_title", jade=jade)
-                   + U.p(ctx, "kn_exp_fresh", mode=H.esc(FV.name(ctx)), normal=normal))
+    a, b = (H.esc(FV.name(ctx, f)) for f in (False, True))
+    return (H.sub(a, H.prose(U.p(ctx, "kn_exp", name=H.esc(exp.name)) + _choices(exp) + U.p(ctx, "kn_exp_title", jade=jade)))
+            + H.sub(b, H.prose(U.p(ctx, "kn_exp_fresh", normal=normal))))
 
 
 def render(ctx):
