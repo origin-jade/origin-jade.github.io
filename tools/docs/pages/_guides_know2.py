@@ -41,7 +41,7 @@ S = {
         "kn_evo_from": "Pokémon", "kn_evo_to": "wird zu", "kn_evo_how": "So geht es",
         "kn_evo_use": "{item} benutzen",
         "kn_stones_h": "Steine und Tausch-Items kaufen",
-        "kn_stones": "Entwicklungssteine verkauft in jeder Region ein Kaufhaus. Beides ist in beiden Spielweisen gleich.",
+        "kn_stones": "Entwicklungssteine verkauft in jeder Region ein Kaufhaus. Das ist in beiden Spielweisen gleich.",
         "kn_stones_k": "{city}, 4F: alle Entwicklungssteine, dazu {items}",
         "kn_stones_j": "{city}, 2F: alle Entwicklungssteine",
         "kn_stones_m": "Laden von {city}: {items} und mehr, sobald das Rocket HQ unter dem Laden geräumt ist",
@@ -55,7 +55,7 @@ S = {
                        "Polizisten in Prof. Linds Labor geht Fliegen gar nicht.",
         "kn_travel_map": "Mit Select wechselst du auf der Flugkarte zwischen Kanto/Johto und Hoenn, sobald du einmal dort warst.",
         "kn_travel_ship": "Schiffe fahren von {vermilion} und {olivine} nach Hoenn. Zurück kommst du mit Fliegen.",
-        "kn_travel_train": "Zwischen {goldenrod} und {saffron} fährt der Magnetzug. Dafür brauchst du {ticket}. Den gewinnst du "
+        "kn_travel_train": "Zwischen {goldenrod} und {saffron} fährt der Magnetzug. Dafür brauchst du den {ticket}. Den gewinnst du "
                            "beim {quiz} im Radioturm von Dukatia City.",
         "kn_travel_quiz": "Quiz",
     },

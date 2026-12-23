@@ -38,11 +38,11 @@ HINTS = {
         "mom", ("Mama spart für dich", "Mom saves money for you"),
         ("Mama kauft dir vom Ersparten Geschenke. Nach dem ersten Kampf gegen deinen Rivalen im Labor kannst du das Sparen "
          "zu Hause bei ihr einschalten. Dann legt sie bei jedem Preisgeld ein Viertel zusätzlich auf ihr Konto. Du "
-         "verlierst nichts.\nZu den Geschenken gehören [i MOON_STONE] bei 15.000, [i LEFTOVERS] bei 30.000 und "
-         "[i MASTER_BALL] bei 100.000.",
+         "verlierst nichts.\nZu den Geschenken gehören ein [i MOON_STONE] bei 15.000, [i LEFTOVERS] bei 30.000 und "
+         "ein [i MASTER_BALL] bei 100.000.",
          "Mom buys you gifts with the savings. After the first battle with your rival in the lab you can ask her at home to "
          "start saving. She then puts an extra quarter of every prize money into her account. You lose nothing.\nThe gifts "
-         "include [i MOON_STONE] at 15,000, [i LEFTOVERS] at 30,000 and [i MASTER_BALL] at 100,000."),
+         "include a [i MOON_STONE] at 15,000, [i LEFTOVERS] at 30,000 and a [i MASTER_BALL] at 100,000."),
         [("src/battle_script_commands.c", r"u32 depositAmount = money / 4;"),
          ("src/mom_savings.c", r"\{ITEM_MOON_STONE,\s+15000,"), ("src/mom_savings.c", r"\{ITEM_LEFTOVERS,\s+30000,"),
          ("src/mom_savings.c", r"\{ITEM_MASTER_BALL,\s+100000,"),
@@ -64,16 +64,16 @@ HINTS = {
     "MAPSEC_CERULEAN_CITY": [Hint(
         "exits", ("Die Ausgänge sind versperrt", "The exits are blocked"),
         ("Geh über die Nugget-Brücke ([p ROUTE_24]) und [p ROUTE_25] zu Bills Haus. Hilf Bill, dann gibt er dir "
-         "[i SS_TICKET]. Danach lässt dich der Polizist durch das ausgeraubte Haus und der Weg nach Süden ist frei.",
-         "Cross Nugget Bridge ([p ROUTE_24]) and [p ROUTE_25] to Bill's house. Help Bill and he gives you [i SS_TICKET]. "
+         "das [i SS_TICKET]. Danach lässt dich der Polizist durch das ausgeraubte Haus und der Weg nach Süden ist frei.",
+         "Cross Nugget Bridge ([p ROUTE_24]) and [p ROUTE_25] to Bill's house. Help Bill and he gives you the [i SS_TICKET]. "
          "After that the policeman lets you through the burgled house and the way south is open."),
         [(_m("CeruleanCity_Frlg"), "CeruleanCity_EventScript_BlockExits"),
          (_m("Route25_SeaCottage_Frlg"), "Route25_SeaCottage_EventScript_Bill")])],
     "MAPSEC_S_S_ANNE": [Hint(
         "cut", ("Zerschneider holen, bevor das Schiff ablegt", "Get Cut before the ship leaves"),
-        ("Der Kapitän gibt dir [v CUT|Zerschneider]. An Bord kommst du mit [i SS_TICKET] von Bill. Schau dich vorher auf dem "
+        ("Der Kapitän gibt dir [v CUT|Zerschneider]. An Bord kommst du mit dem [i SS_TICKET] von Bill. Schau dich vorher auf dem "
          "Schiff um. Sobald du die VM hast und den Hafen verlässt, legt es für immer ab.",
-         "The captain gives you [v CUT|Cut]. You get on board with [i SS_TICKET] from Bill. Explore the ship first. Once you "
+         "The captain gives you [v CUT|Cut]. You get on board with the [i SS_TICKET] from Bill. Explore the ship first. Once you "
          "have the HM and leave the harbour, it sails away for good."),
         [(_m("SSAnne_CaptainsOffice_Frlg"), "SSAnne_CaptainsOffice_EventScript_Captain"),
          (_m("VermilionCity_PortInside_Frlg"), "VermilionPortFrlg_EventScript_SSAnneDeparts")])],
@@ -87,10 +87,10 @@ HINTS = {
          (_m("Route2_EastBuilding_Frlg"), "REQUIRED_SEEN_MONS")])],
     "MAPSEC_POKEMON_TOWER": [Hint(
         "ghost", ("Der Geist auf der Treppe", "The ghost on the stairs"),
-        ("Dir fehlt [i SILPH_SCOPE]. Es liegt im [p ROCKET_HIDEOUT] unter der Spielhalle von [p CELADON_CITY]. Besiege den "
+        ("Dir fehlt das [i SILPH_SCOPE]. Es liegt im [p ROCKET_HIDEOUT] unter der Spielhalle von [p CELADON_CITY]. Besiege den "
          "Rüpel vor dem Poster in der Spielhalle und drück den Schalter dahinter.\nIm Versteck hat ein Rüpel auf Ebene U4 "
          "den [i LIFT_KEY]. Damit fährst du mit dem Aufzug zu Giovanni. Nach dem Kampf lässt er das Silph Scope liegen.",
-         "You are missing [i SILPH_SCOPE]. It is in the [p ROCKET_HIDEOUT] below the Game Corner of [p CELADON_CITY]. Beat "
+         "You are missing the [i SILPH_SCOPE]. It is in the [p ROCKET_HIDEOUT] below the Game Corner of [p CELADON_CITY]. Beat "
          "the grunt in front of the poster in the Game Corner and press the switch behind it.\nIn the hideout a grunt on "
          "B4F has the [i LIFT_KEY]. With it the elevator takes you to Giovanni. He leaves the Silph Scope behind after "
          "the battle."),
@@ -100,10 +100,10 @@ HINTS = {
          (_m("PokemonTower_6F_Frlg"), "PokemonTower_6F_EventScript_MarowakGhost")])],
     "MAPSEC_SAFFRON_CITY": [
         Hint("guards", ("Die Wächter vor der Stadt", "The guards around the city"),
-             ("Du brauchst [i TEA], denn die Wächter haben Durst. Er kommt von der alten Dame im Erdgeschoss des Wohnhauses "
+             ("Du brauchst den [i TEA], denn die Wächter haben Durst. Er kommt von der alten Dame im Erdgeschoss des Wohnhauses "
               "hinter dem Pokémon-Center von [p CELADON_CITY]. Geh danach in eines der vier Torhäuser. Der Wächter trinkt "
               "den Tee und ab dann sind alle vier Tore offen.",
-              "You need [i TEA] because the guards are thirsty. The old lady on the ground floor of the mansion behind the "
+              "You need the [i TEA] because the guards are thirsty. The old lady on the ground floor of the mansion behind the "
               "Pokémon Center of [p CELADON_CITY] gives it to you. Then walk into one of the four gate houses. The guard "
               "drinks it and from then on all four gates are open."),
              [(_m("CeladonCity_Condominiums_1F_Frlg"), "CeladonCity_Condominiums_1F_EventScript_TeaWoman"),
@@ -116,11 +116,11 @@ HINTS = {
              [(_m("SilphCo_11F_Frlg"), "FLAG_HIDE_SAFFRON_ROCKETS")])],
     "MAPSEC_SILPH_CO": [Hint(
         "silph", ("Was hier zu tun ist", "What to do here"),
-        ("Besiege Giovanni ganz oben auf 11F. Auf 5F liegt [i CARD_KEY] für die verschlossenen Türen. Auf 7F "
-         "schenkt dir ein Angestellter [s LAPRAS]. Der Präsident gibt dir nach dem Sieg [i MASTER_BALL].\nDanach ist "
+        ("Besiege Giovanni ganz oben auf 11F. Auf 5F liegt der [i CARD_KEY] für die verschlossenen Türen. Auf 7F "
+         "schenkt dir ein Angestellter [s LAPRAS]. Der Präsident gibt dir nach dem Sieg einen [i MASTER_BALL].\nDanach ist "
          "auch die Arena von [p SAFFRON_CITY] frei.",
-         "Beat Giovanni at the top on 11F. [i CARD_KEY] for the locked doors lies on 5F. On 7F an employee gives you "
-         "[s LAPRAS]. The president hands you [i MASTER_BALL] after your win.\nAfter that the Gym of [p SAFFRON_CITY] is "
+         "Beat Giovanni at the top on 11F. The [i CARD_KEY] for the locked doors lies on 5F. On 7F an employee gives you "
+         "[s LAPRAS]. The president hands you a [i MASTER_BALL] after your win.\nAfter that the Gym of [p SAFFRON_CITY] is "
          "open too."),
         [("data/scripts/item_ball_scripts_frlg.inc", "SilphCo_5F_EventScript_ItemCardKey"),
          (_m("SilphCo_7F_Frlg"), "SilphCo_7F_EventScript_LaprasGuy"),
@@ -135,18 +135,18 @@ HINTS = {
     "MAPSEC_FUCHSIA_CITY": [Hint(
         "surf", ("Surfer und Stärke holen", "Get Surf and Strength"),
         ("Beides führt durch die [p KANTO_SAFARI_ZONE]. [v SURF|Surfer] bekommst du im Geheimhaus ganz hinten in der "
-         "Safari-Zone. Unterwegs liegt im Westbereich [i GOLD_TEETH]. Bring sie dem Wärter in seinem Haus in der Stadt, "
+         "Safari-Zone. Unterwegs liegen im Westbereich die [i GOLD_TEETH]. Bring sie dem Wärter in seinem Haus in der Stadt, "
          "dafür gibt er dir [v STRENGTH|Stärke].",
          "Both lead through the [p KANTO_SAFARI_ZONE]. You get [v SURF|Surf] in the Secret House at the far end of the "
-         "Safari Zone. On the way [i GOLD_TEETH] lies in the west area. Bring it to the warden in his house in the city "
+         "Safari Zone. On the way the [i GOLD_TEETH] lie in the west area. Bring them to the warden in his house in the city "
          "and he gives you [v STRENGTH|Strength]."),
         [(_m("SafariZone_SecretHouse_Frlg"), "SafariZone_SecretHouse_EventScript_Attendant"),
          (_m("FuchsiaCity_WardensHouse_Frlg"), "FuchsiaCity_WardensHouse_EventScript_Warden")])],
     "MAPSEC_INDIGO_PLATEAU": [
         Hint("after-kanto", ("Nach dem Titel in Kanto", "After the Kanto title"),
-             ("Die Reise nach Johto beginnt. Du wachst zu Hause auf und Prof. Eich wartet im Labor mit [i GS_BALL]. Außerdem "
+             ("Die Reise nach Johto beginnt. Du wachst zu Hause auf und Prof. Eich wartet im Labor mit dem [i GS_BALL]. Außerdem "
               "öffnet die [p CERULEAN_CAVE] und die Arenaleiter bieten Rückkämpfe an.",
-              "Your journey to Johto begins. You wake up at home and Prof. Oak waits in his lab with [i GS_BALL]. The "
+              "Your journey to Johto begins. You wake up at home and Prof. Oak waits in his lab with the [i GS_BALL]. The "
               "[p CERULEAN_CAVE] opens as well and the Gym Leaders offer rematches."),
              [("data/scripts/hall_of_fame_frlg.inc", "EventScript_SetDefeatedEliteFourFlagsVars"),
               ("src/fresh_regions.c", "ScrSpecial_FreshPidgeotWaits"),
@@ -158,11 +158,11 @@ HINTS = {
         Hint("johto-league", ("So kommst du in die Johto Liga", "How to enter the Johto league"),
              ("Die Johto Liga steht im selben Gebäude wie die Kanto Liga. Du brauchst alle acht Johto Orden und musst Lugia "
               "oder Ho-Oh getroffen haben. Vorher findest du dort noch die Kanto Liga.\nSo kommst du zu Lugia oder Ho-Oh: "
-              "Hol nach Sandra [i MASTER_BALL] bei Prof. Lind ab. Besiege dann im Tanztheater von [p ECRUTEAK_CITY] die "
+              "Hol nach Sandra den [i MASTER_BALL] bei Prof. Lind ab. Besiege dann im Tanztheater von [p ECRUTEAK_CITY] die "
               "fünf Kimono-Girls direkt nacheinander.",
               "The Johto league is in the same building as the Kanto league. You need all eight Johto Badges and must have "
               "met Lugia or Ho-Oh. Before that the Kanto league is still there.\nThis is how you get to Lugia or Ho-Oh: "
-              "collect [i MASTER_BALL] from Prof. Elm after Clair. Then beat the five Kimono Girls in a row in the Dance "
+              "collect the [i MASTER_BALL] from Prof. Elm after Clair. Then beat the five Kimono Girls in a row in the Dance "
               "Theater of [p ECRUTEAK_CITY]."),
              [(LEAGUE, "PokemonLeague_EventScript_CheckLeagueChanged"), (LEAGUE, "CountJohtoBadges"),
               (LEAGUE, "VAR_ECRUTEAK_CITY_THEATER"),
@@ -176,14 +176,14 @@ HINTS = {
                "and [p ROUTE_26]. You need Surf and Waterfall."))),
         Hint("after-johto", ("Nach dem Titel in Johto", "After the Johto title"),
              ("Weiter geht es in Hoenn. Troy gibt dir das Hoennticket im Labor von Prof. Eich. Vorher lohnt sich noch "
-              "einiges:\n* Prof. Lind ruft an und erzählt von der M.S. Aqua. Sie fährt mit [i SS_TICKET] von "
+              "einiges:\n* Prof. Lind ruft an und erzählt von der M.S. Aqua. Sie fährt mit dem [i SS_TICKET] von "
               "[p OLIVINE_CITY] nach [p VERMILION_CITY]. Die erste Fahrt ist eine kleine Geschichte.\n* Der [p MT_SILVER] "
               "ist offen. Silber wartet dort aber erst nach dem Titel in Hoenn.\n* Hast du Lugia oder Ho-Oh schon "
               "gefangen, erscheint jetzt auch das andere. Mehr dazu unter [g guides/legendaries#choice|Lugia oder "
               "Ho-Oh].\n* Die Liga und die Arenaleiter von Kanto bieten stärkere Rückkämpfe.",
               "Hoenn comes next. Steven gives you the Hoenn Ticket in Prof. Oak's lab. A few things are worth doing "
               "first:\n* Prof. Elm calls and tells you about the S.S. Aqua. It sails from [p OLIVINE_CITY] to "
-              "[p VERMILION_CITY] with [i SS_TICKET]. The first trip is a small story.\n* [p MT_SILVER] is open. Silver "
+              "[p VERMILION_CITY] with the [i SS_TICKET]. The first trip is a small story.\n* [p MT_SILVER] is open. Silver "
               "only waits there after the Hoenn title.\n* If you have already caught Lugia or Ho-Oh, the other one "
               "appears now. More under [g guides/legendaries#choice|Lugia or Ho-Oh].\n* The league and the Kanto Gym "
               "Leaders offer stronger rematches."),
@@ -232,16 +232,16 @@ HINTS = {
          "Talk to Kurt in his house and he runs to the [p SLOWPOKE_WELL]. Follow him and beat Team Rocket there. After that "
          "Bugsy's Gym is open. Once you have the Badge you meet your rival at the town exit.\nIn [p ILEX_FOREST] you herd "
          "the runaway Farfetch'd back to the apprentice. The [g guides/puzzles#ilex|puzzle guide] shows how. Your reward "
-         "is [v CUT|Cut], or [i MIRACLE_SEED] if you already own the HM."),
+         "is [v CUT|Cut], or a [i MIRACLE_SEED] if you already own the HM."),
         [(_m("AzaleaTown_KurtsHouse_hns"), "AzaleaTown_KurtsHouse_EventScript_KurtBefore"),
          (_m("IlexForest_hns"), "IlexForest_EventScript_Farfetchd_Done"),
          (_m("IlexForest_hns"), "IlexForest_EventScript_HasCut")])],
     "MAPSEC_ROUTE_36": [Hint(
         "tree", ("Der seltsame Baum im Weg", "The strange tree in the way"),
-        ("Du brauchst [i SQUIRT_BOTTLE], denn der Baum ist [s SUDOWOODO]. Besiege Bianka in der Arena von [p GOLDENROD_CITY] "
+        ("Du brauchst die [i SQUIRT_BOTTLE], denn der Baum ist [s SUDOWOODO]. Besiege Bianka in der Arena von [p GOLDENROD_CITY] "
          "und hol dir danach die Kanne im Blumenladen der Stadt. Benutze sie am Baum, dann greift er an. Fang es am besten "
          "gleich, denn im hohen Gras lebt es nirgends.",
-         "You need [i SQUIRT_BOTTLE] because the tree is [s SUDOWOODO]. Beat Whitney in the Gym of [p GOLDENROD_CITY] and "
+         "You need the [i SQUIRT_BOTTLE] because the tree is [s SUDOWOODO]. Beat Whitney in the Gym of [p GOLDENROD_CITY] and "
          "then pick up the bottle in the flower shop of the city. Use it on the tree and it attacks. Try to catch it right "
          "away because it does not live in the tall grass anywhere."),
         [(_m("GoldenrodCity_FlowerShop_hns"), "GoldenrodCity_FlowerShop_EventScript_GiveSquirtBottle"),
@@ -256,14 +256,14 @@ HINTS = {
               (_m("GoldenrodCity_Gym_hns"), "GoldenrodCity_Gym_EventScript_WhitneyBadge")]),
         Hint("radio-tower", ("Den Radioturm befreien", "Free the Radio Tower"),
              ("Das beginnt mit einem Anruf von Prof. Lind, sobald du sieben Johto Orden hast.\n* Kämpf dich im Radioturm nach "
-              "oben zum falschen Direktor. Von ihm bekommst du [i BASEMENT_KEY].\n* Öffne damit im Tunnel unter der Stadt "
+              "oben zum falschen Direktor. Von ihm bekommst du den [i BASEMENT_KEY].\n* Öffne damit im Tunnel unter der Stadt "
               "die Tür zum Keller. Lös dort das [g guides/puzzles#goldenrod|Schalterrätsel].\n* Befrei den echten Direktor "
-              "im Lager. Er gibt dir [i CARD_KEY].\n* Damit kommst du im Radioturm auf 3F durch die Sperre und ganz oben "
+              "im Lager. Er gibt dir den [i CARD_KEY].\n* Damit kommst du im Radioturm auf 3F durch die Sperre und ganz oben "
               "zum Boss.",
               "It starts with a call from Prof. Elm once you hold seven Johto Badges.\n* Fight your way up the Radio Tower to "
-              "the fake director. You get [i BASEMENT_KEY] from him.\n* Open the cellar door in the tunnel below the city "
+              "the fake director. You get the [i BASEMENT_KEY] from him.\n* Open the cellar door in the tunnel below the city "
               "with it. Solve the [g guides/puzzles#goldenrod|switch puzzle] there.\n* Free the real director in the "
-              "storage room. He gives you [i CARD_KEY].\n* With it you pass the shutter on 3F of the Radio Tower and reach "
+              "storage room. He gives you the [i CARD_KEY].\n* With it you pass the shutter on 3F of the Radio Tower and reach "
               "the boss at the top."),
              [(_m("Mahoganytown_hns"), "VAR_TRIGGER_ELM_ROCKET_CALL"),
               (_m("GoldenrodCity_RadioTower_5F_hns"), "GoldenrodCity_RadioTower_5F_EventScript_Petrel"),
@@ -272,7 +272,7 @@ HINTS = {
     "MAPSEC_ECRUTEAK_CITY": [Hint(
         "surf", ("Turmruine, Tanztheater und Surfer", "Burned Tower, Dance Theater and Surf"),
         ("[v SURF|Surfer] hast du schon aus Kanto. Die Befugnis für Johto gibt dir Jens, der Arenaleiter der Stadt. Vorher "
-         "musst du in die Turmruine ([p BURNED_TOWER]). Dort triffst du Eusin und deinen Rivalen und weckst im Keller die drei "
+         "musst du in die [p BURNED_TOWER]. Dort triffst du Eusin und deinen Rivalen und weckst im Keller die drei "
          "legendären Hunde.\nIm Tanztheater besiegst du einen Rocket Rüpel. Dafür schenkt dir ein Herr [i MYSTIC_WATER], "
          "oder Surfer, falls du die VM nicht hast.",
          "You already have [v SURF|Surf] from Kanto. Morty, the Gym Leader of the city, gives you the permit for Johto. Before "
@@ -289,11 +289,11 @@ HINTS = {
     "MAPSEC_OLIVINE_CITY": [Hint(
         "jasmine", ("Jasmin ist nicht in der Arena", "Jasmine is not in the Gym"),
         ("Sie ist oben im [p OLIVINE_LIGHTHOUSE] bei dem kranken Ampharos und bittet dich um Medizin. Surfe über [p ROUTE_40] "
-         "und [p ROUTE_41] nach [p CIANWOOD_CITY]. In der Apotheke bekommst du [i SECRET_POTION]. Bring den Trank in den "
+         "und [p ROUTE_41] nach [p CIANWOOD_CITY]. In der Apotheke bekommst du den [i SECRET_POTION]. Bring den Trank in den "
          "Leuchtturm, dann geht Jasmin zurück in ihre Arena.\nBesiege in Anemonia City auch gleich Hartwig. Vor der Arena "
          "schenkt dir seine Frau danach [v FLY|Fliegen], oder ein anderes Item, wenn du die VM schon hast.",
          "She is at the top of the [p OLIVINE_LIGHTHOUSE] with the sick Ampharos and asks you for medicine. Surf across "
-         "[p ROUTE_40] and [p ROUTE_41] to [p CIANWOOD_CITY]. You get [i SECRET_POTION] in the pharmacy. Bring it to the "
+         "[p ROUTE_40] and [p ROUTE_41] to [p CIANWOOD_CITY]. You get the [i SECRET_POTION] in the pharmacy. Bring it to the "
          "lighthouse and Jasmine returns to her Gym.\nBeat Chuck in Cianwood City while you are there. His wife then gives "
          "you [v FLY|Fly] in front of the Gym, or another item if you already own the HM."),
         [(_m("OlivineCity_Lighthouse_hns"), "OlivineLighthouse_EventScript_JasmineGoGetPotion"),
@@ -333,7 +333,7 @@ HINTS = {
          (_m("DragonsDen_Shrine_hns"), "PERM_WATERFALL")])],
     "MAPSEC_BLACKTHORN_CITY": [Hint(
         "clair", ("Sandra gibt dir keinen Orden", "Clair gives you no Badge"),
-        ("Geh in die Drachenhöhle ([p DRAGONS_DEN]) hinter der Arena und surfe zum Schrein. Der Älteste stellt dir dort Fragen. "
+        ("Geh in die [p DRAGONS_DEN] hinter der Arena und surfe zum Schrein. Der Älteste stellt dir dort Fragen. "
          "Die Antworten stehen unter [g guides/puzzles#dragon|Rätsel]. Danach bringt dir Sandra den Orden.",
          "Enter the [p DRAGONS_DEN] behind the Gym and surf to the shrine. The elder asks you some questions there. The answers "
          "are in the [g guides/puzzles#dragon|puzzle guide]. Clair then brings you the Badge."),
@@ -410,21 +410,21 @@ HINTS = {
               "Wattson gives you the licence for [v ROCK_SMASH|Rock Smash]."),
              [(_m("MauvilleCity"), "MauvilleCity_EventScript_Wally"), (_m("MauvilleCity_Gym"), "LIC_ROCK_SMASH")]),
         Hint("bikes", ("Die Fahrräder", "The bikes"),
-             ("Radla schenkt dir [i MACH_BIKE] und [i ACRO_BIKE] zusammen. Sag ihm, dass du von weit her kommst. Getauscht wird "
+             ("Radla schenkt dir das [i MACH_BIKE] und das [i ACRO_BIKE] zusammen. Sag ihm, dass du von weit her kommst. Getauscht wird "
               "nichts mehr.\n* Das Eilrad ist schnell. Es schafft schlammige Hänge und brüchige Böden, zum Beispiel in der "
               "[p GRANITE_CAVE], im [p MIRAGE_TOWER] und im [p SKY_PILLAR].\n* Mit dem Kunstrad kannst du hüpfen und über "
               "Geröllhänge fahren.\nIm Beutel stehen alle Räder zusammen unter [g guides/good-to-know#bag|Fahrrad].",
-              "Rydel gives you [i MACH_BIKE] and [i ACRO_BIKE] together. Tell him that you came from far away. There is no "
+              "Rydel gives you the [i MACH_BIKE] and the [i ACRO_BIKE] together. Tell him that you came from far away. There is no "
               "swapping any more.\n* The Mach Bike is fast. It gets you up muddy slopes and over cracked floors, for example "
               "in [p GRANITE_CAVE], the [p MIRAGE_TOWER] and the [p SKY_PILLAR].\n* The Acro Bike can hop and ride over rough "
               "ledges.\nIn the Bag all bikes are listed together under [g guides/good-to-know#bag|Bike]."),
              [(_m("MauvilleCity_BikeShop"), "MauvilleCity_BikeShop_EventScript_Rydel")])],
     "MAPSEC_ROUTE_111": [Hint(
         "desert", ("In die Wüste", "Into the desert"),
-        ("Du brauchst [i GO_GOGGLES]. Du bekommst sie von deinem Rivalen in [p LAVARIDGE_TOWN], gleich nachdem du Arenaleiterin "
+        ("Du brauchst das [i GO_GOGGLES]. Du bekommst es von deinem Rivalen in [p LAVARIDGE_TOWN], gleich nachdem du Arenaleiterin "
          "Flavia besiegt hast. Auf dem Weg dorthin vertreibst du Team Magma am [p MT_CHIMNEY]. Die Seilbahn auf [p ROUTE_112] "
-         "ist erst nach der Szene in den Meteorfällen ([p METEOR_FALLS]) frei.",
-         "You need [i GO_GOGGLES]. Your rival hands them to you in [p LAVARIDGE_TOWN] right after you beat Gym Leader Flannery. "
+         "ist erst nach der Szene in den [p METEOR_FALLS|Meteorfällen] frei.",
+         "You need the [i GO_GOGGLES]. Your rival hands them to you in [p LAVARIDGE_TOWN] right after you beat Gym Leader Flannery. "
          "On the way there you drive Team Magma off [p MT_CHIMNEY]. The cable car on [p ROUTE_112] only opens after the scene "
          "in [p METEOR_FALLS]."),
         [(_m("LavaridgeTown"), "LavaridgeTown_EventScript_RivalGiveGoGoggles"),
@@ -432,29 +432,29 @@ HINTS = {
     "MAPSEC_MIRAGE_TOWER": [Hint(
         "missing", ("Der Turm ist nicht da", "The tower is not there"),
         ("Das ist normal. Der Turm steht bei jedem Betreten der Route nur mit halber Wahrscheinlichkeit da. Verlass "
-         "[p ROUTE_111] und komm wieder, bis er zu sehen ist.\nIn die Wüste kommst du nur mit [i GO_GOGGLES]. Im Turm brauchst "
-         "du [i MACH_BIKE] für den brüchigen Boden und [v ROCK_SMASH|Zertrümmerer].",
+         "[p ROUTE_111] und komm wieder, bis er zu sehen ist.\nIn die Wüste kommst du nur mit dem [i GO_GOGGLES]. Im Turm brauchst "
+         "du das [i MACH_BIKE] für den brüchigen Boden und [v ROCK_SMASH|Zertrümmerer].",
          "That is normal. The tower only stands there half of the times you enter the route. Leave [p ROUTE_111] and come back "
-         "until you can see it.\nYou can only enter the desert with [i GO_GOGGLES]. Inside the tower you need [i MACH_BIKE] "
+         "until you can see it.\nYou can only enter the desert with the [i GO_GOGGLES]. Inside the tower you need the [i MACH_BIKE] "
          "for the cracked floor and [v ROCK_SMASH|Rock Smash]."),
         [("src/mirage_tower.c", "SetMirageTowerVisibility"), (_m("Route111"), "Route111_OnTransition"),
          (_m("Route111"), "ITEM_GO_GOGGLES")])],
     "MAPSEC_FORTREE_CITY": [Hint(
         "kecleon", ("Etwas Unsichtbares vor der Arena", "Something invisible in front of the Gym"),
         ("Das ist [s KECLEON]. Geh auf [p ROUTE_120] östlich der Stadt zur Brücke. Dort steht Troy und schenkt dir nach einem "
-         "kurzen Kampf [i DEVON_SCOPE]. Benutz es vor der Arena, dann flieht das Kecleon.",
+         "kurzen Kampf das [i DEVON_SCOPE]. Benutz es vor der Arena, dann flieht das Kecleon.",
          "That is [s KECLEON]. Walk to the bridge on [p ROUTE_120] east of the city. Steven stands there and gives you "
-         "[i DEVON_SCOPE] after a short battle. Use it in front of the Gym and the Kecleon runs away."),
+         "the [i DEVON_SCOPE] after a short battle. Use it in front of the Gym and the Kecleon runs away."),
         [(_m("Route120"), "Route120_EventScript_StevenGiveDeconScope"), (_m("FortreeCity"), "FortreeCity_EventScript_Kecleon")])],
     "MAPSEC_LILYCOVE_CITY": [Hint(
         "next", ("Der Weg nach Moosbach City", "The way to Mossdeep City"),
         ("Erst musst du Team Magma und Team Aqua besiegen.\n* Geh auf den [p MT_PYRE]. Oben stiehlt Team Aqua eine Kugel und das "
-         "alte Paar gibt dir [i MAGMA_EMBLEM].\n* Damit öffnet sich am [p JAGGED_PASS] der Eingang zu Magmas Versteck "
-         "([p MAGMA_HIDEOUT]). Besiege dort Marc.\n* Sprich Kapt. Brigg vor dem Hafen von [p SLATEPORT_CITY] an. Im Hafen "
-         "stiehlt Team Aqua das U-Boot.\n* Jetzt ist Aquas Versteck ([p AQUA_HIDEOUT]) östlich der Stadt offen. Besiege dort "
+         "alte Paar gibt dir das [i MAGMA_EMBLEM].\n* Damit öffnet sich am [p JAGGED_PASS] der Eingang zu "
+         "[p MAGMA_HIDEOUT|Magmas Versteck]. Besiege dort Marc.\n* Sprich Kapt. Brigg vor dem Hafen von [p SLATEPORT_CITY] an. Im Hafen "
+         "stiehlt Team Aqua das U-Boot.\n* Jetzt ist [p AQUA_HIDEOUT|Aquas Versteck] östlich der Stadt offen. Besiege dort "
          "den Vorstand.\nDanach ist der Weg über [p ROUTE_124] nach [p MOSSDEEP_CITY] frei.",
          "First you have to beat Team Magma and Team Aqua.\n* Climb [p MT_PYRE]. At the top Team Aqua steals an orb and the old "
-         "couple gives you [i MAGMA_EMBLEM].\n* It opens the entrance to the [p MAGMA_HIDEOUT] on [p JAGGED_PASS]. Beat Maxie "
+         "couple gives you the [i MAGMA_EMBLEM].\n* It opens the entrance to the [p MAGMA_HIDEOUT] on [p JAGGED_PASS]. Beat Maxie "
          "there.\n* Talk to Capt. Stern in front of the harbour of [p SLATEPORT_CITY]. Team Aqua steals the submarine "
          "inside.\n* Now the [p AQUA_HIDEOUT] east of the city is open. Beat the admin there.\nAfter that the way across "
          "[p ROUTE_124] to [p MOSSDEEP_CITY] is open."),
@@ -505,11 +505,11 @@ HINTS = {
         "feebas", ("Barschwa finden und zu Milotic entwickeln", "Find Feebas and evolve it into Milotic"),
         ("[s FEEBAS] beißt hier nur auf sechs Wasserfeldern an. Du findest sie nur durch Ausprobieren. Einfacher geht es in der "
          "[p JOHTO_SAFARI_ZONE], dort lässt es sich in einem der Bereiche angeln.\nZu [s MILOTIC] entwickelt es sich, wenn du "
-         "[i PRISM_SCALE] benutzt. Sie wird im Kaufhaus von [p LILYCOVE_CITY] und im Laden von [p MAHOGANY_TOWN] verkauft. Hohe "
+         "die [i PRISM_SCALE] benutzt. Sie wird im Kaufhaus von [p LILYCOVE_CITY] und im Laden von [p MAHOGANY_TOWN] verkauft. Hohe "
          "Schönheit durch Pokériegel funktioniert auch.",
          "[s FEEBAS] only bites on six water tiles here. You can only find them by trying. It is easier in the "
          "[p JOHTO_SAFARI_ZONE], where you can fish it up in one of the areas.\nIt evolves into [s MILOTIC] when you use "
-         "[i PRISM_SCALE]. The Department Store of [p LILYCOVE_CITY] and the shop of [p MAHOGANY_TOWN] sell it. High beauty from "
+         "the [i PRISM_SCALE]. The Department Store of [p LILYCOVE_CITY] and the shop of [p MAHOGANY_TOWN] sell it. High beauty from "
          "Pokéblocks works as well."),
         [("src/wild_encounter.c", "CheckFeebas"), ("src/data/pokemon/species_info/gen_3_families.h", "IF_MIN_BEAUTY"),
          (_m("LilycoveCity_DepartmentStore_2F"), "ITEM_PRISM_SCALE"), (_m("MahoganyTown_Shop_hns"), "ITEM_PRISM_SCALE")])],
@@ -518,7 +518,7 @@ HINTS = {
         ("Der Abspann läuft, danach geht es vor dem Labor in [p LITTLEROOT_TOWN] weiter. Neu sind:\n* die [p BATTLE_FRONTIER], mit "
          "Fliegen oder per Schiff\n* das [g guides/keyitems#fossil|zweite Fossil]\n* [g guides/legendaries#hoenn|Latios, "
          "Latias, Groudon und Kyogre]\n* [g guides/legendaries#jirachi|Jirachi] auf [p ROUTE_4] in Kanto\n* drei letzte "
-         "Gegner: Troy in den Meteorfällen ([p METEOR_FALLS]), Blau in der Arena von [p VIRIDIAN_CITY] und Silber auf dem "
+         "Gegner: Troy in den [p METEOR_FALLS|Meteorfällen], Blau in der Arena von [p VIRIDIAN_CITY] und Silber auf dem "
          "[p MT_SILVER], nachdem er dich angerufen hat\n* [g guides/completion#rewards|Belohnungen] für den vollen Hoenn "
          "Pokédex",
          "The credits roll, then you continue in front of the lab in [p LITTLEROOT_TOWN]. New are:\n* the [p BATTLE_FRONTIER], by "
