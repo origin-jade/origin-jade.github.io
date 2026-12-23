@@ -24,6 +24,7 @@ from common import slugs
 from gamedata import (abilities, dex_options, dex_texts, hand_breeding, items, maps, moves, species, tu,
                       typeinfo)
 
+from pages import _fresh_view as FV
 from pages import _guides_legendaries as LEG
 from pages import _pokedex_data as D
 from pages import _pokedex_evo as EVO
@@ -59,7 +60,6 @@ SOURCE_NOTES = {
     ("NewBarkTown_Lab_hns", "SPECIES_CHIKORITA"): "n_starter_johto",
     ("NewBarkTown_Lab_hns", "SPECIES_CYNDAQUIL"): "n_starter_johto",
     ("NewBarkTown_Lab_hns", "SPECIES_TOTODILE"): "n_starter_johto",
-    ("RuinsOfAlph_Lab_hns", "SPECIES_KABUTO"): "n_kabuto",
     ("LakeOfRage_hns", "SPECIES_GYARADOS"): "n_red_gyarados",
 }
 
@@ -178,7 +178,6 @@ STRINGS = {
                   "beißt es mit {pct} Chance",
         "n_starter": "Starter: einer von drei Pokébällen im Labor.",
         "n_starter_johto": "Johto-Starter: einer von drei Pokébällen im Labor.",
-        "n_kabuto": "Lv. 5 vor dem vierten Johto-Orden, Lv. 20 danach.",
         "n_red_gyarados": "Das rote Garados.",
         "k_egg_groups": "Ei-Gruppen", "k_egg_cycles": "Ei-Zyklen", "k_gender": "Geschlecht",
         "k_dex_johto": "Johto-Pokédex",
@@ -306,7 +305,6 @@ STRINGS = {
                   "there with a {pct} chance",
         "n_starter": "Starter: one of the three Poké Balls in the lab.",
         "n_starter_johto": "Johto starter: one of the three Poké Balls in the lab.",
-        "n_kabuto": "Lv. 5 before the fourth Johto Badge, Lv. 20 after it.",
         "n_red_gyarados": "The red Gyarados.",
         "k_egg_groups": "Egg Groups", "k_egg_cycles": "Egg cycles", "k_gender": "Gender",
         "k_dex_johto": "Johto Pokédex",
@@ -754,7 +752,8 @@ def _special_rows(ctx, site, base):
                 kind = t("kind_roamer")
                 region = e.roamer.get("table") if e.roamer.get("table") in D.REGIONS else None
                 place = H.esc(t("roaming_in", region=ctx.ui("region_" + region))) if region else None
-                level = _nb(t("roamer_level", lv=ctx.level(e.roamer["level"])))
+                a, b = FV.levels(e, [e.roamer["level"]])
+                level = FV.level_cell(ctx, a, b) if a != b else _nb(t("roamer_level", lv=ctx.level(a[0])))
             else:
                 m = maps.by_id(e.map_id, lang) if e.map_id else None
                 if m is None:
@@ -790,7 +789,7 @@ def _special_rows(ctx, site, base):
                         details.append(EVO._fmt(ctx, "trade_holds", item=EVO.V(
                             held.name, H.item_link(ctx, held))).html)
                 elif e.levels:
-                    level = " / ".join(_nb(ctx.level(x)) for x in e.levels)
+                    level = FV.level_cell(ctx, *FV.levels(e))
                 if e.price:
                     kind = t("kind_prize")
                     details.append(H.esc(t("prize_cost", n=ctx.num(e.price))))

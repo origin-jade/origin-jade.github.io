@@ -97,7 +97,7 @@ Symbols by `arm-none-eabi-nm -S`; 22 tables are verified identical in ELF segmen
   **wild slot rates** (6 lists). **wild as shown** (3475 = `encounters.table()` for every map x time x area): slots
   (index, species, min, max, rate) and encounter rate against the ROM header of the map with the fallback time.
 * **maps** (1089): map constant, map section (number and constant), map type. **map sections** (236): name.
-* **level rule tables**: Johto corridor map sections, band player levels, trainer evolution levels, rematch level ceilings.
+* **level rule tables**: Johto map sections, band player levels, trainer evolution levels, rematch level ceilings.
 * **in-game trades** (25): species, requested species, nickname, ot name, ivs, ability number, held item, ot id, personality.
 * Also printed, not counted as differences: species of trainer parties and wild tables that are not in the build (section 6).
 

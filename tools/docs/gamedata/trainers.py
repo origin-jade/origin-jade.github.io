@@ -676,10 +676,11 @@ def party_count(tr, command):
     return len(tr.mons)
 
 
-def partner_team(partner_const, map_id):
+def partner_team(partner_const, map_id, fresh=False):
     """FillPartnerParty (src/battle_partner.c): the first 3 Pokémon of the partner, level
     ScalePartnerMonLevel (= RemapLevel of the battle's region), species ScaleTrainerMonSpecies
-    with trainerId TRAINER_PARTNER(partner) = MAX_TRAINERS_COUNT + partner."""
+    with trainerId TRAINER_PARTNER(partner) = MAX_TRAINERS_COUNT + partner.
+    fresh: level and species of the data (journey "fresh regions")."""
     p = partners().get(partner_const)
     if p is None:
         return None, []
@@ -687,8 +688,8 @@ def partner_team(partner_const, map_id):
     tid = t.need("MAX_TRAINERS_COUNT") + t.need(partner_const)
     out = []
     for i, m in enumerate(p.mons[:3]):
-        lv = levels.partner_level(map_id, m.level)
-        sp = levels.scale_species(m.species, lv, tid, i, map_id)
+        lv = m.level if fresh else levels.partner_level(map_id, m.level)
+        sp = m.species if fresh else levels.scale_species(m.species, lv, tid, i, map_id)
         out.append(EffMon(slot=i, species=sp, level=lv, level_range=(lv, lv), data_level=m.level, mon=m))
     return p, out
 
@@ -786,13 +787,25 @@ YELLOW_VARIANTS = ("YELLOW_RIVAL_JOLTEON", "YELLOW_RIVAL_FLAREON", "YELLOW_RIVAL
 
 @functools.lru_cache(maxsize=None)
 def _yellow_parties():
-    """{trainer const: [(variant const or None, [raw mon dicts])]} of YellowStart_GetRivalParty:
+    """[{trainer const: [(variant const or None, [raw mon dicts])]}] in the continuous journey and
+    in "fresh regions", of YellowStart_GetRivalParty:
     with the Yellow start these parties replace the Squirtle rival's (CreateNPCTrainerParty),
     level and species scaling as for that trainer."""
     text = open(repo_path(YELLOW_SRC), encoding="utf-8").read()
     text = re.sub(r"//[^\n]*", "", text)
     macros = {m.group(1): m.group(2).strip() for m in re.finditer(r"^#define (\w+)\s+(MOVE_\w+(?:,\s*MOVE_\w+)*)\s*$",
                                                                   text, re.M)}
+
+    # REMATCH_PARTIES(soft sand, twisted spoon): the same parties with other held items
+    joined = text.replace("\\\n", "\n")
+    for m in re.finditer(r"#define (REMATCH_PARTIES)\((\w+), (\w+)\)(.*?\n\})\s*\n", joined, re.S):
+        name, a, b, body = m.groups()
+
+        def expand(u):
+            return "%s = %s;" % (u.group(1), re.sub(r"\b%s\b" % b, u.group(3), re.sub(
+                r"\b%s\b" % a, u.group(2), body)).strip())
+        text = joined.replace(m.group(0), "")
+        text = re.sub(r"(static const struct TrainerMon \w+\[\]\[\d+\]) = %s\((\w+), (\w+)\);" % name, expand, text)
 
     def mons(block):
         out = []
@@ -819,23 +832,27 @@ def _yellow_parties():
         else:
             arrays[name] = [(None, mons(body))]
     body = text[text.index("const struct TrainerMon *YellowStart_GetRivalParty("):]
-    out = {}
-    for m in re.finditer(r"case (TRAINER_\w+):\s*RETURN_PARTY\((sParty_\w+)(\[variant\])?\);", body):
-        if m.group(2) not in arrays:
-            raise TU.DataError("%s: party %s not found" % (YELLOW_SRC, m.group(2)))
-        out[m.group(1)] = arrays[m.group(2)]
-    if not out:
-        raise TU.DataError("%s: no Yellow rival parties found" % YELLOW_SRC)
-    for const, lst in out.items():
+    out = {}, {}
+    for m in re.finditer(r"case (TRAINER_\w+):\s*(?:if \(IsFreshRegionsMode\(\)\)\s*"
+                         r"RETURN_PARTY\((sParty_\w+)(?:\[variant\])?\);\s*)?"
+                         r"RETURN_PARTY\((sParty_\w+)(?:\[variant\])?\);", body):
+        const, fresh, party = m.groups()
+        for sym in (party, fresh or party):
+            if sym not in arrays:
+                raise TU.DataError("%s: party %s not found" % (YELLOW_SRC, sym))
+        out[0][const], out[1][const] = arrays[party], arrays[fresh or party]
+    if len(out[0]) != len(re.findall(r"case TRAINER_\w+:", body)):
+        raise TU.DataError("%s: not every Yellow rival party was read" % YELLOW_SRC)
+    for const, lst in out[0].items():
         if len(lst) > 1 and [v for v, _ in lst] != list(YELLOW_VARIANTS):
             raise TU.DataError("%s: %s does not have the three Eevee variants" % (YELLOW_SRC, const))
     return out
 
 
-def yellow_teams(const, lang=None):
+def yellow_teams(const, lang=None, fresh=False):
     """[(variant const or None, Trainer)] of a rival battle with the Yellow start: the Squirtle
     trainer with the Eevee party of src/yellow_start.c (empty for other trainers)."""
-    lst = _yellow_parties().get(const)
+    lst = _yellow_parties()[1 if fresh else 0].get(const)
     base = by_const(const, lang)
     if not lst or base is None:
         return []

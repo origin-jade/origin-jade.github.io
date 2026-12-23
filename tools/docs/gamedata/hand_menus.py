@@ -141,6 +141,11 @@ def _challenge_tabs(lang):
     return _tabs("src/challenge_menu.c", lang)
 
 
+def choice_names(path, sym, lang=None):
+    """Names of one choice array (static const u8 *const sym[])."""
+    return [shown for shown, _game in _strings(TU.load(path, lang=TU.lang(lang)), sym, labels=True)]
+
+
 def challenge_tabs(lang=None):
     return _challenge_tabs(TU.lang(lang))
 

@@ -6,7 +6,9 @@
     sp.teachable -> [move_id, ...]           (TM, HM and tutor moves; split with moves.tm_hm_moves())
     sp.egg_moves -> [move_id, ...]
     sp.evolutions -> [Evolution(method, param, target, conditions)]
-    species.all_species()            -> {id: Species} incl. forms, without SPECIES_NONE/SPECIES_EGG
+    species.all_species()            -> {id: Species} incl. forms, without SPECIES_NONE/SPECIES_EGG and
+                                        without the species that only the full randomizer pool has
+                                        (IsSpeciesInJade); by_id(), by_const() ... return None for those
     species.by_name("Bisasam")       -> Species (first match; forms share names)
     species.dex("national"|"kanto"|"johto"|"hoenn"|"obtainable") -> [(number, Species), ...]
     species.dex_blocks()             -> {"Kanto": (first, last), ...} of the obtainable dex
@@ -99,6 +101,17 @@ def _list_until(t, sym, end_names):
     return out
 
 
+@functools.lru_cache(maxsize=None)
+def _jade_dex():
+    """National dex numbers of the Jade dex (BuildJadeSpeciesMask in src/pokemon.c)."""
+    t = _t("de")
+    if "IsSpeciesInJade" not in open(repo_path(SRC), encoding="utf-8").read():
+        raise TU.DataError("%s: IsSpeciesInJade is gone" % SRC)
+    count = t.need("OBTAINABLE_DEX_COUNT")
+    return {t.need("NATIONAL_DEX_" + n[len("OBTAINABLE_DEX_"):]) for v, n in t.names("OBTAINABLE_DEX_").items()
+            if 0 < v <= count and n != "OBTAINABLE_DEX_COUNT"}
+
+
 def _load(lang=None):
     return _load_lang(TU.lang(lang))
 
@@ -117,11 +130,12 @@ def _load_lang(lang):
     level_up_end = t.const("LEVEL_UP_END", 0xFFFF)
     out = {}
     egg = t.const("SPECIES_EGG")
+    jade = _jade_dex()
     for sid, e in t.table("gSpeciesInfo").items():
         if sid in (0, egg):
             continue
         name = t.text_field(e, "speciesName")
-        if not name:
+        if not name or t.field(e, "natDexNum", 0) not in jade:
             continue
         raw = {"name": name, "category": t.text_field(e, "categoryName"),
                "description": t.text_field(e, "description")}

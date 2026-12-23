@@ -12,6 +12,7 @@ import glob
 import re
 
 from common import html as H
+from gamedata import fresh as FR
 from gamedata import hand_breeding as B
 from gamedata import hand_completion as HC
 from gamedata import hand_facts as F
@@ -19,6 +20,7 @@ from gamedata import hand_progress as P
 from gamedata import levels
 from gamedata import repo_path
 from gamedata import wild_shiny as WS
+from pages import _fresh_view as FV
 from pages import _game_util as U
 from pages import _game_shared as X
 
@@ -31,26 +33,29 @@ S = {
                    "Antworten auf die Fragen, die unterwegs am häufigsten aufkommen.",
         "st_sec_first": "Die ersten Schritte",
         "st_step_rules": "{b} Zuerst wählst du auf dem Figurenrad deine Spielfigur: {chars}. Nach dem Namen "
-                         "erscheint das Menü "
-                         "„Herausforderungen“. Mit "
-                         "„{recommended}“ spielst du mit den empfohlenen Regeln; wenn du nichts weiter änderst, sind "
-                         "Nuzlocke, Zufallsmodus und alle Erschwernisse aus. Was die Einträge bedeuten, erklärt das "
-                         "Menü selbst.",
+                         "erscheint das Menü „Herausforderungen“. Mit „{recommended}“ spielst du mit den empfohlenen "
+                         "Regeln. Wenn du nichts weiter änderst, sind Nuzlocke, Zufallsmodus und alle Erschwernisse aus. "
+                         "Was die Einträge bedeuten, erklärt das Menü selbst.",
+        "st_step_journey": "{b} Im selben Menü entscheidest du dich unter „{item}“. Bei „{a}“ spielst du mit einem Team "
+                           "durch alle drei Regionen. Bei „{f}“ fängst du in jeder Region mit einem neuen Starter an. "
+                           "Später wechseln geht nicht. Mehr dazu: {guide}.",
+        "st_b_journey": "Spielverlauf wählen.",
         "st_step_home": "{b} Du startest in {pallet}. Mama gibt dir das PokéCom und die Turbotreter; im Beutel liegen "
                         "schon der {share} (eingeschaltet) und der {gb}.",
         "st_step_oak": "{b} Von Prof. Eich bekommst du dein erstes Pokémon und den Pokédex. Spielst du mit "
                        "Nuzlocke-Regeln, gelten sie ab diesem Moment.",
         "st_step_radio": "{b} In {viridian} schaltet dir der alte Mann, der das Fangen vorführt, das Radio im PokéCom "
                          "frei.",
-        "st_step_go": "{b} Ab jetzt läuft Kanto wie gewohnt: acht Orden, dann die Pokémon-Liga. Danach geht es mit "
-                      "demselben Team in Johto weiter.",
+        "st_step_go": "{b} Ab jetzt läuft Kanto wie gewohnt: acht Orden, dann die Pokémon-Liga. Danach geht es nach "
+                      "Johto und zuletzt nach Hoenn.",
         "st_b_rules": "Regeln wählen.", "st_b_home": "Zu Hause.", "st_b_oak": "Im Labor.",
         "st_b_radio": "Radio abholen.", "st_b_go": "Losziehen.",
         "st_tips_title": "Gut zu wissen",
         "st_tip_hm": "VMs musst du niemandem beibringen: Die VM im Beutel und ein Pokémon im Team, das die Attacke "
                      "lernen könnte, reichen.",
-        "st_tip_levels": "Gegner haben feste Level. Es lohnt sich, das ganze Team mitzuziehen – die Level steigen bis "
-                         "zum Ende in Hoenn weiter.",
+        "st_tip_levels": "Gegner haben feste Level, sie richten sich nicht nach deinem Team.",
+        "st_tip_levels_a": "Die Level steigen bis zum Ende in Hoenn weiter. Es lohnt sich, das ganze Team mitzuziehen.",
+        "st_tip_levels_b": "Die Level sind die der Originalspiele und fangen in jeder Region wieder unten an.",
         "st_tip_pc": "Die Regeln aus dem Menü „Herausforderungen“ kannst du an jedem PC ansehen und viele davon "
                      "nachträglich lockern.",
         "st_sec_faq": "Häufige Fragen",
@@ -64,7 +69,12 @@ S = {
         "st_a_order": "Kanto, dann Johto, dann Hoenn – alles in einem Spielstand. Jede Region hat eigene Orden, eine "
                       "eigene Liga und einen eigenen Titel. Der Abspann läuft nach dem ersten Titel in Hoenn.",
         "st_q_johto": "Die Wache am Tor von Route 22 lässt mich nicht nach Johto – warum?",
-        "st_a_johto": "Der Weg öffnet sich erst nach dem Titel in Kanto. Danach bittet dich Prof. Eich in sein Labor in {oak_lab} und gibt dir den {gs_ball}. Erst dann lässt dich die Wache im Tor am Ende von {route22} durch; von dort geht es über {route26} nach {elm_town}, wo Prof. Lind den {gs_ball} entgegennimmt.",
+        "st_a_johto": "Dir fehlt der {gs_ball}. Du bekommst ihn nach dem Titel in Kanto von Prof. Eich in seinem Labor in "
+                      "{oak_lab}.",
+        "st_a_johto_a": "Mit dem {gs_ball} lässt dich die Wache im Tor am Ende von {route22} durch. Von dort geht es über "
+                        "{route26} nach {elm_town}, wo Prof. Lind den {gs_ball} entgegennimmt.",
+        "st_a_johto_b": "Zu Fuß geht es hier nicht nach Johto. Mit dem {gs_ball} wartet vor Prof. Eichs Labor sein Tauboss. "
+                        "Sprich es an, es fliegt dich nach {elm_town}.",
         "st_a_johto_2": "Bis dahin sagt die Wache nur: {closed}",
         "st_q_hoenn": "Ich bin Champ von Johto, komme aber nicht nach Hoenn – was fehlt?",
         "st_a_hoenn": "Dir fehlt das {ticket}. Geh nach dem Titel in Prof. Eichs Labor in {oak_lab}: Dort wartet {troy} und gibt es dir. Das Schiff nach Hoenn fährt in {vermilion} und {olivine} ab. Die erste Fahrt endet auf {route104}, danach geht es zu Prof. Birk nach {birch}.",
@@ -101,9 +111,8 @@ S = {
                       "verteilt. Die Erfahrung wird also geteilt, nicht verdoppelt. Benutze ihn im Beutel, um ihn "
                       "aus- oder einzuschalten.",
         "st_q_hm": "Muss ich VM-Attacken beibringen?",
-        "st_a_hm": "Nein. Die VM im Beutel und ein Pokémon im Team, das die Attacke lernen könnte, reichen. Die "
-                   "Freigabe der Region brauchst du trotzdem: in Kanto den Orden, in Johto und Hoenn die Erlaubnis "
-                   "für die jeweilige Attacke.",
+        "st_a_hm": "Nein. Es reicht, wenn die VM im Beutel liegt und ein Pokémon im Team die Attacke lernen könnte. Dazu "
+                   "brauchst du den passenden Orden der Region. Welcher das ist, zeigt die Tabelle unter {guide}.",
         "st_a_hm_2": "Mit manchen Herausforderungen – etwa Nuzlocke, Teamlimit oder nur einem Typ – darf das erste "
                      "Pokémon im Team die Feldattacke auch dann einsetzen, wenn es sie nicht lernen kann.",
         "st_q_levels": "Warum sind die Pokémon in Johto und Hoenn so stark?",
@@ -145,43 +154,50 @@ S = {
         "st_a_nuzlocke": "Sie beginnen, sobald du bei Prof. Eich den Pokédex bekommst, und enden mit dem ersten "
                          "Titel in Hoenn. Die Stufen im Spiel:",
         "st_q_random": "Stimmen diese Seiten auch mit Zufallsmodus?",
-        "st_a_random": "Nein. Alle Seiten zeigen das Spiel ohne Zufallsmodus. Was du auswürfeln lässt, weicht davon "
-                       "ab.",
+        "st_a_random": "Nein. Alle Seiten zeigen das Spiel ohne Zufallsmodus.",
+        "st_a_random_a": "Welche Pokémon im Zufallsmodus vorkommen, wählst du beim neuen Spiel unter „{pool}“. Später "
+                         "ändern geht nicht:",
+        "st_a_random_b": "Den Zufallsmodus gibt es hier nicht, er ist gesperrt.",
         "st_q_change": "Kann ich die Regeln nach dem Start noch ändern?",
-        "st_a_change": "Ja, an jedem PC unter {pc}. Die Grundregeln und die Einstellungen zu Uhr und Shiny-Chance "
-                       "lassen sich frei ändern. Nuzlocke, Zufallsmodus, Schwierigkeit und Sonderregeln lassen sich "
-                       "fast alle nur noch lockern, nicht mehr verschärfen.",
+        "st_a_change": "Ja, die meisten, an jedem PC unter {pc}. Die Grundregeln und die Einstellungen zu Uhr und "
+                       "Shiny-Chance lassen sich frei ändern. Nuzlocke, Zufallsmodus, Schwierigkeit und Sonderregeln lassen "
+                       "sich fast alle nur noch lockern. Fest bleiben {locked}.",
 
-        "st_q_saves": "Kann ich meinen Spielstand aus einer älteren Version weiterspielen?",
-        "st_a_saves": "Nicht immer. Passt ein Spielstand nicht mehr zur Version, meldet das Spiel beim Laden: {msg}",
-        "st_a_saves_2": "Dann bleibt nur ein neues Spiel; beim ersten Speichern wird der alte Spielstand "
-                        "überschrieben.",
+        "st_q_saves": "Kann ich meinen alten Spielstand weiterspielen?",
+        "st_a_saves": "Ja, wenn er aus Version 0.9.1 oder neuer ist. Speichere vor dem Update im Spiel. Ein Savestate des "
+                      "Emulators passt nicht zur neuen Version.",
+        "st_a_saves_2": "Ältere Spielstände lassen sich nicht laden, dann brauchst du ein neues Spiel. „{fresh}“ gibt es "
+                        "auch nur mit einem neuen Spiel.",
     },
     "en": {
         "st_keywords": "getting started faq questions help johto hoenn ticket gs ball clock save file",
         "st_lead": "The quick way into Pokémon Origin Jade: what to expect in your first hour – and answers to the "
                    "questions that come up most on the way.",
         "st_sec_first": "The first steps",
-        "st_step_rules": "{b} First you choose your character on the character wheel: {chars}. After the name "
-                         "the challenge menu comes up. "
-                         "“{recommended}” gives you "
-                         "the recommended rules; if you change nothing else, Nuzlocke, the randomizer and every "
-                         "handicap are off. The menu itself explains what the entries mean.",
+        "st_step_rules": "{b} First you choose your character on the character wheel: {chars}. After the name the "
+                         "challenge menu comes up. “{recommended}” gives you the recommended rules. If you change nothing "
+                         "else, Nuzlocke, the randomizer and every handicap are off. The menu itself explains what the "
+                         "entries mean.",
+        "st_step_journey": "{b} In the same menu you decide under “{item}”. In “{a}” you play all three regions with one "
+                           "team. In “{f}” you start every region with a new starter. You cannot switch later. More about "
+                           "it: {guide}.",
+        "st_b_journey": "Choose your journey.",
         "st_step_home": "{b} You start in {pallet}. Mom gives you the Pokégear and the Running Shoes; the {share} "
                         "(switched on) and the {gb} are already in your Bag.",
         "st_step_oak": "{b} Prof. Oak gives you your first Pokémon and the Pokédex. If you play with Nuzlocke rules, "
                        "they apply from this moment.",
         "st_step_radio": "{b} In {viridian} the old man who shows you how to catch Pokémon unlocks the radio on your "
                          "Pokégear.",
-        "st_step_go": "{b} From here Kanto runs as you know it: eight Badges, then the Pokémon League. After that "
-                      "you carry on in Johto with the same team.",
+        "st_step_go": "{b} From here Kanto runs as you know it: eight Badges, then the Pokémon League. After that you "
+                      "go to Johto and finally to Hoenn.",
         "st_b_rules": "Choose your rules.", "st_b_home": "At home.", "st_b_oak": "At the lab.",
         "st_b_radio": "Pick up the radio.", "st_b_go": "Set off.",
         "st_tips_title": "Good to know",
         "st_tip_hm": "You never have to teach an HM: the HM in your Bag and a Pokémon in your party that could learn "
                      "the move are enough.",
-        "st_tip_levels": "Opponents have fixed levels. It pays to raise the whole team – the levels keep climbing "
-                         "until the end in Hoenn.",
+        "st_tip_levels": "Opponents have fixed levels, they do not follow your team.",
+        "st_tip_levels_a": "The levels keep climbing until the end in Hoenn. It pays to raise the whole team.",
+        "st_tip_levels_b": "The levels are those of the original games and start low again in every region.",
         "st_tip_pc": "You can look at the rules of the challenge menu on any PC, and relax many of them later.",
         "st_sec_faq": "Frequently asked questions",
         "st_g_story": "Story and regions",
@@ -194,7 +210,11 @@ S = {
         "st_a_order": "Kanto, then Johto, then Hoenn – all in one save file. Every region has its own Badges, its "
                       "own League and its own title. The credits roll after the first title in Hoenn.",
         "st_q_johto": "The guard at the Route 22 gate will not let me through to Johto – why?",
-        "st_a_johto": "The way only opens after the title in Kanto. Then Prof. Oak asks you to his lab in {oak_lab} and gives you the {gs_ball}. Only then does the guard in the gate at the end of {route22} let you through; from there {route26} leads to {elm_town}, where Prof. Elm takes the {gs_ball}.",
+        "st_a_johto": "You need the {gs_ball}. Prof. Oak gives it to you in his lab in {oak_lab} after the title in Kanto.",
+        "st_a_johto_a": "With the {gs_ball} the guard in the gate at the end of {route22} lets you through. From there "
+                        "{route26} leads to {elm_town}, where Prof. Elm takes the {gs_ball}.",
+        "st_a_johto_b": "You cannot walk to Johto here. With the {gs_ball}, Prof. Oak's Pidgeot waits in front of his lab. "
+                        "Talk to it and it flies you to {elm_town}.",
         "st_a_johto_2": "Until then the guard only says: {closed}",
         "st_q_hoenn": "I am Champion of Johto but cannot travel to Hoenn – what is missing?",
         "st_a_hoenn": "You are missing the {ticket}. After the title, go to Prof. Oak's lab in {oak_lab}: {troy} is waiting there and gives it to you. The ship to Hoenn leaves from {vermilion} and {olivine}. The first crossing ends on {route104}; from there you go to Prof. Birch in {birch}.",
@@ -229,9 +249,8 @@ S = {
                       "experience goes to the Pokémon that fought and the other half is spread over the whole "
                       "party. So experience is shared, not doubled. Use it in the Bag to turn it off or on.",
         "st_q_hm": "Do I have to teach HM moves?",
-        "st_a_hm": "No. The HM in your Bag and a Pokémon in your party that could learn the move are enough. You "
-                   "still need the region's go-ahead: the Badge in Kanto, and in Johto and Hoenn the permission for "
-                   "that move.",
+        "st_a_hm": "No. It is enough to have the HM in your Bag and a Pokémon in your party that could learn the move. You "
+                   "also need the right Badge of the region. The table under {guide} shows which one.",
         "st_a_hm_2": "With some challenges – Nuzlocke, a party limit or a single type, for example – the first "
                      "Pokémon in your party may use the field move even if it cannot learn it.",
         "st_q_levels": "Why are the Pokémon in Johto and Hoenn so strong?",
@@ -272,17 +291,19 @@ S = {
         "st_a_nuzlocke": "They start as soon as Prof. Oak gives you the Pokédex and end with the first title in "
                          "Hoenn. The levels in the game:",
         "st_q_random": "Are these pages right with the randomizer on?",
-        "st_a_random": "No. All pages describe the game without the randomizer. Whatever you have shuffled differs "
-                       "from them.",
+        "st_a_random": "No. All pages describe the game without the randomizer.",
+        "st_a_random_a": "Which Pokémon the randomizer uses is set under “{pool}” when you start a new game. You cannot "
+                         "change it later:",
+        "st_a_random_b": "There is no randomizer here, it is locked.",
         "st_q_change": "Can I still change the rules after starting?",
-        "st_a_change": "Yes, on any PC under {pc}. The basic rules and the settings for the clock and the shiny odds "
-                       "can be changed freely. Nuzlocke, the randomizer, difficulty and special rules can almost "
-                       "all only be relaxed, not tightened.",
+        "st_a_change": "Yes, most of them, on any PC under {pc}. The basic rules and the settings for the clock and the "
+                       "shiny odds can be changed freely. Nuzlocke, the randomizer, difficulty and special rules can almost "
+                       "all only be relaxed. {locked} stay as they are.",
 
-        "st_q_saves": "Can I carry on with a save file from an older version?",
-        "st_a_saves": "Not always. If a save no longer fits the version, the game says when loading: {msg}",
-        "st_a_saves_2": "Then you can only start a new game; the first time you save, the old save file is "
-                        "overwritten.",
+        "st_q_saves": "Can I keep playing my old save file?",
+        "st_a_saves": "Yes, if it is from version 0.9.1 or newer. Save inside the game before you update. A savestate of "
+                      "the emulator does not fit the new version.",
+        "st_a_saves_2": "Older save files cannot be loaded, then you need a new game. “{fresh}” also needs a new game.",
     },
 }
 
@@ -306,7 +327,7 @@ def _characters(lang):
 def _pins():
     F.require("data/maps/Route25_SeaCottage_Frlg/scripts.inc",
               r"giveitem_msg Route25_SeaCottage_Text_ReceivedSSTicketFromBill, ITEM_SS_TICKET")
-    F.require("src/data/items.h", r"// Origin Jade: not obtainable, kept so that the item ids do not shift.\n\s*\[ITEM_VS_SEEKER\]")
+    F.require("src/data/items.h", r"// Origin Jade: not obtainable, kept so the item ids don't shift.\n\s*\[ITEM_VS_SEEKER\]")
     F.require("src/save.c", r"status = SAVE_STATUS_OUTDATED;")
     F.require("src/new_game.c", r"if \(RtcGetErrorStatus\(\) & RTC_ERR_FLAG_MASK\)\n\s*"
                                 r"gSaveblock3\.challengeSettings\.tx_Features_RTCType = 1;")
@@ -316,8 +337,8 @@ def _pins():
         with open(p, encoding="utf-8") as f:
             if re.search(r"^\s*giveitem\w*\s+ITEM_(EON_TICKET|MYSTIC_TICKET|OLD_SEA_MAP|VS_SEEKER)\b", f.read(), re.M):
                 raise F.TU.DataError("%s gives an event ticket or the Vs. Seeker: review the FAQ" % p)
-    F.require("src/legendaries_oj.c", r"//  - knocked out: back after every league victory")
-    F.require("src/legendaries_oj.c", r"//  - caught: never again;")
+    F.require("src/legendaries_oj.c", r"//   knocked out: back after every league win")
+    F.require("src/legendaries_oj.c", r"//   caught: never again")
     lab = "data/maps/PalletTown_ProfessorOaksLab_Frlg/scripts.inc"
     F.require(lab, r"setflag FLAG_START_NUZLOCKE")
     home = "data/maps/PalletTown_PlayersHouse_1F_Frlg/scripts.inc"
@@ -349,13 +370,16 @@ def _first(ctx):
         U.fmt(ctx, "st_step_rules", b=b("st_b_rules"), recommended=H.esc(mode.choices[0].name),
               chars=U.join(ctx, [H.esc(n) for n in _characters(ctx.lang)], "or"),
               settings=U.page(ctx, "game/settings")),
+        U.fmt(ctx, "st_step_journey", b=b("st_b_journey"), item=H.esc(FR.menu_names(ctx.lang)[1]), a=H.esc(FV.name(ctx, False)),
+              f=H.esc(FV.name(ctx)), guide=FV.guide_link(ctx)),
         U.fmt(ctx, "st_step_home", b=b("st_b_home"), pallet=U.place(ctx, "PalletTown_PlayersHouse_1F_Frlg"),
               share=U.item(ctx, "ITEM_EXP_SHARE"), gb=U.item(ctx, "ITEM_GB_PLAYER")),
         U.fmt(ctx, "st_step_oak", b=b("st_b_oak")),
         U.fmt(ctx, "st_step_radio", b=b("st_b_radio"), viridian=U.place(ctx, "ViridianCity_Frlg")),
         U.fmt(ctx, "st_step_go", b=b("st_b_go")),
     ])
-    tips = H.callout(ctx, "tip", U.ul(ctx, ["st_tip_hm", "st_tip_levels", "st_tip_pc"]), title=t("st_tips_title"))
+    tips = H.callout(ctx, "tip", H.ul([U.fmt(ctx, "st_tip_hm"), U.fmt(ctx, "st_tip_pc"), U.fmt(ctx, "st_tip_levels")])
+                     + FV.both(ctx, U.fmt(ctx, "st_tip_levels_a"), U.fmt(ctx, "st_tip_levels_b")), title=t("st_tips_title"))
     return steps + tips
 
 
@@ -365,6 +389,7 @@ def _faq(ctx):
     k2j, j2h = P.kanto_to_johto(lang), P.johto_to_hoenn(lang)
     lab = U.place(ctx, "PalletTown_ProfessorOaksLab_Frlg")
     ticket = U.item(ctx, "ITEM_HOENN_TICKET")
+    gs, elm = U.item(ctx, "ITEM_GS_BALL"), U.place(ctx, "NewBarkTown_Lab_hns")
     vermilion, olivine = U.place(ctx, "VermilionCity_PortInside_Frlg"), U.place(ctx, "OlivineCity_PortInside_hns")
     slateport, lilycove = U.place(ctx, "MAP_SLATEPORT_CITY_HARBOR"), U.place(ctx, "MAP_LILYCOVE_CITY_HARBOR")
     troy = H.esc(j2h["troy"])
@@ -377,9 +402,11 @@ def _faq(ctx):
     # ---- story and regions
     story = [
         ("johto", t("st_q_johto"),
-         U.p(ctx, "st_a_johto", oak_lab=lab, gs_ball=U.item(ctx, "ITEM_GS_BALL"), route22=U.place(ctx, "MAP_ROUTE22"),
-             route26=U.place(ctx, "MAP_ROUTE26NORTH_HNS"), elm_town=U.place(ctx, "NewBarkTown_Lab_hns"))
-         + U.p(ctx, "st_a_johto_2", closed=U.quote(ctx, k2j["gate_closed"]))),
+         U.p(ctx, "st_a_johto", oak_lab=lab, gs_ball=gs)
+         + FV.both(ctx, U.fmt(ctx, "st_a_johto_a", gs_ball=gs, route22=U.place(ctx, "MAP_ROUTE22"),
+                              route26=U.place(ctx, "MAP_ROUTE26NORTH_HNS"), elm_town=elm)
+                   + " " + U.fmt(ctx, "st_a_johto_2", closed=U.quote(ctx, k2j["gate_closed"])),
+                   U.fmt(ctx, "st_a_johto_b", gs_ball=gs, elm_town=elm))),
         ("hoenn", t("st_q_hoenn"),
          U.p(ctx, "st_a_hoenn", oak_lab=lab, troy=troy, ticket=ticket, vermilion=vermilion, olivine=olivine,
              route104=U.place(ctx, "MAP_ROUTE104"), birch=U.place(ctx, "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB"))
@@ -444,7 +471,7 @@ def _faq(ctx):
          + U.p(ctx, "st_a_rematch_2",
                opt=H.esc(X.option(ctx, OPTION_CALLS).name))),
         ("exp-share", t("st_q_share"), U.p(ctx, "st_a_share", share=U.item(ctx, "ITEM_EXP_SHARE"))),
-        ("hm", t("st_q_hm"), U.p(ctx, "st_a_hm") + U.p(ctx, "st_a_hm_2")),
+        ("hm", t("st_q_hm"), U.p(ctx, "st_a_hm", guide=FV.guide_link(ctx, frag="hms")) + U.p(ctx, "st_a_hm_2")),
         ("pokedex-rewards", t("st_q_dex"), U.p(ctx, "st_a_dex", oak_lab=lab, rewards="; ".join(rewards))
          + more("st_a_dex_2", "guides/completion", "completion")),
     ]
@@ -477,12 +504,22 @@ def _faq(ctx):
     speed = X.challenge(ctx, "TAB_FEATURES", "ITEM_FEATURES_RTC_SPEED")
     nuz = X.challenge(ctx, "TAB_NUZLOCKE", "ITEM_NUZLOCKE_NUZLOCKE")
     pc_entry = X.pc_entry(ctx)
+    pool = X.challenge(ctx, "TAB_RANDOMIZER", "ITEM_RANDOM_POOL")
+    candy = X.challenge(ctx, "TAB_DIFFICULTY", "ITEM_DIFFICULTY_RARE_CANDY")
+    locks = set(re.findall(r"\+ (ITEM_\w+)\]\s*= LOCK_FULL", F.raw("src/challenge_menu.c")))
+    if locks != {"ITEM_MODE_JOURNEY", "ITEM_RANDOM_POOL", "ITEM_DIFFICULTY_RARE_CANDY"}:
+        raise F.TU.DataError("rules that cannot be changed: %s, review the FAQ" % sorted(locks))
     settings = [
-        ("rules", t("st_q_change"), U.p(ctx, "st_a_change", pc=U.quote(ctx, pc_entry), settings=settings_link)),
+        ("rules", t("st_q_change"), U.p(ctx, "st_a_change", pc=U.quote(ctx, pc_entry), settings=settings_link,
+                                         locked=U.join(ctx, [U.quote(ctx, x) for x in (FR.menu_names(lang)[1], pool.name,
+                                                                                      candy.name)]))),
         ("clock", t("st_q_clock"), U.p(ctx, "st_a_clock", rtc=H.esc(rtc.name), fake=H.esc(rtc.choices[1].name),
                                        speed=H.esc(speed.name)) + _choice_list(speed) + U.p(ctx, "st_a_clock_2")),
         ("nuzlocke", t("st_q_nuzlocke"), U.p(ctx, "st_a_nuzlocke") + _choice_list(nuz)),
-        ("randomizer", t("st_q_random"), U.p(ctx, "st_a_random")),
+        ("randomizer", t("st_q_random"), U.p(ctx, "st_a_random") + FV.both(
+            ctx, U.fmt(ctx, "st_a_random_a", pool=H.esc(pool.name)) + " " + " ".join(
+                "%s: %s" % (U.b(H.esc(c.name)), H.esc(c.desc)) for c in pool.choices), U.fmt(ctx, "st_a_random_b"))),
+        ("saves", t("st_q_saves"), U.p(ctx, "st_a_saves") + U.p(ctx, "st_a_saves_2", fresh=H.esc(FV.name(ctx)))),
     ]
 
     groups = (("story", story), ("play", play), ("pokemon", pokemon), ("settings", settings))

@@ -435,18 +435,19 @@ def region_facet(ctx):
 
 
 # ------------------------------------------------------------------ tabs
-def tabs(panels, id, label=None):
+def tabs(panels, id, label=None, sync=None):
     """Tabs. panels: [(label text, body HTML)] or [(label, body, key)].
 
     Without JavaScript every panel is shown below its heading; with JavaScript
     the headings become a tab list (arrow keys, Home/End). A link to
-    #<id>-<key> opens that tab. key default: position (1, 2, ...)."""
+    #<id>-<key> opens that tab. key default: position (1, 2, ...).
+    sync: tabs with the same name switch together, and the choice is kept for the next pages."""
     out = []
     for i, pnl in enumerate(panels):
         key = pnl[2] if len(pnl) > 2 else str(i + 1)
         out.append('<section class="tab" id="%s-%s"><h3 class="tab-h">%s</h3>%s</section>'
                    % (esc(id), esc(key), esc(pnl[0]), pnl[1]))
-    return '<div class="tabs" data-tabs id="%s"%s>%s</div>' % (esc(id), attrs({"aria-label": label}), "".join(out))
+    return '<div class="tabs" data-tabs id="%s"%s>%s</div>' % (esc(id), attrs({"aria-label": label, "data-sync": sync}), "".join(out))
 
 
 def letter_groups(entries, make_body, id):
@@ -810,7 +811,8 @@ def team_table(ctx, team):
 
 
 def trainer_card(ctx, name, team, *, cls_name=None, pic=None, id=None, detail=True, double=False,
-                 reward=None, meta=(), note=None, data=None, variants=(), first_label=None):
+                 reward=None, meta=(), note=None, data=None, variants=(), first_label=None,
+                 tabs_id=None):
     """A trainer as one row: class, name, the team on one line. A trainer with details
     (abilities, items, moves) or further teams unfolds on click.
 
@@ -822,7 +824,8 @@ def trainer_card(ctx, name, team, *, cls_name=None, pic=None, id=None, detail=Tr
     meta      extra chips (HTML)            note    HTML below the team
     variants  further teams of the same trainer (rematches): [(label, team, note HTML or None)];
               they are shown as tabs next to the first team, which gets first_label
-    id        anchor (register it with ctx.add_anchor("trainer", ...))
+    id        anchor (register it with ctx.add_anchor("trainer", ...)); tabs_id: id of the tabs
+              of the teams when the card has none
     data      extra attributes (H.filter_attrs)
     """
     ch = list(meta)
@@ -846,7 +849,7 @@ def trainer_card(ctx, name, team, *, cls_name=None, pic=None, id=None, detail=Tr
         for label, vteam, vnote in variants:
             body = team_table(ctx, vteam) + ('<div class="tr-note">%s</div>' % vnote if vnote else "")
             panels.append((label, body))
-        inner = tabs(panels, "%s-teams" % (id or _auto_id(name, cls_name, team)))
+        inner = tabs(panels, "%s-teams" % (id or tabs_id or _auto_id(name, cls_name, team)))
     else:
         inner = first
     picture = '<div class="tr-pic">%s</div>' % trainer_pic(ctx, pic) if pic is not None else ""

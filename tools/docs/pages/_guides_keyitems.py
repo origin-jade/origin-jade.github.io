@@ -8,6 +8,7 @@ a page must have a text here, otherwise the build stops.
 from common import html as H
 from gamedata import hand_facts as F
 from gamedata import items as IT, locations as LOC, maps, species as SP
+from pages import _fresh_view as FV
 from pages import _game_util as U
 from pages import _items_data as D
 from pages import _pokedex_data as PD
@@ -43,10 +44,10 @@ S = {
                      "Radioturm.",
         "ITEM_BIKE_VOUCHER": "Im Fahrradladen von {cerulean} bekommst du dafür das {bike}.",
         "ITEM_BICYCLE": "Schneller unterwegs; nötig für den Radweg.",
-        "ITEM_MACH_BIKE": "Das schnelle Rad für Hoenn. Im Radladen von {mauville} tauschst du es jederzeit "
-                          "gegen das {acro}.",
-        "ITEM_ACRO_BIKE": "Das Rad für Kunststücke in Hoenn. Im Radladen von {mauville} tauschst du es "
-                          "jederzeit gegen das {mach}.",
+        "ITEM_MACH_BIKE": "Das schnelle Rad für Hoenn. Im Radladen von {mauville} bekommst du es zusammen mit "
+                          "dem {acro}.",
+        "ITEM_ACRO_BIKE": "Das Rad für Kunststücke in Hoenn. Im Radladen von {mauville} bekommst du es "
+                          "zusammen mit dem {mach}.",
         "ITEM_GS_BALL": "Professor Eich gibt ihn dir nach dem Kanto-Titel: Bring ihn Professor Lind, dann steht dir Johto offen. Später bekommst du ihn von Kurt zurück und rufst damit {celebi}.",
         "ITEM_TIDAL_BELL": "Belohnung der Kimono-Girls, wenn du {lugia} gewählt hast. Öffnet den {tintower}.",
         "ITEM_CLEAR_BELL": "Belohnung der Kimono-Girls, wenn du {hooh} gewählt hast. Öffnet den {tintower}.",
@@ -58,12 +59,10 @@ S = {
                           "gegen: {expsmall}.",
         "ITEM_SQUIRT_BOTTLE": "Damit gießt du den seltsamen Baum auf {route36}: {sudowoodo} greift an. Es gibt "
                               "sie mit drei Johto-Orden.",
-        "ITEM_POKE_FLUTE": "Weckt die beiden {snorlax} auf {route12} und {route16}.",
         "ITEM_SILPH_SCOPE": "Macht die Geister im {tower} sichtbar. Ohne es kommst du dort nicht weiter.",
         "ITEM_DEVON_SCOPE": "Macht unsichtbare {kecleon} sichtbar – auch das vor der Arena von {fortree}.",
         "ITEM_MAGMA_EMBLEM": "Öffnet das Versteck von Team Magma am {jagged}.",
         "ITEM_METEORITE": "Der Professor in {fallarbor} gibt dir dafür eine TM.",
-        "ITEM_AZURE_FLUTE": "Gehört zu einem Gebiet, das in dieser Version noch nicht zugänglich ist.",
         "ITEM_PARCEL": "Bring es Professor Eich. Danach bekommst du den Pokédex.",
         "ITEM_TEA": "Die Wachen an den Toren von {saffron} lassen dich dafür durch.",
         "ITEM_LIFT_KEY": "Schaltet den Aufzug im {rockethideout} frei.",
@@ -104,8 +103,7 @@ S = {
         "ITEM_OVAL_CHARM": "Erhöht die Chance auf Eier in der Pension. Du bekommst ihn mit deinem ersten Ei.",
         "ki_fossil": "Wird in einem Labor zu {mon}: {labs}.",
         "ki_fossil_intro": "Ein Forscher macht aus einem Fossil ein Pokémon, so oft du eines bringst. Im Labor der "
-                           "{alph} verlässt du dafür kurz das Labor und kommst zurück; {kabuto} hat dort vor dem "
-                           "vierten Johto-Orden Lv. 5, danach Lv. 20.",
+                           "{alph} verlässt du dafür kurz das Labor und kommst zurück.",
         "ki_fossil2_title": "Das zweite Fossil in Hoenn",
         "ki_fossil2_1": "Im {mirage} nimmst du eins der beiden Fossilien, das andere versinkt im Sand. Du findest es "
                         "nach deinem ersten Titel in Hoenn am Ende des {underpass}.",
@@ -141,10 +139,10 @@ S = {
                      "Radio Tower.",
         "ITEM_BIKE_VOUCHER": "The bike shop in {cerulean} gives you the {bike} for it.",
         "ITEM_BICYCLE": "Faster travel; needed for Cycling Road.",
-        "ITEM_MACH_BIKE": "The fast bike for Hoenn. The bike shop in {mauville} swaps it for the {acro} at any "
-                          "time.",
-        "ITEM_ACRO_BIKE": "The trick bike for Hoenn. The bike shop in {mauville} swaps it for the {mach} at any "
-                          "time.",
+        "ITEM_MACH_BIKE": "The fast bike for Hoenn. The bike shop in {mauville} gives it to you together with "
+                          "the {acro}.",
+        "ITEM_ACRO_BIKE": "The trick bike for Hoenn. The bike shop in {mauville} gives it to you together with "
+                          "the {mach}.",
         "ITEM_GS_BALL": "Professor Oak gives it to you after the Kanto title: take it to Professor Elm and Johto is open to you. Later Kurt gives it back and you call {celebi} with it.",
         "ITEM_TIDAL_BELL": "Reward of the Kimono Girls if you chose {lugia}. Opens the {tintower}.",
         "ITEM_CLEAR_BELL": "Reward of the Kimono Girls if you chose {hooh}. Opens the {tintower}.",
@@ -156,12 +154,10 @@ S = {
                           "for: {expsmall}.",
         "ITEM_SQUIRT_BOTTLE": "Water the odd tree on {route36} with it and {sudowoodo} attacks. Available with "
                               "three Johto badges.",
-        "ITEM_POKE_FLUTE": "Wakes the two {snorlax} on {route12} and {route16}.",
         "ITEM_SILPH_SCOPE": "Reveals the ghosts in the {tower}. You cannot get past them without it.",
         "ITEM_DEVON_SCOPE": "Reveals invisible {kecleon} – including the one in front of the Gym in {fortree}.",
         "ITEM_MAGMA_EMBLEM": "Opens Team Magma's hideout on {jagged}.",
         "ITEM_METEORITE": "The professor in {fallarbor} gives you a TM for it.",
-        "ITEM_AZURE_FLUTE": "Belongs to an area that cannot be entered in this version yet.",
         "ITEM_PARCEL": "Take it to Professor Oak. Afterwards you receive the Pokédex.",
         "ITEM_TEA": "The guards at the gates of {saffron} let you through for it.",
         "ITEM_LIFT_KEY": "Unlocks the elevator in the {rockethideout}.",
@@ -200,8 +196,7 @@ S = {
         "ITEM_OVAL_CHARM": "Raises the chance of eggs at the Day Care. You receive it with your first egg.",
         "ki_fossil": "A lab turns it into {mon}: {labs}.",
         "ki_fossil_intro": "A scientist turns a fossil into a Pokémon, as often as you bring one. In the lab at the "
-                           "{alph} you leave the lab for a moment and come back; {kabuto} is Lv. 5 there before the "
-                           "fourth Johto badge and Lv. 20 after it.",
+                           "{alph} you leave the lab for a moment and come back.",
         "ki_fossil2_title": "The second fossil in Hoenn",
         "ki_fossil2_1": "In the {mirage} you take one of the two fossils and the other one sinks into the sand. After "
                         "your first title in Hoenn you find it at the end of the {underpass}.",
@@ -215,8 +210,8 @@ SECTIONS = (
     ("ki_sec_travel", ("ITEM_SS_TICKET", "ITEM_HOENN_TICKET", "ITEM_AURORA_TICKET", "ITEM_PASS",
                        "ITEM_BIKE_VOUCHER", "ITEM_BICYCLE", "ITEM_MACH_BIKE", "ITEM_ACRO_BIKE")),
     ("ki_sec_legend", ("ITEM_GS_BALL", "ITEM_TIDAL_BELL", "ITEM_CLEAR_BELL", "ITEM_SILVER_WING",
-                       "ITEM_RAINBOW_WING", "ITEM_RED_SCALE", "ITEM_SQUIRT_BOTTLE", "ITEM_POKE_FLUTE",
-                       "ITEM_SILPH_SCOPE", "ITEM_DEVON_SCOPE", "ITEM_METEORITE", "ITEM_AZURE_FLUTE")),
+                       "ITEM_RAINBOW_WING", "ITEM_RED_SCALE", "ITEM_SQUIRT_BOTTLE",
+                       "ITEM_SILPH_SCOPE", "ITEM_DEVON_SCOPE", "ITEM_METEORITE")),
     ("ki_sec_story", ("ITEM_PARCEL", "ITEM_TEA", "ITEM_LIFT_KEY", "ITEM_CARD_KEY", "ITEM_SECRET_KEY",
                       "ITEM_GOLD_TEETH", "ITEM_MYSTERY_EGG", "ITEM_BASEMENT_KEY", "ITEM_SECRET_POTION",
                       "ITEM_LETTER", "ITEM_DEVON_PARTS", "ITEM_GO_GOGGLES", "ITEM_MAGMA_EMBLEM",
@@ -278,13 +273,17 @@ def _fossil_use(ctx, const, v):
         for e in lst:
             if e.kind == "gift":
                 gifts[(maps.by_id(e.map_id, "de").dir, SP.by_id(e.species, "de").const)] = e
-    parts = []
+    parts, lv = [], []
     for lab in labs:
         e = gifts.get((lab, SP.by_const(sp, "de").const))
         if e is None:
             raise ValueError("key items guide: %s is not revived at %s any more" % (sp, lab))
-        parts.append("%s (%s)" % (U.place(ctx, lab), H.esc(" / ".join(ctx.level(x) for x in sorted(e.levels)))))
-    return U.fmt(ctx, "ki_fossil", mon=U.species(ctx, sp), labs=U.join(ctx, parts), **v)
+        parts.append(U.place(ctx, lab))
+        lv.append(FV.levels(e))
+    out = U.fmt(ctx, "ki_fossil", mon=U.species(ctx, sp), labs=U.join(ctx, parts), **v)
+    for i in (0, 1):
+        out += "<br>%s: %s" % (H.esc(FV.name(ctx, bool(i))), H.esc(" / ".join(FV.level_text(ctx, x[i]) for x in lv)))
+    return out
 
 
 def _second_fossil(ctx):
@@ -332,8 +331,7 @@ def render(ctx):
         body = H.table(cols, rows)
         intro = U.fmt(ctx, "ki_legend_link", **v) if sec == "ki_sec_legend" else None
         if sec == "ki_sec_fossil":
-            intro = U.fmt(ctx, "ki_fossil_intro", alph=U.place(ctx, "RuinsOfAlph_Lab_hns"),
-                          kabuto=U.species(ctx, "SPECIES_KABUTO"))
+            intro = U.fmt(ctx, "ki_fossil_intro", alph=U.place(ctx, "RuinsOfAlph_Lab_hns"))
             body = _second_fossil(ctx) + body
         out.append(H.section(t(sec), body, id=sec[7:], intro=intro))
     ctx.end("".join(out), lead=H.esc(t("ki_lead")))

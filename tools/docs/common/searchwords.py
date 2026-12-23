@@ -8,7 +8,110 @@ listed here goes into the search section by section (common/search.py, section_e
 section without an entry is a build warning, an entry without its section an error.
 """
 
+_HM_USE = ("vm hm einsetzen benutzen geht nicht funktioniert nicht ab wann welcher orden orden erlaubnis befugnis "
+           "feldattacke außerhalb kampf",
+           "hm use field move not working cant use cannot use when which badge badge permit licence license outside battle")
+_HM_TEACH = ("vm beibringen lernen lehren kann nicht beibringen welches pokémon", "hm teach learn cant teach cannot teach")
+
+
+def _hm(use, teach, targets=None):
+    """Sections of the page of an HM (pages/_items_hm.py)."""
+    def words(a, b):
+        return tuple("%s %s" % x for x in zip(a, b))
+    out = {"use": words(use, _HM_USE), "teach": words(teach, _HM_TEACH), "move": None, "places": None}
+    if targets:
+        out["targets"] = targets
+    return out
+
+
 WORDS = {
+    "data/items/hm01": _hm(
+        ("zerschneider zerschneiden baum bäume busch fällen", "cut tree trees bush chop"),
+        ("zerschneider", "cut")),
+    "data/items/hm02": _hm(
+        ("fliegen fliegt nicht flug kann nicht fliegen fliegen geht nicht wann fliegen ab wann darf ich polizist lind "
+         "labor schnellreise",
+         "fly flying cannot fly cant fly fly not working when can i fly policeman officer elm lab fast travel"),
+        ("fliegen", "fly"),
+        ("wohin fliegen flugziele flugkarte ziel gesperrt stadt fehlt indigo plateau neuborkia wurzelheim andere region "
+         "zurück nach kanto", "where fly destinations fly map town missing locked indigo plateau new bark littleroot "
+         "other region back to kanto")),
+    "data/items/hm03": _hm(
+        ("surfer surfen wasser meer see übers wasser", "surf surfing water sea lake cross water"),
+        ("surfer surfen", "surf")),
+    "data/items/hm04": _hm(
+        ("stärke felsen schieben felsblock brocken", "strength boulder boulders push move rock"),
+        ("stärke", "strength")),
+    "data/items/hm05": _hm(
+        ("blitz dunkle höhle dunkel licht hell felstunnel", "flash dark cave light rock tunnel see nothing"),
+        ("blitz", "flash")),
+    "data/items/hm06": _hm(
+        ("zertrümmerer zertrümmern felsen stein kaputt", "rock smash break rocks smashing"),
+        ("zertrümmerer", "rock smash")),
+    "data/items/hm07": _hm(
+        ("kaskade wasserfall hinauf hoch", "waterfall climb up"),
+        ("kaskade", "waterfall")),
+    "data/items/hm08": _hm(
+        ("whirlpool strudel route 41 strudelinseln drachenhöhle", "whirlpool whirlpools route 41 whirl islands dragons den"),
+        ("whirlpool", "whirlpool")),
+    "data/items/hm09": _hm(
+        ("taucher tauchen unterwasser abtauchen auftauchen", "dive diving underwater surface resurface"),
+        ("taucher tauchen", "dive")),
+    "guides/good-to-know": {
+        "dexnav": (
+            "dexnav wo bekommen laptop suche suchen anschleichen schleichen rocket versteck",
+            "dexnav where get laptop search searching sneak sneaking rocket hideout"),
+        "chain": (
+            "kette chain reißt ab level suchlevel versteckte fähigkeit zuchtattacke",
+            "chain chaining break breaks level search level hidden ability egg move"),
+        "bag": (
+            "beutel gruppen gruppe rad räder fahrrad weg angeln schlüssel schlüsselbund tickets pins select",
+            "bag groups group bike bikes gone rods keys key ring tickets charms select"),
+        "pc": (
+            "item lager pc items lagern voll platz nehmen ablegen 200",
+            "item storage pc store items full space withdraw deposit 200"),
+        "exp": (
+            "ep erfahrung ep system jade normal leveln grinden zu wenig ep level 100",
+            "exp experience exp system jade normal leveling grinding less exp level 100"),
+        "weather": (
+            "wetter regen regnet sonne front pfützen starke sonne",
+            "weather rain raining sun front puddles harsh sunlight"),
+    },
+    "guides/fresh-regions": {
+        "what": (
+            "jede region neu region neu modus spielverlauf durchgehend neustart reset von vorne originalspiele "
+            "originallevel umstellen wechseln ändern",
+            "fresh regions mode journey continuous restart reset start over original games original levels switch change"),
+        "compare": (
+            "unterschied unterschiede vergleich durchgehend normal läden level trainer teams",
+            "difference differences compare comparison continuous normal shops levels trainers teams"),
+        "arrival": (
+            "team weg items weg pokémon verschwunden neuer starter pc boxen item lager superangel tms behalten "
+            "zurückholen ankunft",
+            "team gone items gone pokemon missing new starter pc boxes item storage super rod tms keep get back "
+            "arrival"),
+        "hms": (
+            "vm vms tabelle orden befugnis erlaubnis surfen surfer fliegen zerschneider beibringen geht nicht ab wann",
+            "hm hms table badge badges permit licence surf fly cut teach not working when"),
+        "fly": (
+            "fliegen kann nicht fliegen gesperrt neue region orden hartwig wibke major bob",
+            "fly cannot fly cant fly locked new region badge chuck winona lt surge"),
+        "travel": (
+            "tauboss reise nach johto nach hoenn neuborkia fußweg gesperrt schiff zurück",
+            "pidgeot travel to johto to hoenn new bark town road closed ship back"),
+        "league": (
+            "tor gesperrt wache johto liga indigo plateau route 26 route 27 tohjo fälle zu fuß",
+            "gate closed guard johto league indigo plateau route 26 route 27 tohjo falls on foot"),
+        "limits": (
+            "zufallsmodus randomizer levelcap level cap ep system gesperrt geht nicht",
+            "randomizer level cap exp system locked not available"),
+        "nuzlocke": (
+            "nuzlocke rattfratz niederlage ersatz friedhof",
+            "nuzlocke rattata defeat replacement cemetery"),
+        "badges": (
+            "gehorsam gehorcht nicht getauschte pokémon ordenbonus werte",
+            "obedience obey disobey traded pokemon badge boost stats"),
+    },
     "game/start": {
         "first": (
             "anfang beginn start neues spiel regeln empfohlen einstellungen tipps anfänger",
@@ -81,6 +184,9 @@ WORDS = {
         "faq-randomizer": (
             "randomizer zufallsmodus zufällig random fundorte stimmen nicht",
             "randomizer randomized random locations wrong differ"),
+        "faq-saves": (
+            "spielstand alter spielstand update aktualisieren neue version laden weiterspielen savestate",
+            "save file old save update new version load continue savestate"),
     },
     "guides/breeding": {
         "special": None,

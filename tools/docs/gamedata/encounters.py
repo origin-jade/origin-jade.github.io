@@ -15,7 +15,8 @@ Mirrors:
     encounters.times()               -> [("TIME_MORNING", "Morning"), ...]  (enum TimeOfDay)
     encounters.map_ids()             -> map ids with a header, in header (JSON) order, active maps only
     encounters.table(map_id, area, time) -> Table(rate, used_time, fallback, slots) or None
-         slots: [Slot(index, species, min_level, max_level, eff_min, eff_max, rate)]
+         slots: [Slot(index, species, min_level, max_level, eff_min, eff_max, fresh, rate)]
+                (fresh: (min, max) in the journey "fresh regions", which scales nothing)
     encounters.summary(map_id, area, time) -> [Row(species, pct, eff_min, eff_max, slots)]
          same species merged, pct = summed slot rates, sorted by pct (highest first), then first slot;
          SPECIES_NONE slots and species missing from this build are left out (table() keeps them)
@@ -175,6 +176,32 @@ def _raw(h, field, time):
     return None
 
 
+@functools.lru_cache(maxsize=None)
+def _original_levels():
+    """{(base label, field): [(min, max)]} of src/data/kanto_original_wild_levels.h: FireRed's levels
+    that Kanto's slots have in the journey "fresh regions" (GetFreshKantoWildLevels)."""
+    src = open(repo_path("src", "data", "kanto_original_wild_levels.h"), encoding="utf-8").read()
+    rows = {n: [(int(a), int(b)) for a, b in re.findall(r"\{ (\d+), (\d+) \}", body)]
+            for n, body in re.findall(r"static const u8 (\w+)_Orig\[\]\[2\] = \{(.*?)\};", src)}
+    names = re.findall(r"\{ (\w+), (\w+)_Orig \},", src)
+    if not names or any(a != b or a not in rows for a, b in names) or len(names) != len(rows):
+        raise TU.DataError("kanto_original_wild_levels.h has another format")
+    field = {f.title().replace("_", ""): f for f in _fields()}
+    out = {}
+    for n, _ in names:
+        lab, kind = n.rsplit("_", 1)
+        out[lab, field[kind]] = rows[n]
+    known = {e["base_label"] for h in headers() for e in h.tables.values()}
+    if not {lab for lab, _ in out} <= known:
+        raise TU.DataError("kanto_original_wild_levels.h names an unknown table")
+    return out
+
+
+def _fresh_levels(h, field, time, index, lo, hi):
+    lv = _original_levels().get((h.tables[time]["base_label"], field))
+    return tuple(sorted(lv[index])) if lv else (lo, hi)
+
+
 def table(map_id, area, time):
     """The table the game uses on map_id for area at time (None: no encounters)."""
     h = _first_header().get(map_id)
@@ -202,7 +229,7 @@ def table(map_id, area, time):
         slots.append(Slot(index=i, species=sp.id if sp else None, species_const=mon["species"],
                           min_level=lo, max_level=hi,
                           eff_min=levels.wild_level(map_id, lo), eff_max=levels.wild_level(map_id, hi),
-                          rate=rates[i]))
+                          fresh=_fresh_levels(h, field, used, i, lo, hi), rate=rates[i]))
     return Table(rate=data["encounter_rate"], used_time=used, fallback=used != time, slots=slots)
 
 
@@ -216,9 +243,11 @@ def summary(map_id, area, time):
             continue
         r = rows.get(s.species)
         if r is None:
-            r = rows[s.species] = Row(species=s.species, pct=0, eff_min=s.eff_min, eff_max=s.eff_max, slots=[])
+            r = rows[s.species] = Row(species=s.species, pct=0, eff_min=s.eff_min, eff_max=s.eff_max,
+                                      fresh=s.fresh, slots=[])
             order.append(s.species)
         r.pct += s.rate
+        r.fresh = (min(r.fresh[0], s.fresh[0]), max(r.fresh[1], s.fresh[1]))
         r.eff_min = min(r.eff_min, s.eff_min)
         r.eff_max = max(r.eff_max, s.eff_max)
         r.slots.append(s.index)

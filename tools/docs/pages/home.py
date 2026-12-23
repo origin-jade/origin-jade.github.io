@@ -5,6 +5,7 @@ that exist, so the page grows with the site.
 import site_config
 from common import html as H
 from gamedata import species
+from pages import _fresh_view as FV
 
 STRINGS = {
     "de": {
@@ -19,6 +20,7 @@ STRINGS = {
         "about_1": "Drei Regionen hintereinander, jede mit eigenen Orden, eigener Liga und eigenem Titel",
         "about_2": "Sechs Spielfiguren zur Wahl auf dem Figurenrad",
         "about_3": "Herausforderungen für ein neues Spiel: Nuzlocke, Zufallsmodus, Level-Limit und mehr",
+        "about_5": "Zwei Spielverläufe: ein Team für die ganze Reise oder ein neuer Start in jeder Region",
         "about_4": "VMs musst du keinem Pokémon beibringen",
         "about_credits": "Wer dahintersteht: {credits}",
         "sec_journey": "Die Reise",
@@ -42,6 +44,8 @@ STRINGS = {
         "t_keyitems": "Was jedes Schlüssel-Item tut und wo es es gibt",
         "t_start": "Der schnelle Einstieg",
         "t_trainers": "Jedes Team im Spiel",
+        "t_know": "DexNav, Beutel, Item-Lager, Erfahrung und Wetter",
+        "t_fresh": "Der zweite Spielverlauf und was dort anders ist",
         "t_breeding": "Pensionen, Ovalpin und Seltsames Ei",
     },
     "en": {
@@ -56,6 +60,7 @@ STRINGS = {
         "about_1": "Three regions in a row, each with its own badges, League and title",
         "about_2": "Six player characters to choose from on the character wheel",
         "about_3": "Challenges for a new game: Nuzlocke, randomizer, level caps and more",
+        "about_5": "Two journeys: one team all the way or a fresh start in every region",
         "about_4": "You do not have to teach HMs to any Pokémon",
         "about_credits": "Who is behind it: {credits}",
         "sec_journey": "The journey",
@@ -79,6 +84,8 @@ STRINGS = {
         "t_keyitems": "What every key item does and where to get it",
         "t_start": "The quick way in",
         "t_trainers": "Every team in the game",
+        "t_know": "DexNav, Bag, Item Storage, experience and weather",
+        "t_fresh": "The second journey and what is different there",
         "t_breeding": "Day Cares, Oval Charm and the Odd Egg",
     },
 }
@@ -89,6 +96,7 @@ JOURNEY = (("kanto", ("SPECIES_MEWTWO",)), ("johto", ("SPECIES_HO_OH", "SPECIES_
 QUICK = (("pokedex/index", "t_pokedex"), ("data/typechart", "t_typechart"), ("data/moves/index", "t_moves"),
          ("data/abilities/index", "t_abilities"), ("data/items/index", "t_items"), ("data/tms", "t_tms"),
          ("guides/keyitems", "t_keyitems"), ("game/start", "t_start"),
+         ("guides/fresh-regions", "t_fresh"), ("guides/good-to-know", "t_know"),
          ("battles/trainers", "t_trainers"), ("guides/breeding", "t_breeding"))
 FACTS = ("species", "move", "ability", "item", "location", "trainer")
 
@@ -153,8 +161,8 @@ def _all_pages(ctx):
 def render(ctx):
     t = ctx.t
     ctx.begin("index")
-    body = [_hero(ctx)]
-    about = H.p(t("about")) + H.ul([H.esc(t("about_%d" % i)) for i in (1, 2, 3, 4)])
+    body = [_hero(ctx), FV.preview_note(ctx)]
+    about = H.p(t("about")) + H.ul([H.esc(t("about_%d" % i)) for i in (1, 2, 3, 5, 4)])
     if ctx.url("game/credits"):
         about += "<p>%s</p>" % H.esc(t("about_credits")).replace("{credits}", H.page_link(ctx, "game/credits"))
     body.append(H.section(t("sec_about"), H.prose(about), id="about"))

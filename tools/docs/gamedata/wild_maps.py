@@ -23,14 +23,13 @@
     wild_maps.time_hours()         -> {"TIME_MORNING": (begin, end), ...}
         (include/constants/rtc.h as preprocessed for this build)
 
-Reads oj_world's layout helpers (tools/oj_world.py: Behaviors, Tilesets,
+Reads oj_world's layout helpers (oj_world.py: Behaviors, Tilesets,
 Grid) - the same code the repository's map checks use.
 """
 import functools
 import json
 import os
 import re
-import sys
 
 from . import repo_path
 from . import tu as TU
@@ -60,10 +59,7 @@ class OwMon:
 
 @functools.lru_cache(maxsize=None)
 def _world():
-    tools = repo_path("tools")
-    if tools not in sys.path:
-        sys.path.insert(0, tools)
-    import oj_world
+    from . import oj_world
     return oj_world
 
 

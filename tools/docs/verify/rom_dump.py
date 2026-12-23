@@ -105,10 +105,9 @@ STRUCTS = {
     # defined in .c files; their definitions are taken over verbatim (extract_struct)
     "InGameTrade": ["nickname[]", "species", "ivs[]", "abilityNum", "otId", "conditions[]", "personality",
                     "heldItem", "mailNum", "otName[]", "otGender", "sheen", "requestedSpecies"],
-    "ScalingCorridor": ["mapsec", "floor", "ceiling", "storyCeiling", "storyVar", "storyValue"],
     "TrainerEvoLevel": ["species", "level"],
 }
-C_FILE_STRUCTS = {"InGameTrade": "src/trade.c", "ScalingCorridor": "src/level_scaling.c",
+C_FILE_STRUCTS = {"InGameTrade": "src/trade.c",
                   "TrainerEvoLevel": "src/level_scaling.c"}
 INCLUDES = ["global.h", "main.h", "pokemon.h", "move.h", "item.h", "data.h", "battle.h", "battle_main.h",
             "wild_encounter.h", "region_map.h", "battle_setup.h", "gym_leader_rematch.h", "rtc.h",
@@ -503,9 +502,7 @@ class Dumper:
                      num=st.get(b, i * st.size, "mapNum")) for i in range(n)]
 
     def scaling(self):
-        out = {}
-        b, st, n = self.table("sJohtoCorridors", "ScalingCorridor")
-        out["johto_corridors"] = [{f: st.get(b, i * st.size, f) for f in STRUCTS["ScalingCorridor"]} for i in range(n)]
+        out = {"johto_mapsecs": self.ints("sJohtoRemapMapsecs", 2)}
         out["band_player_levels"] = list(self.rom.table_bytes("sRematchBandPlayerLevels"))
         b, st, n = self.table("sTrainerEvoLevels", "TrainerEvoLevel")
         out["trainer_evo_levels"] = [[st.get(b, i * st.size, "species"), st.get(b, i * st.size, "level")] for i in range(n)]

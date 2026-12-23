@@ -11,7 +11,9 @@ from common import search
 from gamedata import abilities, hand_pokeblocks, items as IT, locations as LOC, maps, moves, species as SP
 from gamedata import dex_pickup, typeinfo
 
+from pages import _fresh_view as FV
 from pages import _items_data as D
+from pages import _items_hm as HM
 from pages import _world_view as V
 from pages import world as WORLD
 
@@ -173,6 +175,8 @@ STRINGS = {
         "other_place": "1 more place",
     },
 }
+for _lang in STRINGS:
+    STRINGS[_lang].update(HM.STRINGS[_lang])
 
 
 class _WorldCtx:
@@ -195,6 +199,7 @@ class Site:
         self.ids = D.listed_ids()
         self.listed = sorted((self.items[i] for i in self.ids), key=lambda it: (search.fold(_title(ctx, it)), it.id))
         self.places = D.places()
+        self.fresh = D.places(True)
         self._labels = {}
         self.wctx = _WorldCtx(ctx)
 
@@ -267,7 +272,16 @@ def _place_cell(ctx, site, p):
 
 def _where_section(ctx, site, it):
     t = ctx.t
-    ps = site.places.get(it.id)
+    a, b = (_where_table(ctx, site, d.get(it.id), i) for d, i in ((site.places, "where"), (site.fresh, "where-neu")))
+    if not a and not b:
+        return ""
+    if b.replace("where-neu", "where") == a:
+        b = a
+    return H.section(t("sec_where"), FV.mode_tabs(ctx, a, b, "mode-where"), id="places", intro=H.esc(t("where_intro")))
+
+
+def _where_table(ctx, site, ps, id):
+    t = ctx.t
     if not ps:
         return ""
     rows, attrs = [], []
@@ -282,9 +296,8 @@ def _where_section(ctx, site, it):
         cols, rows = cols[:3], [r[:3] for r in rows]
     bar = ""
     if len(rows) > FILTER_FROM:
-        bar = H.filter_bar(ctx, "where", placeholder=t("place_filter"), facets=[H.region_facet(ctx)])
-    return H.section(t("sec_where"), bar + H.table(cols, rows, id="where", row_attrs=attrs), id="places",
-                     intro=H.esc(t("where_intro")))
+        bar = H.filter_bar(ctx, id, placeholder=t("place_filter"), facets=[H.region_facet(ctx)])
+    return bar + H.table(cols, rows, id=id, row_attrs=attrs)
 
 
 def _held_section(ctx, it):
@@ -371,8 +384,7 @@ def _data_section(ctx, it):
 
 
 def _how_tags(site, it):
-    ps = site.places.get(it.id, ())
-    kinds = {p.kind for p in ps}
+    kinds = {p.kind for d in (site.places, site.fresh) for p in d.get(it.id, ())}
     tags = []
     if "shop" in kinds or "bought" in kinds:
         tags.append("shop")
@@ -393,10 +405,10 @@ def _how_tags(site, it):
     return tags
 
 
-def _short_where(ctx, site, it, kinds=None, limit=None):
+def _short_where(ctx, site, it, kinds=None, limit=None, fresh=False):
     """Places of an item as one line of links: "Marmoria City (Geschenk oder Ereignis); …"."""
     seen, out = set(), []
-    for p in site.places.get(it.id, ()):
+    for p in (site.fresh if fresh else site.places).get(it.id, ()):
         if kinds and p.kind not in kinds:
             continue
         how = _how(ctx, p)
@@ -446,7 +458,8 @@ def _render_index(ctx, site):
 def _render_items(ctx, site):
     for i, it in enumerate(site.listed):
         ctx.begin("item", it.const)
-        body = [_data_section(ctx, it), _evo_section(ctx, it), _where_section(ctx, site, it), _smash_section(ctx, it),
+        hm = HM.section(ctx, it, _tm_move(ctx, it)) if it.tm and it.tm[0] == "HM" else ""
+        body = [hm, _data_section(ctx, it), _evo_section(ctx, it), _where_section(ctx, site, it), _smash_section(ctx, it),
                 _held_section(ctx, it), _pickup_section(ctx, it)]
         chips = [H.chip(it.pocket_name, "jade")]
         if it.price:
@@ -464,6 +477,7 @@ def _render_tms(ctx, site):
     blocks, counts = [], {}
     for kind, sec, sid in (("TM", "sec_tm", "tm"), ("HM", "sec_hm", "hm")):
         rows, attrs = [], []
+        hm = kind == "HM"
         for k, num, mid in moves.tm_hm_moves():
             if k != kind:
                 continue
@@ -473,16 +487,23 @@ def _render_tms(ctx, site):
                 continue
             ty = typeinfo.by_id(mv.type, ctx.lang)
             where, _more = _short_where(ctx, site, it)
-            rows.append([H.item_link(ctx, it, icon=True), H.move_link(ctx, mv), H.type_chip(ctx, ty),
+            other, _more = _short_where(ctx, site, it, fresh=True)
+            other = [x for x in other if x not in where]
+            if other:
+                where = where + ['<span class="muted">%s:</span> %s' % (H.esc(FV.name(ctx)), "; ".join(other))]
+            use = [HM.use_link(ctx, it.const, t("hm_link_use"))] if hm else []
+            rows.append([H.item_link(ctx, it, icon=True), H.move_link(ctx, mv)] + use + [ H.type_chip(ctx, ty),
                          H.cat_chip(ctx, mv.category), ctx.num(mv.power) if mv.power > 1 else None,
                          H.esc(ctx.pct(mv.accuracy)) if mv.accuracy else None, ctx.num(mv.pp),
                          "<br>".join(where) if where else None])
             attrs.append(H.filter_attrs([it.name, mv.name], type=[ty.slug]))
         counts[kind] = len(rows)
-        cols = [(t("col_no"), "main"), ctx.ui("move"), ctx.ui("type"), ctx.ui("category"),
+        cols = [(t("col_no"), "main"), ctx.ui("move")] + ([t("hm_col_use")] if hm else []) + [
+                ctx.ui("type"), ctx.ui("category"),
                 (ctx.ui("power"), "num"), (ctx.ui("accuracy"), "num"), (ctx.ui("pp"), "num"), t("col_where")]
         blocks.append('<div data-group="%s">%s</div>' % (
-            sid, H.section(t(sec), H.table(cols, rows, row_attrs=attrs), id=sid)))
+            sid, H.section(t(sec), H.table(cols, rows, row_attrs=attrs), id=sid,
+                           intro=H.esc(t("hm_tms_intro")) if hm else None)))
     bar = H.filter_bar(ctx, "tms", placeholder=t("tms_placeholder"), facets=[H.type_facet(ctx)])
     ctx.end(bar + '<div id="tms">%s</div>' % "".join(blocks),
             lead=H.esc(t("tms_lead", tm=counts["TM"], hm=counts["HM"])), wide=True)

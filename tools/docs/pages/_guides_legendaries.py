@@ -24,6 +24,7 @@ from gamedata import hand_facts as F
 from gamedata import items as IT, maps, species as SP
 from gamedata import wild_maps as WM
 from gamedata import wild_statics as WS
+from pages import _fresh_view as FV
 from pages import _game_util as U
 from pages import _pokedex_data as PD
 
@@ -73,8 +74,8 @@ S = {
         "lg_choice_1": "Auf {route39} fliegt ein Schatten über dich hinweg, und ein Mann fragt dich: "
                        "{gold} oder {silver}? {gold} macht {hooh} zum Pokémon deiner Geschichte, {silver} macht "
                        "es {lugia}. Die Wahl lässt sich nicht mehr ändern.",
-        "lg_choice_2": "Das gewählte Pokémon triffst du in der Geschichte auf Lv. {lv_story}. Das andere "
-                       "bekommst du später auf Lv. {lv_other} – beide sind in jedem Spielstand zu haben.",
+        "lg_choice_2": "Das gewählte Pokémon triffst du in der Geschichte. Das andere bekommst du später mit einem "
+                       "höheren Level. Beide sind in jedem Spielstand zu haben.",
         "lg_choice_3": "{silverwing} und {rainbowwing}: Eine der beiden bekommst du im Radioturm von {goldenrod}. "
                        "Für die Begegnungen brauchst du sie nicht – entscheidend sind die Glocken der "
                        "Kimono-Girls.",
@@ -93,23 +94,20 @@ S = {
         "lg_lugia_a": "Wenn du Lugia gewählt hast",
         "lg_lugia_a1": "Besiege die Kimono-Girls und nimm die {tidalbell} entgegen. Die vier {tentacruel} auf "
                        "{route41}, die den Weg versperren, verschwinden damit.",
-        "lg_lugia_a2": "Geh in die tiefste Kammer der {whirl}. Die Kimono-Girls tanzen, {mon} erscheint auf "
-                       "Lv. {lv_story}.",
+        "lg_lugia_a2": "Geh in die tiefste Kammer der {whirl}. Die Kimono-Girls tanzen, {mon} erscheint.",
         "lg_lugia_b": "Wenn du Ho-Oh gewählt hast",
         "lg_lugia_b1": "Fange {hooh} – besiegen reicht nicht.",
         "lg_lugia_b2": "Werde Champ von Johto.",
         "lg_lugia_b3": "Betritt {route41}: Die {tentacruel} sind jetzt weg. {mon} wartet in der tiefsten Kammer "
-                       "der {whirl} auf Lv. {lv_other}.",
+                       "der {whirl}.",
         "lg_hooh_a": "Wenn du Ho-Oh gewählt hast",
         "lg_hooh_a1": "Besiege die Kimono-Girls und nimm die {clearbell} entgegen.",
         "lg_hooh_a2": "Zeige die Glocke dem Weisen im Haus vor dem {tintower} in {ecruteak}. Er gibt den Weg frei.",
-        "lg_hooh_a3": "Steig auf das Dach des {tintower}. Die Kimono-Girls tanzen, {mon} erscheint auf "
-                      "Lv. {lv_story}.",
+        "lg_hooh_a3": "Steig auf das Dach des {tintower}. Die Kimono-Girls tanzen, {mon} erscheint.",
         "lg_hooh_b": "Wenn du Lugia gewählt hast",
         "lg_hooh_b1": "Fange {lugia} – besiegen reicht nicht.",
         "lg_hooh_b2": "Werde Champ von Johto.",
-        "lg_hooh_b3": "Der Weise lässt dich auch mit der {tidalbell} in den {tintower}. {mon} wartet auf dem Dach "
-                      "auf Lv. {lv_other}.",
+        "lg_hooh_b3": "Der Weise lässt dich auch mit der {tidalbell} in den {tintower}. {mon} wartet auf dem Dach.",
         "lg_suicune_1": "Geh in {ecruteak} in die {burned}. Nach dem Kampf gegen deinen Rivalen fällst du ins "
                         "Untergeschoss; dort laufen die drei legendären Raubkatzen davon.",
         "lg_suicune_2": "Reise weiter nach {olivine} und dann nach {cianwood}. Dort siehst du {mon} und kämpfst "
@@ -186,8 +184,8 @@ S = {
                           "oben nicht.",
         "lg_col_mon": "Pokémon",
         "lg_col_how": "So kommt es zum Kampf",
-        "lg_snorlax": "Du brauchst die {flute} von Herrn Fuji in {lavender}; er ist dort, nachdem du ihn im "
-                      "{tower} befreit hast. Jedes {mon} gibt es nur einmal: Besiegt oder geflohen ist es weg.",
+        "lg_snorlax": "Befreie Herrn Fuji im {tower} und sprich in {lavender} mit ihm. Er stellt im Radio deines "
+                      "PokéCom den Sender {flute} ein. Lass ihn laufen und sprich das {mon} an. Jedes {mon} gibt es nur einmal: Besiegt oder geflohen ist es weg.",
         "lg_sudowoodo": "Gieße den Baum mit der {squirt}. Du bekommst sie im Blumenladen von {goldenrod} mit "
                         "drei Johto-Orden. Fliehst du, bleibt es stehen; besiegt ist es weg.",
         "lg_kecleon": "Unsichtbar auf dem Weg. Das erste macht Troy auf der Brücke sichtbar; danach gibt er dir "
@@ -240,8 +238,8 @@ S = {
         "lg_choice_title": "Lugia or Ho-Oh: the choice on Route 39",
         "lg_choice_1": "On {route39} a shadow flies over you and a man asks: {gold} or {silver}? {gold} makes "
                        "{hooh} the Pokémon of your story, {silver} makes it {lugia}. The choice cannot be changed.",
-        "lg_choice_2": "You meet the chosen Pokémon in the story at Lv. {lv_story}. The other one comes later at "
-                       "Lv. {lv_other} – both can be caught in every save file.",
+        "lg_choice_2": "You meet the chosen Pokémon in the story. The other one comes later at a higher level. Both can "
+                       "be caught in every save file.",
         "lg_choice_3": "{silverwing} and {rainbowwing}: you receive one of them in the Radio Tower of "
                        "{goldenrod}. You do not need them for the encounters – what counts are the bells of the "
                        "Kimono Girls.",
@@ -260,24 +258,21 @@ S = {
         "lg_lugia_a": "If you chose Lugia",
         "lg_lugia_a1": "Defeat the Kimono Girls and receive the {tidalbell}. The four {tentacruel} on {route41} "
                        "that block the way disappear.",
-        "lg_lugia_a2": "Go to the deepest chamber of the {whirl}. The Kimono Girls dance and {mon} appears at "
-                       "Lv. {lv_story}.",
+        "lg_lugia_a2": "Go to the deepest chamber of the {whirl}. The Kimono Girls dance and {mon} appears.",
         "lg_lugia_b": "If you chose Ho-Oh",
         "lg_lugia_b1": "Catch {hooh} – knocking it out is not enough.",
         "lg_lugia_b2": "Become Champion of Johto.",
         "lg_lugia_b3": "Enter {route41}: the {tentacruel} are gone now. {mon} waits in the deepest chamber of the "
-                       "{whirl} at Lv. {lv_other}.",
+                       "{whirl}.",
         "lg_hooh_a": "If you chose Ho-Oh",
         "lg_hooh_a1": "Defeat the Kimono Girls and receive the {clearbell}.",
         "lg_hooh_a2": "Show the bell to the sage in the house in front of the {tintower} in {ecruteak}. He "
                       "clears the way.",
-        "lg_hooh_a3": "Climb to the roof of the {tintower}. The Kimono Girls dance and {mon} appears at "
-                      "Lv. {lv_story}.",
+        "lg_hooh_a3": "Climb to the roof of the {tintower}. The Kimono Girls dance and {mon} appears.",
         "lg_hooh_b": "If you chose Lugia",
         "lg_hooh_b1": "Catch {lugia} – knocking it out is not enough.",
         "lg_hooh_b2": "Become Champion of Johto.",
-        "lg_hooh_b3": "The sage also lets you into the {tintower} with the {tidalbell}. {mon} waits on the roof "
-                      "at Lv. {lv_other}.",
+        "lg_hooh_b3": "The sage also lets you into the {tintower} with the {tidalbell}. {mon} waits on the roof.",
         "lg_suicune_1": "Enter the {burned} in {ecruteak}. After the battle against your rival you fall into the "
                         "basement; the three legendary beasts run away there.",
         "lg_suicune_2": "Travel on to {olivine} and then to {cianwood}. There you see {mon} and battle {eusine}.",
@@ -352,8 +347,8 @@ S = {
                           "apply to them.",
         "lg_col_mon": "Pokémon",
         "lg_col_how": "How the battle starts",
-        "lg_snorlax": "You need the {flute} from Mr. Fuji in {lavender}; he is there after you free him in the "
-                      "{tower}. Each {mon} exists only once: knocked out or fled, it is gone.",
+        "lg_snorlax": "Free Mr. Fuji in the {tower} and talk to him in {lavender}. He tunes the radio of your Pokégear "
+                      "to the {flute} station. Let it play and talk to the {mon}. Each {mon} exists only once: knocked out or fled, it is gone.",
         "lg_sudowoodo": "Water the tree with the {squirt}. You get it at the flower shop in {goldenrod} with "
                         "three Johto badges. If you flee, it stays; knocked out, it is gone.",
         "lg_kecleon": "Invisible on the path. Steven reveals the first one on the bridge; afterwards he gives "
@@ -388,7 +383,7 @@ ITEMS = {
     "tidalbell": "ITEM_TIDAL_BELL", "clearbell": "ITEM_CLEAR_BELL", "silverwing": "ITEM_SILVER_WING",
     "rainbowwing": "ITEM_RAINBOW_WING", "masterball": "ITEM_MASTER_BALL", "redscale": "ITEM_RED_SCALE",
     "expshare": "ITEM_EXP_SHARE_SMALL", "meteorite": "ITEM_METEORITE", "eon": "ITEM_EON_TICKET",
-    "map": "ITEM_OLD_SEA_MAP", "mystic": "ITEM_MYSTIC_TICKET", "flute": "ITEM_POKE_FLUTE",
+    "map": "ITEM_OLD_SEA_MAP", "mystic": "ITEM_MYSTIC_TICKET",
     "squirt": "ITEM_SQUIRT_BOTTLE", "devonscope": "ITEM_DEVON_SCOPE", "scope": "ITEM_SILPH_SCOPE",
 }
 SPECIES = {
@@ -466,6 +461,15 @@ def _levels(lang):
     return out
 
 
+def _fresh(lang, const, want, mid=None):
+    """The levels "want" of an encounter in the journey "fresh regions"."""
+    got = {tuple(FV.levels(e, want)[1]) for e in PD.specials(lang).get(SP.by_const(const, lang).id, ())
+           if e.kind in ("static", "static_shiny", "roamer") and mid in (None, e.map_id) and set(want) <= set(e.levels)}
+    if len(got) != 1:
+        raise ValueError("legendaries guide: levels of %s in fresh regions: %s" % (const, sorted(got)))
+    return list(got.pop())
+
+
 def _check(levels, consts, folder, want):
     """The level(s) the page states must be the script's."""
     for c in consts:
@@ -515,12 +519,12 @@ def _vals(ctx):
     v.update({k: U.item(ctx, c) for k, c in ITEMS.items()})
     v.update({k: U.species(ctx, c) for k, c in SPECIES.items()})
     v.update({k: U.move(ctx, c) for k, c in MOVES.items()})
+    v["flute"] = U.quote(ctx, F.c_string("src/data/text/radio_strings.h", "sRadioStationName_PokeFlute", ctx.lang).title())
     v["zuki"] = U.trainer(ctx, "TRAINER_ZUKI_HNS")
     v["eusine"] = U.trainer(ctx, "TRAINER_EUSINE_HNS")
     v["gold"] = U.quote(ctx, F.c_string("src/strings.c", "gText_Gold", ctx.lang).title())
     v["silver"] = U.quote(ctx, F.c_string("src/strings.c", "gText_Silver", ctx.lang).title())
     v["completion"] = U.page(ctx, "guides/completion", ctx.t("lg_completion"))
-    v["lv_story"], v["lv_other"] = LV_STORY, LV_OTHER
     v["floor"], v["below"] = _floor(ctx, "VictoryRoad_4F_Frlg")[0], _floor(ctx, "VictoryRoad_3F_Frlg")[1]
     v["days"] = WS.legendary_rules()[0] if isinstance(WS.legendary_rules(), (tuple, list)) else WS.legendary_rules()
     return v
@@ -533,7 +537,10 @@ def _entry(ctx, vals, levels, entry):
     v = dict(vals)
     v["mon"] = U.species(ctx, sps[0])
     title = ctx.t(TITLES[consts]) if consts in TITLES else sps[0].name
-    meta = [(ctx.t("lg_level"), H.esc(" / ".join(ctx.level(x) for x in want)))]
+    fresh = {tuple(_fresh(ctx.lang, c, want, maps.by_dir(folder, "de").id if folder else None)) for c in consts}
+    if len(fresh) != 1:
+        raise ValueError("legendaries guide: %s have different levels in fresh regions" % (consts,))
+    meta = [(ctx.t("lg_level"), FV.level_cell(ctx, want, fresh.pop()))]
     if folder:
         where = U.place(ctx, folder)
         if folder == "VictoryRoad_4F_Frlg":
@@ -600,9 +607,10 @@ def render(ctx):
             if x not in places:
                 places.append(x)
         rows.append([U.species(ctx, sp, icon=True), ", ".join(places),
-                     H.esc(" / ".join(ctx.level(x) for x in sorted(lv))), U.fmt(ctx, key, **v)])
+                     H.esc(FV.level_text(ctx, lv)), H.esc(FV.level_text(ctx, _fresh(
+                         ctx.lang, const, sorted(lv), maps.by_dir(folders[0], "de").id))), U.fmt(ctx, key, **v)])
     out.append(H.section(t("lg_sec_fixed"), H.table(
-        [(t("lg_col_mon"), "main"), t("lg_where"), (t("lg_level"), "min"), t("lg_col_how")], rows),
+        [(t("lg_col_mon"), "main"), t("lg_where")] + FV.level_cols(ctx, t("lg_level")) + [t("lg_col_how")], rows),
         id="fixed", intro=H.esc(t("lg_fixed_intro"))))
 
     out.append(H.section(t("lg_sec_none"), H.prose("<p>%s</p>" % U.fmt(ctx, "lg_none_text", **vals)), id="none"))

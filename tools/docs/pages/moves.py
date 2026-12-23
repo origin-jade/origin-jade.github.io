@@ -13,6 +13,7 @@ from common import search
 from gamedata import cparse as C
 from gamedata import dex_options, items, locations, maps, moves, species, trainers, tu, typeinfo
 from gamedata import locations_services as LS
+from pages import _items_hm as HM
 
 INDEX = "data/moves/index"
 
@@ -144,6 +145,8 @@ STRINGS = {
         "flag_snatchAffected": "Can be stolen with {move}",
     },
 }
+for _lang in STRINGS:
+    STRINGS[_lang]["hm_link_move"] = HM.STRINGS[_lang]["hm_link_move"]
 
 # Flag -> move whose name the text uses (None: plain text).
 FLAGS = (("makesContact", None), ("soundMove", None), ("punchingMove", None), ("bitingMove", None),
@@ -370,7 +373,8 @@ def render(ctx):
     for i, m in enumerate(alls):
         ctx.begin("move", m.const)
         lv, teach, egg = _learners(lang, m)
-        body = [_data(ctx, m), _tutor_section(ctx, m)]
+        tm = _tm_item(ctx, m)
+        body = [HM.move_note(ctx, m, "%s %s" % (tm.name, m.name)) if tm else "", _data(ctx, m), _tutor_section(ctx, m)]
         if lv:
             body.append(H.section(
                 t("sec_level"),

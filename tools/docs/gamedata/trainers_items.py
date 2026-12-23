@@ -1,7 +1,7 @@
 """Where items come from: item balls, hidden items, script gifts, shops and berry trees.
 
 All read from the active, unlocked maps (map.json) and the event scripts with
-resolved #if/.if (gamedata.trainers_scriptdb, tools/oj_world.py ScriptDB).
+resolved #if/.if (gamedata.trainers_scriptdb, oj_world.py ScriptDB).
 
     trainers_items.sources() -> {item id: [Source]}
     Source(kind, item, map_id, amount, price, detail)
@@ -21,6 +21,8 @@ resolved #if/.if (gamedata.trainers_scriptdb, tools/oj_world.py ScriptDB).
                        e.g. EventScript_EndSmash after Rock Smash): detail = (percent, caller label)
              "berry"   berry tree object (OBJ_EVENT_GFX_BERRY_TREE) whose tree gets a berry in
                        data/scripts/new_game.inc (setberrytree)
+    Source.flag: the flag of a ball or hidden item; .file: script file of a gift; .mart: list
+        label of a shop ("0" for the badge marts). gamedata.fresh looks up the other journey with them.
     trainers_items.unresolved() -> [(file:line, command)] script item commands with a variable item
     trainers_items.badge_mart() -> [(badges, [item ids])] (sShopInventories)
 Battle Pyramid balls (BattlePyramid_FindItemBall*) are random (not listed); data/scripts/debug.inc
@@ -40,10 +42,13 @@ GIFT_COMMANDS = ("giveitem", "giveitem_msg", "additem", "finditem", "giveitem_no
 SKIP_FILES = ("data/scripts/debug.inc", "data/scripts/cable_club.inc")
 BALL_GFX = ("OBJ_EVENT_GFX_ITEM_BALL", "OBJ_EVENT_GFX_ITEM_BALL_HNS", "OBJ_EVENT_GFX_POKE_BALL")
 SKIP_SCRIPTS = ("BattlePyramid_FindItemBall", "BattlePyramid_FindItemBall_hns")
+# Mr. Fuji hands the flute over only without the radio, which every new game has by then.
+SKIP_LABELS = ("LavenderTown_VolunteerPokemonHouse_EventScript_GivePokeFluteItem",)
 
 
 class Source:
     def __init__(self, **kw):
+        self.flag = self.file = self.mart = None
         self.__dict__.update(kw)
 
     def __repr__(self):
@@ -143,13 +148,15 @@ def _collect():
                 if iid:
                     amt = _int(o.get("movement_range_x"), 0) or 1
                     out.append(Source(kind="ball", item=iid, map_id=m.id, amount=amt, price=None,
-                                      detail=None if o.get("graphics_id") in BALL_GFX else "object"))
+                                      detail=None if o.get("graphics_id") in BALL_GFX else "object",
+                                      flag=o.get("flag")))
             elif s in ball_scripts:
                 c, amt, _i = ball_scripts[s]
                 iid = _item_id(c)
                 if iid:
                     out.append(Source(kind="ball", item=iid, map_id=m.id, amount=amt, price=None,
-                                      detail=None if o.get("graphics_id") in BALL_GFX else "object"))
+                                      detail=None if o.get("graphics_id") in BALL_GFX else "object",
+                                      flag=o.get("flag")))
             if o.get("graphics_id") == "OBJ_EVENT_GFX_BERRY_TREE":
                 tree = o.get("trainer_sight_or_berry_tree_id")
                 iid = _item_id(berries.get(tree))
@@ -160,7 +167,8 @@ def _collect():
                 iid = _item_id(b.get("item"))
                 if iid:
                     out.append(Source(kind="hidden", item=iid, map_id=m.id, amount=_int(b.get("quantity"), 1),
-                                      price=None, detail="underfoot" if b.get("underfoot") else None))
+                                      price=None, detail="underfoot" if b.get("underfoot") else None,
+                                      flag=b.get("flag")))
     # scripts: gifts and shops
     cur_label, dead = None, False
     for i, ins in enumerate(d.instrs):
@@ -173,7 +181,7 @@ def _collect():
         was_dead = dead
         if ins.cmd in ("end", "return", "goto"):
             dead = True
-        if was_dead:
+        if was_dead or lab_here in SKIP_LABELS:
             continue
         if ins.cmd in GIFT_COMMANDS:
             if i in ball_instr:
@@ -197,7 +205,8 @@ def _collect():
                     out.append(Source(kind="random", item=iid, map_id=None, amount=amt, price=None, detail=chance))
                 continue    # shared script no active map reaches (e.g. retired Sevii scripts)
             for mid in where:
-                out.append(Source(kind="gift", item=iid, map_id=mid, amount=amt, price=None, detail=ins.cmd))
+                out.append(Source(kind="gift", item=iid, map_id=mid, amount=amt, price=None, detail=ins.cmd,
+                                  file=ins.file))
         elif ins.cmd == "pokemart" and ins.args:
             lab = ins.args[0]
             where = _where(i, ins)
@@ -209,7 +218,7 @@ def _collect():
                 for iid, n in first.items():
                     for mid in where:
                         out.append(Source(kind="shop", item=iid, map_id=mid, amount=None,
-                                          price=IT.by_id(iid).price, detail=n))
+                                          price=IT.by_id(iid).price, detail=n, mart="0"))
                 continue
             j = d.labels.get(lab)
             while j is not None and j < len(d.instrs):
@@ -224,7 +233,7 @@ def _collect():
                         if iid:
                             for mid in where:
                                 out.append(Source(kind="shop", item=iid, map_id=mid, amount=None,
-                                                  price=IT.by_id(iid).price, detail=None))
+                                                  price=IT.by_id(iid).price, detail=None, mart=lab))
                     if stop:
                         break
                     j += 1

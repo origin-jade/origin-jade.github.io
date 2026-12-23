@@ -624,8 +624,8 @@ class Checker:
         r, d = self.r, self.d
         s = d["scaling"]
         r.table("level rule tables")
-        r.entry(len(s["johto_corridors"]))
-        r.eq("sJohtoCorridors", "map sections", [c["mapsec"] for c in s["johto_corridors"]], list(LV.johto_corridor_mapsecs()))
+        r.entry(len(s["johto_mapsecs"]))
+        r.eq("sJohtoRemapMapsecs", "map sections", s["johto_mapsecs"], list(LV.johto_remap_mapsecs()))
         r.entry(len(s["band_player_levels"]))
         r.eq("sRematchBandPlayerLevels", "levels", s["band_player_levels"], list(LV.band_player_levels()))
         r.entry(len(s["trainer_evo_levels"]))

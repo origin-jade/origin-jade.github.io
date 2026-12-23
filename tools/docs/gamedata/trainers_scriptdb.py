@@ -2,7 +2,7 @@
 
 Used by the trainers and items pages (both read what the map scripts do).
 
-    db = trainers_scriptdb.db()             # tools/oj_world.py ScriptDB: data/event_scripts.s with
+    db = trainers_scriptdb.db()             # oj_world.py ScriptDB: data/event_scripts.s with
                                             # every .include inlined and every #if/.if evaluated
     trainers_scriptdb.label_at(idx)         # label an instruction belongs to
     trainers_scriptdb.map_of_file(path)     # map id of data/maps/<dir>/scripts.inc (active maps only)
@@ -30,7 +30,6 @@ True/False = the branch the script took.
 import functools
 import os
 import re
-import sys
 
 from . import repo_path
 from . import maps
@@ -46,10 +45,7 @@ _STOP = ("end", "return", "goto", "releaseall_end")
 
 
 def _oj_world():
-    tools = repo_path("tools")
-    if tools not in sys.path:
-        sys.path.insert(0, tools)
-    import oj_world
+    from . import oj_world
     return oj_world
 
 

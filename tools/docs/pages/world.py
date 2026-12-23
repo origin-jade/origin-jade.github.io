@@ -17,6 +17,8 @@ from gamedata import locations as LOC
 from gamedata import maps
 from gamedata import trainers as T
 
+from pages import _fresh_view as FV
+from pages import _game_util as U
 from pages import _world_areas as A
 from pages import _world_data as D
 from pages import _world_view as V
@@ -50,12 +52,23 @@ STRINGS = {
         "index_pages_intro": "Jede Regionsseite listet ihre Orte in der Reihenfolge der Reise, getrennt nach "
                              "Städten, Routen, Höhlen und besonderen Orten, mit Suchfeld und Filter. Jede "
                              "Ortsseite zeigt:",
-        "index_pages_1": "wilde Pokémon je Bereich, Methode und Tageszeit – mit Level und Chance",
+        "index_pages_1": "wilde Pokémon je Bereich, Methode und Tageszeit mit ihrer Chance",
         "index_pages_2": "Geschenke, feste Begegnungen, legendäre Pokémon und Tausche",
         "index_pages_3": "alle Trainer mit ihren Teams, dem Preisgeld und Hinweisen auf Rückkämpfe",
         "index_pages_4": "Items zum Aufheben, versteckte Items, Geschenke und Beerenbäume",
         "index_pages_5": "Läden mit Angebot und Preisen sowie Attacken-Lehrer",
-        "region_levels": "Wilde Pokémon: {levels}",
+        "region_levels": "Wilde Pokémon: {levels}, bei „{mode}“ {fresh}",
+        "index_fresh_1": "Kanto: Du startest in {first} und sammelst die acht Orden von Kanto.",
+        "index_fresh_2": "Johto: Nach deinem Sieg über die Top Vier gibt dir Prof. Eich in {oak_lab} den {gs_ball}. Vor "
+                         "seinem Labor wartet dann sein Tauboss und fliegt dich nach {elm_town}. In Prof. Linds Labor "
+                         "kommen dein Team und deine Items auf den PC, und du wählst einen neuen Starter.",
+        "index_fresh_3": "Hoenn: Nach dem Johto-Titel bekommst du in {oak_lab} das {ticket}. Das Schiff legt in "
+                         "{vermilion} oder {olivine} ab und bringt dich zur {route104}. In Prof. Birks Labor kommen Team "
+                         "und Items wieder auf den PC, und du wählst einen neuen Starter.",
+        "index_fresh_more": "Alles dazu steht unter {guide}.",
+        "head_kanto": "Ein Pokémon im Team muss {move} können. In Kanto brauchst du den Orden von {leader}. Die Attacke "
+                      "bringt dir ein Camper auf {route6} bei.",
+        "head_johto": "Ein Pokémon im Team muss {move} können. In Johto geht es nach deinem Sieg über {leader}.",
         "index_special": "Besondere Orte",
         "index_special_intro": "Safari-Zonen, Schiffe, Verstecke und andere Orte abseits der Routen.",
         "index_closed": "Nicht erreichbar",
@@ -154,9 +167,10 @@ STRINGS = {
         "always_shiny": "Immer schillernd",
         "buy_for": "Kostet {money}",
         "note_starter": "Du wählst eines von drei Pokémon.",
+        "note_birch_fresh": "Du wählst eines von drei Pokémon, gleich bei deiner Ankunft in Hoenn.",
+        "fresh_late_level": "Nach dem Titel in Johto {lv}.",
         "note_birch": "Du wählst eines von drei Pokémon – erst nach dem Hoenn-Titel und wenn du alle {n} "
                       "Pokémon des Hoenn-Dex gefangen hast.",
-        "note_kabuto": "Vor dem vierten Johto-Orden das niedrigere Level, danach das höhere.",
         "note_lugia": "Im Lauf der Geschichte kämpfst du auf dem niedrigeren Level. Hast du dich für {hooh} "
                       "entschieden, wartet {lugia} später auf dem höheren Level.",
         "note_hooh": "Im Lauf der Geschichte kämpfst du auf dem niedrigeren Level. Hast du dich für {lugia} "
@@ -193,6 +207,7 @@ STRINGS = {
         "rematch": "Rückkampf",
         "rematch_n": "Rückkampf {n}",
         "leader_note": "Die Level richten sich nach deinem Fortschritt.",
+        "phone_note_fresh": "Fordert dich später per PokéCom erneut heraus ({n} weitere Teams).",
         "phone_note": "Fordert dich später per PokéCom erneut heraus ({n} weitere Teams). Die Level richten sich nach deinem Fortschritt.",
         "phone_n": "Rückkampf {n}",
         "rematch_link": "Zu den Rückkämpfen",
@@ -225,6 +240,8 @@ STRINGS = {
         "tutor_once": "einmalig",
         "sec_shops": "Läden",
         "shops_intro": "Angebot und Preise der Läden an diesem Ort.",
+        "shop_fresh_late": "Nach dem Titel in Johto verkauft dieser Laden auch hier das Angebot aus „Durchgehend“.",
+        "shop_fresh_early": "Solange der erste Auftrag von Prof. Lind läuft, gibt es hier nur Trank und Gegengift.",
         "shops_badges_intro": "Ein Teil des Angebots kommt erst mit mehr Johto-Orden dazu.",
         "shop_badges": "ab {n} Johto-Orden",
         "shop_badges_1": "ab 1 Johto-Orden",
@@ -249,12 +266,23 @@ STRINGS = {
         "index_pages_intro": "Every region page lists its places in travel order, split into towns, routes, "
                              "caves and special places, with a search field and a filter. Every place page "
                              "shows:",
-        "index_pages_1": "wild Pokémon by area, method and time of day – with levels and rates",
+        "index_pages_1": "wild Pokémon by area, method and time of day with their rates",
         "index_pages_2": "gifts, static encounters, legendary Pokémon and trades",
         "index_pages_3": "all trainers with their teams, prize money and notes on rematches",
         "index_pages_4": "items to pick up, hidden items, gifts and Berry trees",
         "index_pages_5": "shops with stock and prices, and move tutors",
-        "region_levels": "Wild Pokémon: {levels}",
+        "region_levels": "Wild Pokémon: {levels}, in “{mode}” {fresh}",
+        "index_fresh_1": "Kanto: you start in {first} and collect the eight Badges of Kanto.",
+        "index_fresh_2": "Johto: after you beat the Elite Four, Prof. Oak gives you the {gs_ball} in {oak_lab}. His "
+                         "Pidgeot then waits in front of the lab and flies you to {elm_town}. In Prof. Elm's lab your "
+                         "team and items go to the PC, and you choose a new starter.",
+        "index_fresh_3": "Hoenn: after the Johto title you get the {ticket} in {oak_lab}. The ship leaves from "
+                         "{vermilion} or {olivine} and takes you to {route104}. In Prof. Birch's lab your team and items "
+                         "go to the PC again, and you choose a new starter.",
+        "index_fresh_more": "Everything about it is under {guide}.",
+        "head_kanto": "A Pokémon in your party has to know {move}. In Kanto you need the Badge from {leader}. A camper on "
+                      "{route6} teaches the move.",
+        "head_johto": "A Pokémon in your party has to know {move}. In Johto it works after your win over {leader}.",
         "index_special": "Special places",
         "index_special_intro": "Safari Zones, ships, hideouts and other places off the routes.",
         "index_closed": "Out of reach",
@@ -350,9 +378,10 @@ STRINGS = {
         "always_shiny": "Always Shiny",
         "buy_for": "Costs {money}",
         "note_starter": "You choose one of three Pokémon.",
+        "note_birch_fresh": "You choose one of three Pokémon, right after you arrive in Hoenn.",
+        "fresh_late_level": "{lv} after the Johto title.",
         "note_birch": "You choose one of three Pokémon – only after the Hoenn title and once you have caught "
                       "all {n} Pokémon of the Hoenn Dex.",
-        "note_kabuto": "The lower level before the fourth Johto badge, the higher one after it.",
         "note_lugia": "During the story you battle at the lower level. If you decided for {hooh}, {lugia} "
                       "waits later at the higher level.",
         "note_hooh": "During the story you battle at the lower level. If you decided for {lugia}, {hooh} waits "
@@ -387,6 +416,7 @@ STRINGS = {
         "rematch": "Rematch",
         "rematch_n": "Rematch {n}",
         "leader_note": "The levels depend on your progress.",
+        "phone_note_fresh": "Calls you later on the Pokégear for rematches ({n} more teams).",
         "phone_note": "Calls you later on the Pokégear for rematches ({n} more teams). The levels depend on your progress.",
         "phone_n": "Rematch {n}",
         "rematch_link": "About rematches",
@@ -419,6 +449,8 @@ STRINGS = {
         "tutor_once": "once",
         "sec_shops": "Shops",
         "shops_intro": "Stock and prices of the shops at this place.",
+        "shop_fresh_late": "After the Johto title this shop sells the stock listed under “Continuous” here too.",
+        "shop_fresh_early": "While Prof. Elm's first errand is running, only Potion and Antidote are sold here.",
         "shops_badges_intro": "Part of the stock only arrives with more Johto badges.",
         "shop_badges": "from {n} Johto badges",
         "shop_badges_1": "from 1 Johto badge",
@@ -533,7 +565,8 @@ def _render_index(ctx):
         text = t("region_tile", towns=towns, routes=routes, other=len(rl) - towns - routes)
         span = D.region_wild_levels(region)
         if span:
-            text += " · " + t("region_levels", levels=ctx.level_range(*span))
+            text += " · " + t("region_levels", levels=ctx.level_range(*span), mode=FV.name(ctx),
+                              fresh=ctx.level_range(*D.region_wild_levels(region, True)))
         tiles.append(H.page_tile(ctx, "world/" + region, text=text, meta=H.region_chip(ctx, region)))
     body = [H.section(t("index_regions"), H.grid([x for x in tiles if x], "m"), id="regions")]
     first = next(l for l in locs if l.region == "kanto")
@@ -547,20 +580,19 @@ def _render_index(ctx):
     def item(const):
         return H.item_link(ctx, IT.by_const(const, ctx.lang))
 
-    steps = [V._fmt(ctx, "index_order_1", first=V.loc_link(ctx, first.key)),
-             V._fmt(ctx, "index_order_2", oak_lab=place("MAPSEC_PALLET_TOWN", j["oak_lab"]),
-                    gs_ball=item("ITEM_GS_BALL"), route22=place("MAPSEC_ROUTE_22", j["route22"]),
-                    route26=place("MAPSEC_ROUTE_26", j["route26"]),
-                    elm_town=place("MAPSEC_NEW_BARK_TOWN", j["elm_town"])),
-             V._fmt(ctx, "index_order_3", oak_lab=place("MAPSEC_PALLET_TOWN", h["oak_lab"]),
-                    ticket=item("ITEM_HOENN_TICKET"), vermilion=place("MAPSEC_VERMILION_CITY", h["vermilion"]),
-                    olivine=place("MAPSEC_OLIVINE_CITY", h["olivine"]),
-                    route104=place("MAPSEC_ROUTE_104", h["route104"])),
-             V._fmt(ctx, "index_order_4", slateport=place("MAPSEC_SLATEPORT_CITY", h["slateport"]),
-                    lilycove=place("MAPSEC_LILYCOVE_CITY", h["lilycove"]),
-                    frontier=place("MAPSEC_BATTLE_FRONTIER", h["frontier"]), aurora=item("ITEM_AURORA_TICKET"),
-                    birth_island=place("MAPSEC_BIRTH_ISLAND", h["birth_island"]))]
-    body.append(H.section(t("index_order"), H.steps(steps), id="order"))
+    v = dict(first=V.loc_link(ctx, first.key), oak_lab=place("MAPSEC_PALLET_TOWN", j["oak_lab"]),
+             gs_ball=item("ITEM_GS_BALL"), route22=place("MAPSEC_ROUTE_22", j["route22"]),
+             route26=place("MAPSEC_ROUTE_26", j["route26"]), elm_town=place("MAPSEC_NEW_BARK_TOWN", j["elm_town"]),
+             ticket=item("ITEM_HOENN_TICKET"), vermilion=place("MAPSEC_VERMILION_CITY", h["vermilion"]),
+             olivine=place("MAPSEC_OLIVINE_CITY", h["olivine"]), route104=place("MAPSEC_ROUTE_104", h["route104"]),
+             slateport=place("MAPSEC_SLATEPORT_CITY", h["slateport"]),
+             lilycove=place("MAPSEC_LILYCOVE_CITY", h["lilycove"]),
+             frontier=place("MAPSEC_BATTLE_FRONTIER", h["frontier"]), aurora=item("ITEM_AURORA_TICKET"),
+             birth_island=place("MAPSEC_BIRTH_ISLAND", h["birth_island"]))
+    normal = H.steps([U.fmt(ctx, "index_order_%d" % i, **v) for i in (1, 2, 3, 4)])
+    fresh = (H.steps([U.fmt(ctx, k, **v) for k in ("index_fresh_1", "index_fresh_2", "index_fresh_3", "index_order_4")])
+             + H.prose(U.p(ctx, "index_fresh_more", guide=FV.guide_link(ctx))))
+    body.append(H.section(t("index_order"), FV.mode_tabs(ctx, normal, fresh, "order-mode"), id="order"))
     body.append(H.section(t("index_pages"), H.ul([H.esc(t("index_pages_%d" % i)) for i in range(1, 6)]),
                           id="pages", intro=H.esc(t("index_pages_intro"))))
     special = [l for l in locs if l.kind == "special"]

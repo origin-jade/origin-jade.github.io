@@ -22,12 +22,12 @@ build. Only the DYNAMIC_PLACES names differ - they are quoted from dialogue, and
 is translated. m.region is a key ("Kanto", "Johto", "Hoenn", "Alola", "Hisui", "Sonder"),
 not display text; REGION_KEYS lists them.
 
-Active maps are the ones with "game_version": "hns" (tools/oj_world.py ACTIVE_GAME_VERSION);
+Active maps are the ones with "game_version": "hns" (oj_world.py ACTIVE_GAME_VERSION);
 the others are retired and not in the game's map groups.
 
 Two different region notions exist (DATA_MAP.md 4.4 / 6.1):
   * m.region  - where a place belongs for the reader (map section ranges, as
-                tools/oj_world.py MapSections.region),
+                oj_world.py MapSections.region),
   * levels.remap_region(map_id) - the level rule of src/level_scaling.c GetRemapRegion.
 """
 import functools
@@ -40,7 +40,7 @@ from . import entext
 from . import namestyle
 
 ACTIVE_GAME_VERSION = "hns"
-# Region ranges of the jade build (tools/oj_world.py MapSections)
+# Region ranges of the jade build (oj_world.py MapSections)
 _RANGES = (("Hisui", "MAPSEC_SNOWSWEPT_CAVERN", "MAPSEC_SINJOH_RUINS"),
            ("Johto", "MAPSEC_NEW_BARK_TOWN", "MAPSEC_WHIRL_ISLANDS"),
            ("Kanto", "MAPSEC_PALLET_TOWN", "MAPSEC_SPECIAL_AREA"),

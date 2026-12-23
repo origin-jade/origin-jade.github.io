@@ -3,7 +3,7 @@
 Built from the same data the location pages show (pages._world_data.items_of), so an
 item page and the pages of its places always agree.
 
-    places()        -> {item id: [Place]} in travel order
+    places(fresh)   -> {item id: [Place]} in travel order; fresh: in the journey "fresh regions"
     Place           loc (location key), map_id, kind "ball" | "hidden" | "gift" | "bought" |
                     "berry" | "shop", qty (per find), count (how often on that map),
                     price ((currency, amount) for "bought", int for "shop"), badges (Johto
@@ -19,7 +19,7 @@ import functools
 import re
 
 from gamedata import maps
-from gamedata import dex_pickup, items as IT, locations as LOC, repo_path, species as SP, trainers
+from gamedata import dex_pickup, fresh as FR, items as IT, locations as LOC, repo_path, species as SP, trainers
 from gamedata import trainers_items as TI
 
 from pages import _world_data as D
@@ -33,13 +33,13 @@ class Place:
 
 
 @functools.lru_cache(maxsize=None)
-def places():
+def places(fresh=False):
     out = {}
 
     def add(iid, **kw):
         out.setdefault(iid, []).append(Place(**kw))
     for loc in LOC.all_locations():
-        d = D.items_of(loc.key)
+        d = D.items_of(loc.key, fresh)
         for mid, s, n in d.found:
             add(s.item, loc=loc.key, map_id=mid, kind=s.kind, qty=s.amount or 1, count=n,
                 underfoot=s.kind == "hidden" and s.detail == "underfoot",
@@ -178,7 +178,8 @@ def smash():
 @functools.lru_cache(maxsize=None)
 def trainer_items():
     out = set()
-    for tr in trainers.all_trainers().values():
+    alls = trainers.all_trainers()          # and their teams in "fresh regions"
+    for tr in list(alls.values()) + [FR.trainer(c) for c in alls]:
         out.update(x for x in (tr.items or ()) if x)
         out.update(m.item for m in tr.mons if m.item)
     return frozenset(out)
@@ -187,6 +188,6 @@ def trainer_items():
 @functools.lru_cache(maxsize=None)
 def listed_ids():
     alls = IT.all_items("de")
-    ids = set(places()) | set(held()) | set(pickup()) | set(smash()) | trainer_items()
+    ids = set(places()) | set(places(True)) | set(held()) | set(pickup()) | set(smash()) | trainer_items()
     ids |= {i for i, it in alls.items() if it.tm}
     return frozenset(i for i in ids if i in alls)

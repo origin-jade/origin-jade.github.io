@@ -40,27 +40,30 @@ STEPS_PER_REGION = 10  # REMATCH_BAND_STEPS_PER_REGION: badges 0-8, title
 # stops here: review this module against the new C code, then update the hash.
 MIRRORED = {
     (SRC, "static bool32 IsFrlgKantoMap(void)"): "c93d641d2cae",
-    (SRC, "static enum RemapRegion GetRemapRegion(void)"): "214925abe5e1",
+    (SRC, "static enum RemapRegion GetRemapRegion(void)"): "2b828f466bd2",
     (SRC, "static u8 RemapLevel(enum RemapRegion region, u8 level)"): "3dbcfc1b2f4c",
     (SRC, "static u8 RemapTrainerLevel(const struct Trainer *trainer, u8 level)"): "89604e2ec8ca",
     (SRC, "static u32 GetRematchProgressStep(void)"): "207bb163dfc5",
     (SRC, "static u8 ApplyRematchLevelBand(u8 level, u8 ace, s32 low, s32 high)"): "edb2bfc296db",
-    (SRC, "u32 GetRemapExpPercent(u8 receiverLevel, u8 opponentLevel, u32 faintedBattler)"): "9ecb2a3da243",
-    (SRC, "u8 ScaleWildMonLevel(u8 level)"): "3382df961627",
-    (SRC, "u8 ScaleStaticMonLevel(u16 species, u8 level)"): "0e5cd47dc4b1",
-    (SRC, "u8 CapFieldMonLevel(u16 species, u8 level)"): "708948c459a7",
+    (SRC, "u32 GetRemapExpPercent(u8 receiverLevel, u8 opponentLevel, u32 faintedBattler)"): "25fa9209541e",
+    (SRC, "u8 ScaleWildMonLevel(u8 level)"): "5f97743e124d",
+    (SRC, "u8 ScaleStaticMonLevel(u16 species, u8 level)"): "db196507f44f",
+    (SRC, "u8 CapFieldMonLevel(u16 species, u8 level)"): "187c065f4625",
     (SRC, "static const struct MapLevelRemap *FindMapLevelRemap(const struct MapLevelRemap *table, u16 map, u8 level)"): "97227b47b0eb",
     (SRC, "static u8 MapRemapLevel(const struct MapLevelRemap *row, s32 level)"): "f16aac50a450",
     (SRC, "static bool32 IsMapRemapExcludedClass(u32 trainerClass)"): "c8218d6bf94c",
     (SRC, "static s32 GetMapProgressAce(const struct MapLevelRemap *row, s32 newAce)"): "45acde739841",
     (SRC, "static u8 ApplyMapTrainerRemap(const struct Trainer *trainer, u8 level, u8 ace)"): "e759a4dee0fd",
     (SRC, "static u8 ApplyMapWildRemap(u16 map, u8 level)"): "4cf6cfac0251",
+    # fresh.py (journey "fresh regions")
+    (SRC, "static u8 GetFreshTrainerLevel(u16 trainerId, u8 level, u8 monIndex)"): "1389cb81fea6",
+    (SRC, "static u8 FindFreshLevel(const struct FreshStaticLevel *table, u32 count, u16 species, u8 level)"): "fb23913fb18e",
     ("src/caps.c", "u32 GetLeaderAceForStep(u32 step)"): "8cf7c27d2e82",
     ("src/caps.c", "u32 GetNextLeaderAceLevel(void)"): "a6f87e140f36",
     (SRC, "static u32 TrainerEvoHash(u16 trainerId, u8 partyIndex, u8 step)"): "2082056e35a7",
-    (SRC, "u16 ScaleTrainerMonSpecies(u16 species, u8 scaledLevel, u16 trainerId, u8 partyIndex)"): "b38c0226047e",
-    (SRC, "u8 ScaleTrainerMonLevel(const struct Trainer *trainer, u16 trainerId, u8 level, u8 partyMaxLevel)"): "5313d90abe0c",
-    (SRC, "u8 ScalePartnerMonLevel(u8 level, u8 partyMaxLevel)"): "10e5ac21b81b",
+    (SRC, "u16 ScaleTrainerMonSpecies(u16 species, u8 scaledLevel, u16 trainerId, u8 partyIndex)"): "72ff03e819dd",
+    (SRC, "u8 ScaleTrainerMonLevel(const struct Trainer *trainer, u16 trainerId, u8 level, u8 partyMaxLevel, u8 monIndex)"): "8354926da548",
+    (SRC, "u8 ScalePartnerMonLevel(u8 level)"): "1ffe3110ed9c",
     ("src/battle_setup.c", "bool32 IsNormalPhoneRematchBattle(u16 trainerId)"): "1e48591c4ace",
     ("src/battle_setup.c", "bool32 IsLeaderRematchBattle(u16 trainerId)"): "ae6db75612ee",
     ("src/battle_setup.c", "u32 GetLeagueRematchRoom(u16 trainerId)"): "7ac0a4cc50e6",
@@ -82,6 +85,7 @@ CONSUMED = {
     "REMAP_EXP_FOE_BRAKE_FROM", "REMAP_EXP_FOE_BRAKE_STEP", "REMAP_EXP_FOE_BRAKE_MIN", "REMAP_EXP_SOFT_BELOW",
     # 0 (off): the per battle level up cap does not change any level the docs show
     "REMAP_EXP_LEVEL_UP_CAP",
+    "REMAP_EXP_FULL_AFTER_HOENN_TITLE",
     # the level table per map, the field cap and Kanto's leaders by badges (trainer_levels, wild_level)
     "MAP_LEVEL_REMAP", "REMAP_FIELD_LEVEL_CAP",
 }
@@ -154,7 +158,7 @@ def check_mirror():
     for name in sorted(CONSUMED - defined):
         problems.append("constant gone from include/config/level_remap.h: %s" % name)
     t = _t()
-    for table in ("sJohtoCorridors", "sRematchBandPlayerLevels", "sTrainerEvoLevels", "sTrainerEvoExcluded"):
+    for table in ("sJohtoRemapMapsecs", "sRematchBandPlayerLevels", "sTrainerEvoLevels", "sTrainerEvoExcluded"):
         if not t.has_symbol(table):
             problems.append("table missing: %s" % table)
     if C("LEVEL_REMAP") != 1:
@@ -174,9 +178,8 @@ def check_mirror():
 
 # ------------------------------------------------------------------ tables
 @functools.lru_cache(maxsize=None)
-def johto_corridor_mapsecs():
-    t = _t()
-    return [t.value(e.positional()[0]) for e in t.init("sJohtoCorridors").positional()]
+def johto_remap_mapsecs():
+    return _t().array("sJohtoRemapMapsecs")
 
 
 @functools.lru_cache(maxsize=None)
@@ -210,7 +213,7 @@ def remap_region(map_id):
     if is_frlg_kanto_map(map_id):
         return KANTO
     m = maps.by_id(map_id)
-    if m.mapsec_num in johto_corridor_mapsecs():          # FindCorridor(&sJohtoRules, ...)
+    if m.mapsec_num in johto_remap_mapsecs():          # IsJohtoRemapMapsec
         return JOHTO
     if maps.is_hoenn_mapsec(m.mapsec) or m.mapsec in HOENN_REMAP_EXTRA:
         return HOENN
@@ -227,12 +230,12 @@ def reader_region(map_id):
 
 
 def scaling_rules_region(map_id):
-    """GetScalingRules() region for ScaleTrainerMonSpecies (no title flags needed:
-    under LEVEL_REMAP the Kanto branch is handled by the caller)."""
+    """Region whose evolution rules ScaleTrainerMonSpecies uses (Kanto: the caller checks for
+    phone rematches)."""
     if is_frlg_kanto_map(map_id):
         return KANTO
     m = maps.by_id(map_id)
-    if m.mapsec_num in johto_corridor_mapsecs():
+    if m.mapsec_num in johto_remap_mapsecs():
         return JOHTO
     if maps.is_hoenn_mapsec(m.mapsec):
         return HOENN
@@ -443,15 +446,6 @@ def trainer_evo_hash(trainer_id, party_index, step):
     return h
 
 
-def _rules(region):
-    pre = {KANTO: "KANTO", JOHTO: "JOHTO", HOENN: "HOENN"}[region]
-    return dict(evolve=C(pre + "_SCALING_TRAINER_EVOLVE") == 1,
-                other=C(pre + "_SCALING_EVO_OTHER_LEVEL"), skip=C(pre + "_SCALING_EVO_SKIP_PERCENT"),
-                # evoSkipMaxOver: only sHoennRules sets it
-                max_over=C("HOENN_SCALING_EVO_SKIP_MAX_OVER") if region == HOENN else 0,
-                enabled=C(pre + "_LEVEL_SCALING") == 1)
-
-
 def scale_species(species_id, scaled_level, trainer_id, party_index, map_id, phone_rematch=False):
     """ScaleTrainerMonSpecies(species, scaledLevel, trainerId, partyIndex) on map_id.
 
@@ -464,9 +458,8 @@ def scale_species(species_id, scaled_level, trainer_id, party_index, map_id, pho
         return species_id
     if region == NONE:
         return species_id
-    rules = _rules(region)
-    if not rules["enabled"] or not rules["evolve"]:
-        return species_id
+    other, skip = C("TRAINER_EVO_OTHER_LEVEL"), C("TRAINER_EVO_SKIP_PERCENT")
+    max_over = C("TRAINER_EVO_SKIP_MAX_OVER_" + region)
     evo_levels = trainer_evo_levels()
     excluded = trainer_evo_excluded()
     lvl_methods = (t.const("EVO_LEVEL"), t.const("EVO_LEVEL_BATTLE_ONLY"))
@@ -484,9 +477,9 @@ def scale_species(species_id, scaled_level, trainer_id, party_index, map_id, pho
                 continue
             method = t.const(e.method) if isinstance(e.method, str) else e.method
             if method in lvl_methods:
-                thr = e.param if e.param else evo_levels.get(e.target, rules["other"])
+                thr = e.param if e.param else evo_levels.get(e.target, other)
             elif method in other_methods:
-                thr = evo_levels.get(e.target, rules["other"])
+                thr = evo_levels.get(e.target, other)
             else:
                 continue
             if scaled_level < thr:
@@ -497,8 +490,7 @@ def scale_species(species_id, scaled_level, trainer_id, party_index, map_id, pho
         if not cands:
             break
         h = trainer_evo_hash(trainer_id, party_index, step)
-        if (h & 0xFFFF) % 100 < rules["skip"] and (rules["max_over"] == 0
-                                                   or scaled_level < min_thr + rules["max_over"]):
+        if (h & 0xFFFF) % 100 < skip and (max_over == 0 or scaled_level < min_thr + max_over):
             break
         species_id = cands[(h >> 16) % len(cands)]
     return species_id
@@ -700,6 +692,8 @@ def exp_percent(map_id, receiver_level, opponent_level, has_badge3=True, step=No
     since the Kanto badge rule is gone. band_trainer: the foe is a rematch with a level band."""
     if step is None:
         step = trainer_section(map_id) or 0
+    if step >= TITLE_STEPS[2] and C("REMAP_EXP_FULL_AFTER_HOENN_TITLE"):
+        return 100
     if band_trainer:
         region = (KANTO, JOHTO, HOENN)[min(step // STEPS_PER_REGION, 2)]
     else:

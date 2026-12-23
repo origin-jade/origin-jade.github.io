@@ -22,6 +22,7 @@ import functools
 import re
 
 from gamedata import encounters as E
+from gamedata import fresh as FR
 from gamedata import levels
 from gamedata import locations as LOC
 from gamedata import locations_services as LS
@@ -31,6 +32,7 @@ from gamedata import trainers as T
 from gamedata import trainers_items as TI
 from gamedata import trainers_rematch as RM
 from gamedata import trainers_scriptdb as SDB
+from gamedata import items as IT
 from gamedata import tu
 from gamedata import wild_maps as WM
 from gamedata import wild_statics as WS
@@ -67,7 +69,7 @@ class Obj:
 class Battle(Obj):
     """const, map_id, mode ("normal" | "leader" | "phone" | "special"), steps (progress steps of
     the dynamic modes), states, row (rematch row), stage (stage numbers), command, opponents,
-    partner, league_change, order."""
+    partner, league_change, order, fresh (only in the journey "fresh regions")."""
 
 
 def role_of(tr):
@@ -120,6 +122,7 @@ def battles():
                 continue
             if b.label and LS.closed_label(b.label):
                 continue   # only reachable with a story state of a locked area
+            fresh = FR.only_battle(const)
             row = in_row.get(const)
             if row and b.command in T.REMATCH_COMMANDS and row.trainer_consts[0] == const:
                 continue   # the rematch call: handled through the row below
@@ -137,7 +140,7 @@ def battles():
                 steps = SDB.title_steps(states, lo=lo) or [x for x in levels.reachable_steps() if x >= lo]
             out.append(Battle(const=const, map_id=b.map_id, mode=mode, steps=steps, states=states, row=None,
                               daily=bool(b.label and LS.daily_label(b.label)),
-                              stage=None, order=(order[const], 0), league_change=mode == "leader" and
+                              fresh=fresh, stage=None, order=(order[const], 0), league_change=mode == "leader" and
                               b.map_id in lc_maps, command=b.command, opponents=b.opponents, partner=b.partner))
     for r in rows:
         first = r.trainer_consts[0]
@@ -160,7 +163,7 @@ def battles():
             for b in sites:
                 out.append(Battle(const=st.const, map_id=b.map_id, mode=("leader" if T.band_of(allt[st.const]) is not None else "special") if r.special else "phone",
                                   steps=steps, states=set(), row=r, stage=[x.index for x in same], daily=False,
-                                  order=(order.get(first, 0), st.index), league_change=False,
+                                  fresh=False, order=(order.get(first, 0), st.index), league_change=False,
                                   command=b.command, opponents=(st.const,), partner=None))
     return tuple(out)
 
@@ -405,15 +408,16 @@ def overworld(loc_key):
 
 
 @functools.lru_cache(maxsize=None)
-def region_wild_levels(region):
+def region_wild_levels(region, fresh=False):
     """(lowest, highest) effective level in the wild tables of a region's places, or None."""
     lo = hi = None
     for loc in LOC.in_region(region):
         for group in wild_clusters(loc.key):
             for _area, _times, rows in cluster_blocks(tuple(group)):
                 for r in rows:
-                    lo = r.eff_min if lo is None else min(lo, r.eff_min)
-                    hi = r.eff_max if hi is None else max(hi, r.eff_max)
+                    a, b = r.fresh if fresh else (r.eff_min, r.eff_max)
+                    lo = a if lo is None else min(lo, a)
+                    hi = b if hi is None else max(hi, b)
     return (lo, hi) if lo is not None else None
 
 
@@ -428,9 +432,32 @@ def _items_by_map():
     return out
 
 
+def _fresh_sources(mid, srcs):
+    """The sources of a map in the journey "fresh regions" (gamedata.fresh)."""
+    out, marts = [], []
+    for s in srcs:
+        if s.kind in ("ball", "hidden"):
+            new = FR.found_item(s.flag)
+            if new is None:
+                out.append(s)
+            elif new:
+                out.append(TI.Source(**dict(s.__dict__, item=new)))
+        elif s.kind != "shop":
+            out.append(s)
+        elif s.mart not in marts:
+            marts.append(s.mart)
+            stock = FR.mart(s.mart)
+            if stock is None:
+                stock = [(x.item, x.detail) for x in srcs if x.kind == "shop" and x.mart == s.mart]
+            for iid, badges in stock:
+                out.append(TI.Source(**dict(s.__dict__, item=iid, detail=badges, price=FR.price(mid, IT.by_id(iid)))))
+    return out
+
+
 @functools.lru_cache(maxsize=None)
-def items_of(loc_key):
-    """Obj(found, gifts, bought, berries, shops): sources of a location.
+def items_of(loc_key, fresh=False):
+    """fresh: in the journey "fresh regions".
+    Obj(found, gifts, bought, berries, shops): sources of a location.
     found: [(map id, Source, count)] item balls and hidden items;
     gifts: [(map id, Source, 1)] one entry per item a script of the map hands out (a script
            often has the same gift in several branches - that is still one gift);
@@ -443,6 +470,7 @@ def items_of(loc_key):
     prices = LS.script_prices()
     for mid in loc.content_ids:
         srcs = bm.get(mid, ())
+        srcs = _fresh_sources(mid, srcs) if fresh else [s for s in srcs if not (s.kind == "gift" and FR.gift_only(s))]
         agg, order = {}, []
         for s in srcs:
             if s.kind in ("ball", "hidden"):
@@ -603,6 +631,6 @@ def counts(loc_key):
     """Obj(wild, trainers, items) for the hub tiles."""
     it = items_of(loc_key)
     bl = battles_by_location().get(loc_key, ())
-    people = {person_key(b.const) for b in bl if b.mode in ("normal", "leader")}
+    people = {person_key(b.const) for b in bl if b.mode in ("normal", "leader") and not b.fresh}
     return Obj(wild=len(wild_species(loc_key)), trainers=len(people),
                items=sum(n for _m, _s, n in it.found) + len(it.gifts))

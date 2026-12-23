@@ -48,7 +48,9 @@ def _scripts(lang=None):
 
 
 def _leader(src, lang=None):
-    for c in re.findall(r"trainerbattle\w*\s+(TRAINER_\w+)", src):
+    consts = re.findall(r"trainerbattle\w*\s+(TRAINER_\w+)", src)
+    # Kanto: later leaders of the same gym (Janine, Blue) have other constants
+    for c in sorted(consts, key=lambda c: not c.startswith("TRAINER_LEADER_")):
         tr = TRAINERS.by_const(c, lang)
         if tr and "LEADER" in tr.class_const and "{" not in tr.name:
             return tr

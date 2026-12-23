@@ -23,6 +23,7 @@ its language. Mirrors, through the data layer:
 import functools
 import re
 
+from gamedata import fresh as FR
 from gamedata import levels, maps, species as SP, trainers as T
 from gamedata import trainers_rematch as RM
 from gamedata import trainers_scriptdb as SDB
@@ -65,6 +66,7 @@ class Entry:
 
     def __init__(self, **kw):
         self.__dict__.update(kw)
+        self.fresh = FR.only_battle(self.const)     # only in the journey "fresh regions"
 
     def __repr__(self):
         return "Entry(%s %s %s)" % (self.const, self.map_id, self.mode)
@@ -424,8 +426,13 @@ def map_rank(mid):
     return (_rank().get(m.mapsec, 10 ** 6), m.group_index, m.map_num)
 
 
-@functools.lru_cache(maxsize=None)
 def groups():
+    """Persons of the continuous journey: all_groups() without the battles it never starts."""
+    return [es for es in all_groups() if not es[0].fresh]
+
+
+@functools.lru_cache(maxsize=None)
+def all_groups():
     """Persons: [[Entry]] - a rematch row, a rival per starter, or the same class name
     and trainer name at the same first map. Battles of a person in story order."""
     ents = entries()

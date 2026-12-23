@@ -8,6 +8,9 @@ import re
 from common import html as H
 from common import i18n
 from gamedata import abilities as AB
+from gamedata import fresh as FR
+from gamedata import hand_facts as F
+from gamedata import hand_progress as P
 from gamedata import items as IT
 from gamedata import levels
 from gamedata import locations as LOC
@@ -19,6 +22,7 @@ from gamedata import trainers as T
 from gamedata import trainers_scriptdb as SDB
 from gamedata import wild_maps as WM
 
+from pages import _fresh_view as FV
 from pages import _world_areas as A
 from pages import _world_data as D
 
@@ -104,9 +108,24 @@ def _rock_title(ctx, group):
     rock = MV.by_const("MOVE_ROCK_SMASH", ctx.lang).name
     head = MV.by_const("MOVE_HEADBUTT", ctx.lang).name
     trees, rocks = D.rock_spots(tuple(group))
+    note = _head_note(ctx, group[0], head) if trees else None
     if trees and rocks:
-        return ctx.t("rock_both", rock=rock, head=head), None
-    return (head if trees else rock), None
+        return ctx.t("rock_both", rock=rock, head=head), note
+    return (head if trees else rock), note
+
+
+def _head_note(ctx, mid, head):
+    """What Headbutt needs there (ScrSpecial_IsHeadbuttUnlocked, src/field_move.c); None in Hoenn."""
+    F.require("src/field_move.c", r"KantoRulesApply\(\)\)\s*return FlagGet\(FLAG_BADGE03_GET\);\s*#if IS_HNS\s*"
+                                  r"return FlagGet\(FLAG_GET_HEADBUTT\);")
+    F.require("data/maps/AzaleaTown_Gym_hns/scripts.inc", r"setflag FLAG_GET_HEADBUTT")
+    F.require("data/maps/Route6_Frlg/scripts.inc", r"move_tutor MOVE_HEADBUTT")
+    region = maps.by_id(mid).region
+    if region not in ("Kanto", "Johto"):
+        return None
+    leader = P.badges(region, ctx.lang)[2 if region == "Kanto" else 1].leader.name
+    return ctx.t("head_" + region.lower(), move=head, leader=leader,
+                 route6=maps.mapsec_name("MAPSEC_ROUTE_6", ctx.lang))
 
 
 def _method(ctx, area, group):
@@ -229,7 +248,6 @@ NOTE_KEYS = {
     ("LittlerootTown_ProfessorBirchsLab", "SPECIES_TREECKO"): "note_birch",
     ("LittlerootTown_ProfessorBirchsLab", "SPECIES_TORCHIC"): "note_birch",
     ("LittlerootTown_ProfessorBirchsLab", "SPECIES_MUDKIP"): "note_birch",
-    ("RuinsOfAlph_Lab_hns", "SPECIES_KABUTO"): "note_kabuto",
     ("WhirlIslands_LugiaChamber_hns", "SPECIES_LUGIA"): "note_lugia",
     ("TinTower_RoofDay_hns", "SPECIES_HO_OH"): "note_hooh",
     ("Route41_hns", "SPECIES_TENTACRUEL"): "note_tentacruel",
@@ -238,8 +256,10 @@ NOTE_KEYS = {
 }
 
 
-def _static_note(ctx, e, m, sp):
+def _static_note(ctx, e, m, sp, fresh):
     key = NOTE_KEYS.get((m.dir, sp.const)) if m else None
+    if fresh and key == "note_birch":
+        key = "note_birch_fresh"
     if not key:
         return None
     names = {"lugia": SP.by_const("SPECIES_LUGIA", ctx.lang).name,
@@ -253,6 +273,14 @@ def _static_note(ctx, e, m, sp):
 
 def special_section(ctx, loc):
     """Gifts, eggs, trades, static and legendary encounters and roamers as tiles."""
+    body = _special_body(ctx, loc, False)
+    if not body:
+        return ""
+    return H.section(ctx.t("sec_special"), FV.mode_tabs(ctx, body, _special_body(ctx, loc, True), "mode-special"),
+                     id="special", intro=H.esc(ctx.t("special_intro")))
+
+
+def _special_body(ctx, loc, fresh):
     lang = ctx.lang
     ents = D.statics_by_location(lang).get(loc.key)
     if not ents:
@@ -281,7 +309,8 @@ def special_section(ctx, loc):
         elif e.kind == "egg":
             level = ctx.t("egg_level")
         elif e.kind == "roamer":
-            level = ctx.t("roamer_level", lv=ctx.level(e.levels[0]))
+            lv = FR.roamer_level(e.species, e.levels[0]) if fresh else e.levels[0]
+            level = ctx.t("roamer_level", lv=ctx.level(lv))
             flag = e.roamer["release_flag"]
             if flag == "FLAG_RELEASED_BEASTS":
                 notes.append(ctx.t("roamer_beasts", place=maps.by_id("MAP_BURNED_TOWER_B1F_HNS", lang).display))
@@ -291,6 +320,11 @@ def special_section(ctx, loc):
                 notes.append(ctx.t("roamer_other"))
         else:
             lv = [levels.static_level(x) for x in e.levels]
+            if fresh:
+                both = [FR.static_level(mid, e.species, x) for x in e.levels]
+                lv = list(dict.fromkeys(x for x, _late in both))
+                if both and both[0][1] and both[0][1] not in lv:
+                    notes.append(ctx.t("fresh_late_level", lv=ctx.level(both[0][1])))
             if lv:
                 level = " / ".join(ctx.level(x) for x in lv)
         if e.price:
@@ -301,7 +335,7 @@ def special_section(ctx, loc):
                 notes.append(ctx.t("holds", item=it.name))
         if e.kind == "static_shiny" or e.shiny == "always":
             notes.append(ctx.t("always_shiny"))
-        note = _static_note(ctx, e, m, sp)
+        note = _static_note(ctx, e, m, sp, fresh)
         if note:
             notes.append(note)
         if m is not None and m.dir == "Route4_PokemonCenter_1F_Frlg" and sp.const == "SPECIES_MAGIKARP":
@@ -318,8 +352,7 @@ def special_section(ctx, loc):
                            meta="".join(chips), note=" · ".join(n.rstrip(".") for n in notes) if notes else None))
     if not tiles:
         return ""
-    return H.section(ctx.t("sec_special"), H.ent_grid(tiles, cls="ents-wide"), id="special",
-                     intro=H.esc(ctx.t("special_intro")))
+    return H.ent_grid(tiles, cls="ents-wide")
 
 
 def _fmt(ctx, key, **kw):
@@ -375,14 +408,17 @@ def _starter_line(const):
     return frozenset(_line(sp.id)) if sp else frozenset()
 
 
-def _team(ctx, tr, b, detail):
-    """([member dicts], last level or None, level range or None)."""
+def _team(ctx, tr, b, detail, fresh=False, yellow=False):
+    """([member dicts], last level or None, level range or None).
+    fresh: as in the journey "fresh regions"; yellow: tr is a team of the Yellow start."""
     lang = ctx.lang
     out = []
     team = None
-    if b.mode not in ("leader", "phone"):
+    if fresh:
+        team = FR.effective_team(b.const, T.party_count(tr, b.command), tr if yellow else None)
+    elif b.mode not in ("leader", "phone"):
         team = T.effective_team(tr, b.map_id, "normal", count=T.party_count(tr, b.command))
-    if b.mode in ("leader", "phone") or team.dynamic:
+    if not fresh and (b.mode in ("leader", "phone") or team.dynamic):
         # rematch bands, and Kanto's leaders that go by the number of badges
         if team is None:
             team = T.effective_team(tr, b.map_id, b.mode, steps=b.steps)
@@ -533,17 +569,17 @@ def _yellow_note(ctx):
                 jol=name("SPECIES_JOLTEON"), fla=name("SPECIES_FLAREON"))
 
 
-def _yellow_card(ctx, b, detail):
+def _yellow_card(ctx, b, detail, fresh=False):
     """The rival's battle with the Yellow start (src/yellow_start.c): the Eevee team, with the
     three evolutions as further teams where the battle has them. None for other battles."""
     lang = ctx.lang
-    ys = T.yellow_teams(b.const, lang)
+    ys = T.yellow_teams(b.const, lang, fresh)
     if not ys:
         return None
     base = T.by_const(b.const, lang)
     cards = []
     for variant, ytr in ys:
-        team, _last, _rng = _team(ctx, ytr, b, detail)
+        team, _last, _rng = _team(ctx, ytr, b, detail, fresh, yellow=True)
         if team:
             label = SP.by_const(T.yellow_variant_species(variant), lang).name if variant else None
             cards.append((label, team))
@@ -558,14 +594,18 @@ def _yellow_card(ctx, b, detail):
         note = "<p>%s</p><p>%s</p>" % (_yellow_note(ctx), H.esc(ctx.t("yellow_first", name=first_label)))
     more = [(lab, team, None) for lab, team in cards[1:]]
     return H.trainer_card(ctx, trainer_name(ctx, base), first, cls_name=base.class_name, pic=base, id=None,
-                          detail=detail, double=bool(base.double), meta=meta, note=note, variants=more)
+                          detail=detail, double=bool(base.double), meta=meta, note=note, variants=more,
+                          tabs_id="neu-gelb-" + D.frag(b.const) if fresh else None)
 
 
-def trainer_section(ctx, loc):
+def _trainers_body(ctx, loc, fresh):
+    """(HTML, True when phone rematches are shown) of the trainers in one of the two journeys."""
     lang = ctx.lang
     cards, phone = visible_battles(loc.key)
+    if not fresh:
+        cards = [b for b in cards if not b.fresh]
     if not cards:
-        return ""
+        return "", False
     labels = area_labels(ctx, loc)
     rematch_url = ctx.url(REMATCH_PAGE)
     extra, folded = _rematch_variants(ctx, cards, phone)
@@ -574,12 +614,14 @@ def trainer_section(ctx, loc):
     variants, vorder = {}, []        # variant key -> [(starter, card html)]
     yellow = {}                      # variant key -> (label, card html) of the Yellow start
     any_phone = False
+    only = [_variant_key(b, T.by_const(b.const)) for b in cards]
+    fixed = {b.const for b, k in zip(cards, only) if k and only.count(k) == 1}
     for idx, b in enumerate(cards):
         if idx in folded:
             continue
-        tr = T.by_const(b.const, lang)
+        tr = FR.trainer(b.const, lang) if fresh else T.by_const(b.const, lang)
         detail = D.has_detail(tr) or b.mode in ("leader", "special") or D.role_of(tr) is not None
-        team, last, rng = _team(ctx, tr, b, detail)
+        team, last, rng = _team(ctx, tr, b, detail, fresh)
         if not team:
             continue
         meta = list(_cond_chips(ctx, b))
@@ -588,9 +630,12 @@ def trainer_section(ctx, loc):
             meta.append(H.chip(ctx.t("rematch_n", n=b.stage[0]), "jade"))
         elif b.mode == "leader":
             meta.append(H.chip(ctx.t("rematch"), "jade"))
-            notes.append(H.esc(ctx.t("leader_note")) + _rematch_link(ctx, rematch_url))
+            if not fresh:
+                notes.append(H.esc(ctx.t("leader_note")) + _rematch_link(ctx, rematch_url))
         st = D.starter_of(b.const)
         vkey = _variant_key(b, tr)
+        if not fresh and b.const in fixed:
+            vkey = None             # the same team whatever starter you chose
         vlabel = None
         if vkey:
             ssp = SP.by_const("SPECIES_" + st, lang)
@@ -600,7 +645,7 @@ def trainer_section(ctx, loc):
             meta.append(H.chip(ctx.t("rival_has" if mine else "you_chose", name=ssp.name), "gold"))
         rew = None
         if b.command in T.MULTI_COMMANDS:
-            _partner, pteam = T.partner_team(b.partner, b.map_id)
+            _partner, pteam = T.partner_team(b.partner, b.map_id, fresh)
             pname = _partner.name if _partner else ""
             foes = [T.by_const(c, lang) for c in b.opponents]
             foes = ctx.t("and").join(trainer_name(ctx, x) for x in foes if x)
@@ -625,12 +670,12 @@ def trainer_section(ctx, loc):
         # further teams of the same trainer: gym leader rematches, fixed rematch stages, phone rematches
         more = []
         for _key, n, vb in extra.get(idx, ()):
-            vtr = T.by_const(vb.const, lang)
-            vteam, _vl, _vr = _team(ctx, vtr, vb, True)
+            vtr = FR.trainer(vb.const, lang) if fresh else T.by_const(vb.const, lang)
+            vteam, _vl, _vr = _team(ctx, vtr, vb, True, fresh)
             if not vteam:
                 continue
             vnote = []
-            if vb.mode == "leader":
+            if vb.mode == "leader" and not fresh:
                 vnote.append("<p>%s%s</p>" % (H.esc(ctx.t("leader_note")), _rematch_link(ctx, rematch_url)))
             for c in _cond_chips(ctx, vb):
                 vnote.append(c)
@@ -638,23 +683,23 @@ def trainer_section(ctx, loc):
         if b.mode == "normal" and b.const in phone:
             pn = 0
             for pb in phone[b.const]:
-                ptr = T.by_const(pb.const, lang)
-                pteam, _l, prng = _team(ctx, ptr, pb, D.has_detail(ptr))
+                ptr = FR.trainer(pb.const, lang) if fresh else T.by_const(pb.const, lang)
+                pteam, _l, prng = _team(ctx, ptr, pb, D.has_detail(ptr), fresh)
                 if not pteam:
                     continue
                 pn += 1
                 more.append((ctx.t("phone_n", n=pn), pteam, None))
             if pn:
                 any_phone = True
-                notes.append(H.esc(ctx.t("phone_note", n=pn)) + _rematch_link(ctx, rematch_url))
+                notes.append(H.esc(ctx.t("phone_note_fresh" if fresh else "phone_note", n=pn)) + _rematch_link(ctx, rematch_url))
         fid = None
         if b.const not in used_ids:
             used_ids.add(b.const)
-            fid = D.frag(b.const)
+            fid = D.frag(b.const) if b.fresh == fresh else None
         card = H.trainer_card(ctx, trainer_name(ctx, tr), team, cls_name=tr.class_name, pic=tr, id=fid,
                               detail=detail, double=bool(tr.double), reward=rew, meta=meta,
                               note="".join("<p>%s</p>" % n for n in notes) if notes else None,
-                              variants=more)
+                              variants=more, tabs_id="neu-" + D.frag(b.const) if fresh else None)
         last_in_group = D.role_of(tr) == "leader"
         lab = labels.get(b.map_id, "")
         if lab not in groups:
@@ -666,13 +711,13 @@ def trainer_section(ctx, loc):
                 vorder.append(vkey)
                 groups[lab].append(("variant", vkey, last_in_group))
             variants[vkey].append((vlabel, card))
-            ycard = _yellow_card(ctx, b, detail)
+            ycard = _yellow_card(ctx, b, detail, fresh)
             if ycard:
                 yellow[vkey] = (ctx.t("tab_yellow"), ycard)
         else:
             groups[lab].append(("card", card, last_in_group))
     if not order:
-        return ""
+        return "", False
     out = []
     tabn = 0
     for lab in order:
@@ -691,7 +736,7 @@ def trainer_section(ctx, loc):
             else:
                 tabn += 1
                 parts.append(H.tabs([(name, H.trainer_list([c]), str(i + 1)) for i, (name, c) in enumerate(vs)],
-                                    "starter-%d" % tabn, label=ctx.t("starter_tabs")))
+                                    "starter-%s%d" % ("neu-" if fresh else "", tabn), label=ctx.t("starter_tabs")))
         if run:
             parts.append(H.trainer_list(run))
         body = "".join(parts)
@@ -699,11 +744,19 @@ def trainer_section(ctx, loc):
             out.append(H.sub(lab or title(ctx, loc), body))
         else:
             out.append(body)
+    return "".join(out), any_phone
+
+
+def trainer_section(ctx, loc):
+    body, any_phone = _trainers_body(ctx, loc, False)
+    if not body:
+        return ""
     n = D.counts(loc.key).trainers
     intro = ctx.t("trainers_intro_1") if n == 1 else ctx.t("trainers_intro", n=n)
     if any_phone:
         intro += " " + ctx.t("trainers_phone")
-    return H.section(ctx.t("sec_trainers"), "".join(out), id="trainers", intro=H.esc(intro))
+    return H.section(ctx.t("sec_trainers"), FV.mode_tabs(ctx, body, _trainers_body(ctx, loc, True)[0], "mode-trainers"),
+                     id="trainers", intro=H.esc(intro))
 
 
 def _rematch_link(ctx, url):
@@ -721,8 +774,22 @@ def _tm_move(ctx, it):
 
 
 def items_section(ctx, loc):
+    a, b = _items_subs(ctx, loc, False), _items_subs(ctx, loc, True)
+    if not a and not b:
+        return ""
+    if a == b and len(a) == 1:
+        return H.section(ctx.t("sec_items"), a[0][2], id="items", intro=H.esc(a[0][1]))
+    return H.section(ctx.t("sec_items"), FV.mode_tabs(ctx, _items_body(a), _items_body(b), "mode-items"), id="items")
+
+
+def _items_body(subs):
+    return "".join(H.sub(t, '<p class="sec-intro">%s</p>' % H.esc(i) + b) for t, i, b in subs)
+
+
+def _items_subs(ctx, loc, fresh):
+    """[(title, intro, HTML)] of the ways to get items here."""
     lang = ctx.lang
-    data = D.items_of(loc.key)
+    data = D.items_of(loc.key, fresh)
     labels = area_labels(ctx, loc)
     subs = []
     if data.found:
@@ -774,19 +841,24 @@ def items_section(ctx, loc):
                 entries.append({"item": it, "qty": n})
         if entries:
             subs.append((ctx.t("items_berries"), ctx.t("items_berries_intro"), H.item_list(ctx, entries)))
-    if not subs:
-        return ""
-    if len(subs) == 1:
-        return H.section(ctx.t("sec_items"), subs[0][2], id="items", intro=H.esc(subs[0][1]))
-    body = "".join(H.sub(t, '<p class="sec-intro">%s</p>' % H.esc(i) + b) for t, i, b in subs)
-    return H.section(ctx.t("sec_items"), body, id="items")
+    return subs
 
 
 def shops_section(ctx, loc):
-    lang = ctx.lang
-    data = D.items_of(loc.key)
-    if not data.shops:
+    body, dynamic = _shops_body(ctx, loc, False)
+    if not body:
         return ""
+    intro = ctx.t("shops_intro")
+    if dynamic:
+        intro += " " + ctx.t("shops_badges_intro")
+    return H.section(ctx.t("sec_shops"), FV.mode_tabs(ctx, body, _shops_body(ctx, loc, True)[0], "mode-shops"),
+                     id="shops", intro=H.esc(intro))
+
+
+def _shops_body(ctx, loc, fresh):
+    """(HTML, True when the stock grows with the Johto badges)"""
+    lang = ctx.lang
+    data = D.items_of(loc.key, fresh)
     labels = area_labels(ctx, loc)
     out = []
     dynamic = False
@@ -808,13 +880,21 @@ def shops_section(ctx, loc):
         if entries:
             lab = labels.get(mid, "") or title(ctx, loc)
             tbl = H.shop_table(ctx, entries)
+            for key in _fresh_shop_notes(srcs) if fresh else ():
+                tbl += H.p(ctx.t(key))
             out.append(H.sub(lab, tbl) if len(data.shops) > 1 else tbl)
-    if not out:
-        return ""
-    intro = ctx.t("shops_intro")
-    if dynamic:
-        intro += " " + ctx.t("shops_badges_intro")
-    return H.section(ctx.t("sec_shops"), "".join(out), id="shops", intro=H.esc(intro))
+    return "".join(out), dynamic
+
+
+def _fresh_shop_notes(srcs):
+    """What the table of a shop does not show in the journey "fresh regions"."""
+    flags = {FR.late_flag(s.mart) for s in srcs} - {None}
+    if flags - {"FLAG_IS_JOHTO_CHAMPION"}:
+        raise ValueError("fresh marts: a new flag in sFreshMarts: %s" % sorted(flags))
+    out = ["shop_fresh_late"] if flags else []
+    if any(maps.by_id(s.map_id).dir.startswith("CherrygroveCity") for s in srcs):
+        out.append("shop_fresh_early")
+    return out
 
 
 # ------------------------------------------------------------------ move tutors

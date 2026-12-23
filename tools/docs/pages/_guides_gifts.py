@@ -12,6 +12,7 @@ import re
 from common import html as H
 from gamedata import hand_facts as F
 from gamedata import items as IT, maps, natures, repo_path, species as SP
+from pages import _fresh_view as FV
 from pages import _game_util as U
 from pages import _pokedex_data as PD
 
@@ -51,8 +52,10 @@ S = {
                              "Vorschau geschillert hat. Nicht mit Zufallsstarter oder der Ein-Typ-Herausforderung.",
         "gf_starter_elm": "Im Labor von Professor Lind, nachdem du ihm den {gsball} von Professor Eich gebracht "
                           "hast: eines von drei.",
-        "gf_starter_birch": "Im Labor von Professor Birk: eines von drei. Erst nach dem Hoenn-Titel und wenn du "
-                            "alle Pokémon des Hoenn-Pokédex gefangen hast ({completion}).",
+        "gf_starter_birch": "Im Labor von Professor Birk: eines von drei.{br}{a}: nach dem Hoenn-Titel, wenn du alle "
+                            "Pokémon des Hoenn-Pokédex gefangen hast ({completion}).{br}{b}: gleich bei deiner Ankunft in "
+                            "Hoenn. Ein zweites nach dem Hoenn-Titel, wenn du alle Pokémon des Hoenn-Pokédex gefangen hast "
+                            "({completion}).",
         "gf_completion": "Pokédex vervollständigen",
         "gf_magikarp": "Der Verkäufer im Pokémon-Center verkauft es dir für {price}.",
         "gf_eevee": "Der Pokéball im Dachzimmer des Wohnhauses.",
@@ -114,8 +117,10 @@ S = {
                              "Not with the random starter or the one-type challenge.",
         "gf_starter_elm": "In Professor Elm's lab, after you bring him the {gsball} from Professor Oak: one of "
                           "three.",
-        "gf_starter_birch": "In Professor Birch's lab: one of three. Only after the Hoenn title and once you "
-                            "have caught every Pokémon of the Hoenn Pokédex ({completion}).",
+        "gf_starter_birch": "In Professor Birch's lab: one of three.{br}{a}: after the Hoenn title, once you have caught "
+                            "every Pokémon of the Hoenn Pokédex ({completion}).{br}{b}: right when you arrive in Hoenn. "
+                            "A second one after the Hoenn title, once you have caught every Pokémon of the Hoenn Pokédex "
+                            "({completion}).",
         "gf_completion": "Completing the Pokédex",
         "gf_magikarp": "The salesman in the Pokémon Center sells it to you for {price}.",
         "gf_eevee": "The Poké Ball in the roof room of the apartment building.",
@@ -214,6 +219,7 @@ def _vals(ctx):
     v["kiyo"] = U.trainer(ctx, "TRAINER_KIYO_HNS")
     v["shelly"] = U.trainer(ctx, "TRAINER_SHELLY_WEATHER_INSTITUTE")
     v["adamant"] = U.e(natures.by_party_name("Adamant", lang).name)
+    v["a"], v["b"], v["br"] = U.b(H.esc(FV.name(ctx, False))), U.b(H.esc(FV.name(ctx))), "<br>"
     v["completion"] = U.page(ctx, "guides/completion", ctx.t("gf_completion"))
     v["breeding"] = U.anchor_link(ctx, "guides/breeding", "odd-egg", ctx.t("gf_breeding"))
     price = int(F.require("data/maps/Route4_PokemonCenter_1F_Frlg/scripts.inc",
@@ -222,10 +228,11 @@ def _vals(ctx):
     return v
 
 
-def _level(ctx, levels):
+def _level(ctx, levels, fresh=None):
+    """Two cells: the level in both journeys."""
     if not levels:
-        return H.esc(ctx.t("gf_egg"))
-    return H.esc(" / ".join(ctx.level(x) for x in sorted(levels)))
+        return [H.esc(ctx.t("gf_egg"))] * 2
+    return [H.esc(FV.level_text(ctx, x)) for x in (levels, fresh or levels)]
 
 
 def render(ctx):
@@ -253,7 +260,7 @@ def render(ctx):
     used = set()
     named = _named_facts()
     for sec, folder, consts, key in GIFTS:
-        levels = set()
+        levels, fresh = set(), set()
         item = None
         for c in consts:
             c = SP.by_const(c, "de").const
@@ -262,16 +269,17 @@ def render(ctx):
                 raise ValueError("gifts guide: no gift %s at %s any more" % (c, folder))
             used.add((folder, c))
             levels.update(e.levels)
+            fresh.update(FV.levels(e)[1])
             if e.items:
                 item = IT.by_id(e.items[0], lang)
         v = dict(vals)
         if item:
             v["item"] = U.item(ctx, item)
         mons = ", ".join(U.species(ctx, c, icon=True) for c in consts)
-        rows[sec].append([mons, U.place(ctx, folder), _level(ctx, levels), U.fmt(ctx, key, **v)])
+        rows[sec].append([mons, U.place(ctx, folder)] + _level(ctx, levels, fresh) + [U.fmt(ctx, key, **v)])
         if folder == ODD_EGG_AFTER:
-            rows[sec].append([H.esc(ctx.t("gf_egg")), U.place(ctx, "Route34_DayCare_hns"), _level(ctx, []),
-                              U.fmt(ctx, "gf_oddegg", **vals)])
+            rows[sec].append([H.esc(ctx.t("gf_egg")), U.place(ctx, "Route34_DayCare_hns")] + _level(ctx, [])
+                             + [U.fmt(ctx, "gf_oddegg", **vals)])
         for nsec, after, nfolder, nconst, nlevel, nkey in NAMED:
             if after != folder:
                 continue
@@ -282,12 +290,12 @@ def render(ctx):
             nv.update(nick=U.e(nick.title() if nick else ""), ot=U.e(ot.title() if ot else ""))
             if it != "ITEM_NONE":
                 nv["item"] = U.item(ctx, it)
-            rows[nsec].append([U.species(ctx, nconst, icon=True), U.place(ctx, nfolder),
-                               _level(ctx, [lv]), U.fmt(ctx, nkey, **nv)])
+            rows[nsec].append([U.species(ctx, nconst, icon=True), U.place(ctx, nfolder)]
+                              + _level(ctx, [lv]) + [U.fmt(ctx, nkey, **nv)])
     missing = sorted(set(by) - used)
     if missing:
         raise ValueError("gifts guide: gifts without a row: %s" % missing)
-    cols = [(t("gf_col_mon"), "main"), t("gf_col_place"), (t("gf_col_level"), "min"), t("gf_col_how")]
+    cols = [(t("gf_col_mon"), "main"), t("gf_col_place")] + FV.level_cols(ctx, t("gf_col_level")) + [t("gf_col_how")]
     out = []
     for sec in ("starter", "kanto", "johto", "hoenn"):
         body = H.table(cols, rows[sec])
@@ -298,10 +306,10 @@ def render(ctx):
     # ---- game corner prizes
     prizes = sorted((e for e in ents if e.kind == "gift" and e.price),
                     key=lambda e: (REGION_ORDER.get(PD.region_of(maps.by_id(e.map_id, "de")), 9), e.map_id, e.price))
-    prows = [[U.species(ctx, SP.by_id(e.species, lang), icon=True), U.place(ctx, e.map_id), _level(ctx, e.levels),
-              H.esc(t("gf_n_coins", n=ctx.num(e.price)))] for e in prizes]
+    prows = [[U.species(ctx, SP.by_id(e.species, lang), icon=True), U.place(ctx, e.map_id)] + _level(ctx, *FV.levels(e))
+             + [H.esc(t("gf_n_coins", n=ctx.num(e.price)))] for e in prizes]
     out.append(H.section(t("gf_sec_prizes"), H.table(
-        [(t("gf_col_mon"), "main"), t("gf_col_place"), (t("gf_col_level"), "min"), (t("gf_col_price"), "num")],
+        [(t("gf_col_mon"), "main"), t("gf_col_place")] + FV.level_cols(ctx, t("gf_col_level")) + [(t("gf_col_price"), "num")],
         prows), id="prizes", intro=H.esc(t("gf_prizes_intro"))))
 
     # ---- trades
