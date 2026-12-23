@@ -186,5 +186,5 @@ def anchor_link(ctx, path, frag, text):
 
 
 def faq(items):
-    """[(question text, answer HTML)] as a list of folds."""
-    return "".join(H.details(q, H.prose(a)) for q, a in items)
+    """[(key, question text, answer HTML)] as a list of folds with the anchor faq-<key>."""
+    return "".join(H.details(q, H.prose(a), id="faq-" + key) for key, q, a in items)

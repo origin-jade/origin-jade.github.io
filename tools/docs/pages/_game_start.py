@@ -376,15 +376,15 @@ def _faq(ctx):
 
     # ---- story and regions
     story = [
-        (t("st_q_johto"),
+        ("johto", t("st_q_johto"),
          U.p(ctx, "st_a_johto", oak_lab=lab, gs_ball=U.item(ctx, "ITEM_GS_BALL"), route22=U.place(ctx, "MAP_ROUTE22"),
              route26=U.place(ctx, "MAP_ROUTE26NORTH_HNS"), elm_town=U.place(ctx, "NewBarkTown_Lab_hns"))
          + U.p(ctx, "st_a_johto_2", closed=U.quote(ctx, k2j["gate_closed"]))),
-        (t("st_q_hoenn"),
+        ("hoenn", t("st_q_hoenn"),
          U.p(ctx, "st_a_hoenn", oak_lab=lab, troy=troy, ticket=ticket, vermilion=vermilion, olivine=olivine,
              route104=U.place(ctx, "MAP_ROUTE104"), birch=U.place(ctx, "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB"))
          + U.p(ctx, "st_a_hoenn_2", no_ticket=U.quote(ctx, j2h["no_ticket"]), slateport=slateport, lilycove=lilycove)),
-        (t("st_q_tickets"),
+        ("deoxys", t("st_q_tickets"),
          U.p(ctx, "st_a_tickets", aurora=U.item(ctx, "ITEM_AURORA_TICKET"), oak_lab=lab,
              birth=U.mapsec(ctx, "MAPSEC_BIRTH_ISLAND"))
          + more("st_a_more_legend", "guides/legendaries", "legendaries")),
@@ -409,7 +409,7 @@ def _faq(ctx):
     F.require(viridian_gym, r"specialvar VAR_RESULT, IsBossRematchReady")
     F.require(viridian_gym, r"giveitem ITEM_TM_TRICK_ROOM")
     F.require("data/maps/ViridianCity_Frlg/scripts.inc", r"ViridianCity_EventScript_GymClosed::")
-    story.append((t("st_q_leaders"),
+    story.append(("gyms", t("st_q_leaders"),
                   U.p(ctx, "st_a_leaders", fuchsia=U.place(ctx, "FuchsiaCity_Gym_Frlg"),
                       hooh=U.species(ctx, "SPECIES_HO_OH"), lugia=U.species(ctx, "SPECIES_LUGIA"),
                       koga=U.trainer(ctx, "TRAINER_LEADER_KOGA"), janine=U.trainer(ctx, "TRAINER_JANINE_HNS"),
@@ -420,13 +420,13 @@ def _faq(ctx):
     from gamedata import maps as _maps
     if not (_maps.locked_mapsec("MAPSEC_MELEMELE_ISLAND") and _maps.locked_mapsec("MAPSEC_SINJOH_RUINS")):
         raise F.TU.DataError("Sinjoh or Alola is no longer closed: review the FAQ")
-    story.append((t("st_q_regions"), U.p(ctx, "st_a_regions")))
+    story.append(("sinjoh", t("st_q_regions"), U.p(ctx, "st_a_regions")))
     stars = HC.stars()
     # map switch and Hoenn rival as the code handles them
     F.require("src/region_map.c", r"if \(hoennKnown && JOY_NEW\(SELECT_BUTTON\)\)")
     F.require("src/region_map.c", r"JOY_HELD\(DPAD_DOWN\) && sRegionMap->cursorPosY >= MAPCURSOR_Y_MAX")
     F.require("src/region_map.c", r"JOY_HELD\(DPAD_UP\) && sRegionMap->cursorPosY <= MAPCURSOR_Y_MIN")
-    story.append((t("st_q_map"), U.p(ctx, "st_a_map")))
+    story.append(("map", t("st_q_map"), U.p(ctx, "st_a_map")))
     F.require("src/player_character.c",
               r"bool8 IsHoennRivalBrendan\(void\)\s*\{\s*return GetPlayerCharacter\(\) == PLAYER_CHARACTER_MAY;")
 
@@ -439,13 +439,13 @@ def _faq(ctx):
     if len(rewards) != 3:
         raise F.TU.DataError("Pokédex rewards changed: review the FAQ")
     play = [
-        (t("st_q_rematch"),
+        ("rematch", t("st_q_rematch"),
          U.p(ctx, "st_a_rematch", badges=F.C("OW_REMATCH_BADGE_COUNT"), seeker=H.esc(U.item_obj(ctx, "ITEM_VS_SEEKER").name))
          + U.p(ctx, "st_a_rematch_2",
                opt=H.esc(X.option(ctx, OPTION_CALLS).name))),
-        (t("st_q_share"), U.p(ctx, "st_a_share", share=U.item(ctx, "ITEM_EXP_SHARE"))),
-        (t("st_q_hm"), U.p(ctx, "st_a_hm") + U.p(ctx, "st_a_hm_2")),
-        (t("st_q_dex"), U.p(ctx, "st_a_dex", oak_lab=lab, rewards="; ".join(rewards))
+        ("exp-share", t("st_q_share"), U.p(ctx, "st_a_share", share=U.item(ctx, "ITEM_EXP_SHARE"))),
+        ("hm", t("st_q_hm"), U.p(ctx, "st_a_hm") + U.p(ctx, "st_a_hm_2")),
+        ("pokedex-rewards", t("st_q_dex"), U.p(ctx, "st_a_dex", oak_lab=lab, rewards="; ".join(rewards))
          + more("st_a_dex_2", "guides/completion", "completion")),
     ]
 
@@ -463,12 +463,12 @@ def _faq(ctx):
         raise F.TU.DataError("the Shiny Charm is no longer the Johto Pokédex reward: review the FAQ")
     mints = X.challenge(ctx, "TAB_MODE", "ITEM_MODE_MINTS")
     pokemon = [
-        (t("st_q_legend"), U.p(ctx, "st_a_legend", days=F.C("FLEE_COOLDOWN_DAYS", "src/legendaries_oj.c"))
+        ("legendary", t("st_q_legend"), U.p(ctx, "st_a_legend", days=F.C("FLEE_COOLDOWN_DAYS", "src/legendaries_oj.c"))
          + more("st_a_legend_2", "guides/legendaries", "legendaries")),
-        (t("st_q_suicune"), U.p(ctx, "st_a_suicune", suicune=U.species(ctx, "SPECIES_SUICUNE"),
-                                tintower=U.place(ctx, "TinTower_1F_hns"))
+        ("suicune", t("st_q_suicune"), U.p(ctx, "st_a_suicune", suicune=U.species(ctx, "SPECIES_SUICUNE"),
+                                           tintower=U.place(ctx, "TinTower_1F_hns"))
          + more("st_a_more_legend", "guides/legendaries", "legendaries")),
-        (t("st_q_mints"), U.p(ctx, "st_a_mints", opt=H.esc(mints.name)) + _choice_list(mints)),
+        ("mints", t("st_q_mints"), U.p(ctx, "st_a_mints", opt=H.esc(mints.name)) + _choice_list(mints)),
     ]
 
     # ---- rules and clock
@@ -478,11 +478,11 @@ def _faq(ctx):
     nuz = X.challenge(ctx, "TAB_NUZLOCKE", "ITEM_NUZLOCKE_NUZLOCKE")
     pc_entry = X.pc_entry(ctx)
     settings = [
-        (t("st_q_change"), U.p(ctx, "st_a_change", pc=U.quote(ctx, pc_entry), settings=settings_link)),
-        (t("st_q_clock"), U.p(ctx, "st_a_clock", rtc=H.esc(rtc.name), fake=H.esc(rtc.choices[1].name),
-                              speed=H.esc(speed.name)) + _choice_list(speed) + U.p(ctx, "st_a_clock_2")),
-        (t("st_q_nuzlocke"), U.p(ctx, "st_a_nuzlocke") + _choice_list(nuz)),
-        (t("st_q_random"), U.p(ctx, "st_a_random")),
+        ("rules", t("st_q_change"), U.p(ctx, "st_a_change", pc=U.quote(ctx, pc_entry), settings=settings_link)),
+        ("clock", t("st_q_clock"), U.p(ctx, "st_a_clock", rtc=H.esc(rtc.name), fake=H.esc(rtc.choices[1].name),
+                                       speed=H.esc(speed.name)) + _choice_list(speed) + U.p(ctx, "st_a_clock_2")),
+        ("nuzlocke", t("st_q_nuzlocke"), U.p(ctx, "st_a_nuzlocke") + _choice_list(nuz)),
+        ("randomizer", t("st_q_random"), U.p(ctx, "st_a_random")),
     ]
 
     groups = (("story", story), ("play", play), ("pokemon", pokemon), ("settings", settings))

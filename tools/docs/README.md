@@ -76,7 +76,8 @@ or serve the folder: `cd build/docs_site && python3 -m http.server 8000`.
   text source, English name style
 - `pages/` – one module per part of the site (`register(ctx)`, `render(ctx)`)
 - `common/` – context and registry, component library (`html.py`), UI strings
-  (`i18n.py`), URL slugs, search index, build checks
+  (`i18n.py`), URL slugs, search index, search words of the guide sections and FAQ
+  questions (`searchwords.py`), build checks
 - `gamedata/` – data layer (species, moves, items, maps, trainers, levels,
   graphics; `entext.py` English texts, `namestyle.py` English name style)
 - `verify/` – cross-checks of the data layer against a compiled game

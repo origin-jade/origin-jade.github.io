@@ -59,9 +59,11 @@ UI = {
     # ---------------------------------------------------------------- search
     "search": ("Suche", "Search"),
     "search_open": ("Suche öffnen", "Open search"),
-    "search_placeholder": ("Pokémon, Attacken, Items, Orte …", "Pokémon, moves, items, places …"),
+    "search_button": ("Pokémon, Attacken, Items, Orte …", "Pokémon, moves, items, places …"),
+    "search_placeholder": ("Name, Stichwort oder Frage …", "Name, keyword or question …"),
     "search_hint": ("Tippe, um alles zu durchsuchen.", "Type to search everything."),
     "search_none": ("Nichts gefunden für „{q}“.", "Nothing found for “{q}”."),
+    "search_best": ("Vielleicht hilft das:", "This might help:"),
     "search_loading": ("Suchindex wird geladen …", "Loading the search index …"),
     "search_failed": ("Der Suchindex konnte nicht geladen werden.", "The search index could not be loaded."),
     "search_results": ("Suchergebnisse", "Search results"),
@@ -78,6 +80,7 @@ UI = {
     "kind_location": ("Orte", "Places"),
     "kind_trainer": ("Trainer", "Trainers"),
     "kind_page": ("Seiten", "Pages"),
+    "kind_section": ("Guides & FAQ", "Guides & FAQ"),
     # ---------------------------------------------------------------- filter bar
     "filter": ("Filter", "Filter"),
     "filter_text": ("Liste durchsuchen", "Search this list"),
@@ -224,10 +227,11 @@ SITEMAP = {
 }
 
 # Strings site.js needs (injected into assets/site.js at build time).
-JS_KEYS = ("search", "search_placeholder", "search_hint", "search_none", "search_loading", "search_failed",
+JS_KEYS = ("search", "search_placeholder", "search_hint", "search_none", "search_best", "search_loading", "search_failed",
            "search_results", "search_more", "search_keys_move", "search_keys_open", "search_keys_close",
            "close", "menu", "menu_close", "filter_all", "filter_picked", "filter_count", "filter_none", "fold_all", "unfold_all",
-           "kind_species", "kind_move", "kind_ability", "kind_item", "kind_location", "kind_trainer", "kind_page")
+           "kind_species", "kind_move", "kind_ability", "kind_item", "kind_location", "kind_trainer", "kind_page",
+           "kind_section")
 
 
 def ui(lang, key, **fmt):

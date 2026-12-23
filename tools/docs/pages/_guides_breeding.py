@@ -30,8 +30,9 @@ S = {
         "br_incense": "Baby-Pokémon",
         "br_incense_text": "Baby-Pokémon schlüpfen ohne Rauch-Item: Kein Elternteil muss dafür etwas tragen.",
         "br_sec_odd": "Seltsames Ei",
-        "br_odd_text": "Der Sohn des Pensionspaares in der Pension auf {where} gibt dir einmal ein Seltsames Ei, "
-                       "wenn du seine Frage mit den richtigen vier Wörtern beantwortest. Die Bücher in der "
+        "br_odd_text": "Der Sohn des Pensionspaares in der Pension auf {where} gibt dir jede Woche ein Seltsames "
+                       "Ei, wenn du seine Frage mit den richtigen vier Wörtern beantwortest. Die neue Woche "
+                       "beginnt am Montag. Die Bücher in der "
                        "Pension geben Hinweise. Welche Antwort du gibst, bestimmt das Pokémon im Ei. Das Ei ist "
                        "mit {shiny} % Chance schillernd.",
         "br_col_mon": "Pokémon",
@@ -52,9 +53,9 @@ S = {
         "br_incense": "Baby Pokémon",
         "br_incense_text": "Baby Pokémon hatch without an incense: no parent has to hold anything for it.",
         "br_sec_odd": "Odd Egg",
-        "br_odd_text": "The son of the Day-Care couple at the Day Care on {where} gives you an Odd Egg once if you "
-                       "answer his question with the right four words. The books in the Day Care give hints. "
-                       "Your answer decides which Pokémon is in the egg. The egg has a {shiny}% chance to be "
+        "br_odd_text": "The son of the Day-Care couple at the Day Care on {where} gives you an Odd Egg every week if "
+                       "you answer his question with the right four words. A new week starts on Monday. The "
+                       "books in the Day Care give hints. Your answer decides which Pokémon is in the egg. The egg has a {shiny}% chance to be "
                        "shiny.",
         "br_col_mon": "Pokémon",
         "br_col_words": "Answer (four words)",
@@ -64,9 +65,9 @@ S = {
 GEN = lambda n: n - 1       # value of the GEN_n constant
 
 
-def _rule(ctx, title_key, body, **fmt):
+def _rule(ctx, title_key, body, id, **fmt):
     title = ctx.t(title_key).format(**fmt) if fmt else ctx.t(title_key)
-    return H.sub(title, body)
+    return H.sub(title, body, id=id)
 
 
 def _need(name, gen, pattern=None):
@@ -100,12 +101,16 @@ def render(ctx):
     F.require("src/daycare.c",
               r"if \(GetMonData\(&gPlayerParty\[GetMaxPartySize\(\) - 1\], MON_DATA_SPECIES\) != SPECIES_NONE\)\n\s*return;")
     _need("P_INCENSE_BREEDING", 9, r"if \(P_INCENSE_BREEDING < GEN_9\)\n\s*AlterEggSpeciesWithIncenseItem")
-    special = [_rule(ctx, "br_daycare", U.p(ctx, "br_daycare_text", places=places)),
-               _rule(ctx, "br_oval", U.p(ctx, "br_oval_text", oval=oval)),
-               _rule(ctx, "br_space", U.p(ctx, "br_space_text")),
-               _rule(ctx, "br_incense", U.p(ctx, "br_incense_text"))]
+    special = [_rule(ctx, "br_daycare", U.p(ctx, "br_daycare_text", places=places), "day-care"),
+               _rule(ctx, "br_oval", U.p(ctx, "br_oval_text", oval=oval), "oval-charm"),
+               _rule(ctx, "br_space", U.p(ctx, "br_space_text"), "party-room"),
+               _rule(ctx, "br_incense", U.p(ctx, "br_incense_text"), "babies")]
     out = [H.section(ctx.t("br_sec_special"), "".join(special), id="special")]
 
+    # a new one every week, from Monday on
+    F.require("src/clock.c", r"GetWeekOfDay\(oldDays\) == GetWeekOfDay\(newDays\)\)\n\s*return;[\s\S]*?"
+                             r"FlagClear\(FLAG_RECEIVED_ODD_EGG\);")
+    F.require("src/clock.c", r"WEEKDAY_COUNT - WEEKDAY_MON\) % WEEKDAY_COUNT\) / WEEKDAY_COUNT;")
     odd = B.odd_egg(lang)
     rows = [[U.species(ctx, s, icon=True), H.esc(" · ".join(w))] for s, w in odd.rows]
     out.append(H.section(ctx.t("br_sec_odd"),

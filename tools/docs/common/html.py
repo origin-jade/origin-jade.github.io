@@ -234,9 +234,12 @@ def section(title, body, id=None, intro=None, cls=None):
         " " + cls if cls else "", esc(sid), esc(title), lead, body)
 
 
-def sub(title, body, id=None, cls=None):
-    """Sub-section (h3)."""
-    return "<section%s%s><h3>%s</h3>%s</section>" % (_cls("sub", cls), attrs({"id": id}), esc(title), body)
+def sub(title, body, id=None, cls=None, more_ids=()):
+    """Sub-section (h3). more_ids: further anchors that lead to the same heading."""
+    head = esc(title)
+    for i in more_ids:
+        head = '<span id="%s">%s</span>' % (esc(i), head)
+    return "<section%s%s><h3>%s</h3>%s</section>" % (_cls("sub", cls), attrs({"id": id}), head, body)
 
 
 def prose(html):
@@ -313,10 +316,10 @@ def callout(ctx, kind, html, title=None):
             '<div class="callout-body">%s</div></aside>' % (kind, esc(title or ctx.ui(kind)), html))
 
 
-def details(summary, body, open=False, cls=None):
+def details(summary, body, open=False, cls=None, id=None):
     """Collapsible block (FAQ answer, long list); works without JavaScript."""
-    return "<details%s%s><summary>%s</summary><div class=\"details-body\">%s</div></details>" % (
-        _cls("fold", cls), " open" if open else "", esc(summary), body)
+    return "<details%s%s%s><summary>%s</summary><div class=\"details-body\">%s</div></details>" % (
+        _cls("fold", cls), attrs({"id": id}), " open" if open else "", esc(summary), body)
 
 
 def meter(value, maximum, cls=None, label=None):

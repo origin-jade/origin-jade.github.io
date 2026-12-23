@@ -24,6 +24,7 @@ from common import slugs
 from gamedata import (abilities, dex_options, dex_texts, hand_breeding, items, maps, moves, species, tu,
                       typeinfo)
 
+from pages import _guides_legendaries as LEG
 from pages import _pokedex_data as D
 from pages import _pokedex_evo as EVO
 
@@ -94,6 +95,9 @@ STRINGS = {
         "sec_forms": "Formen",
         "sec_moves": "Attacken",
         "sec_where": "Fundorte",
+        "guide": "Guide",
+        "guide_link": "So bekommst du es",
+        "guide_text": "Alle Schritte und Bedingungen",
         "area_alt": "Karte von {region} mit den Fundorten",
         "area_jk": "Kanto und Johto",
         "sec_breeding": "Zucht",
@@ -221,6 +225,9 @@ STRINGS = {
         "sec_forms": "Forms",
         "sec_moves": "Moves",
         "sec_where": "Where to find it",
+        "guide": "Guide",
+        "guide_link": "How to get it",
+        "guide_text": "All steps and conditions",
         "area_alt": "Map of {region} with the places where it is found",
         "area_jk": "Kanto and Johto",
         "sec_breeding": "Breeding",
@@ -880,6 +887,10 @@ def _where_section(ctx, site, sp, first, kinds):
     wild = _wild_rows(ctx, site, sp)
     special = _special_rows(ctx, site, sp)
     direct = bool(wild or special)
+    frag = LEG.anchors().get(sp.const)
+    if frag and ctx.url(LEG.PATH):
+        out.append(H.callout(ctx, "tip", '<p><a href="%s#%s"><strong>%s</strong></a><br>%s</p>' % (
+            ctx.url(LEG.PATH), frag, H.esc(t("guide_link")), H.esc(t("guide_text"))), title=t("guide")))
     if first and first != D.REGIONS[0]:
         earlier = D.REGIONS[:D.REGIONS.index(first)]
         out.append(H.callout(ctx, "note", H.p(t("first_region", name=sp.name, region=ctx.ui("region_" + first),

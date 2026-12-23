@@ -115,7 +115,7 @@ def _hero(ctx):
             '<button class="hero-search" type="button" data-search-open><span class="i i-search" aria-hidden="true">'
             '</span><span>%s</span><kbd aria-hidden="true">/</kbd></button>%s</div></section>'
             % (art, H.esc(t("eyebrow", version=site_config.VERSION[ctx.lang])), H.esc(head), H.esc(tail),
-               H.esc(t("lead")), H.esc(ctx.ui("search_placeholder")),
+               H.esc(t("lead")), H.esc(ctx.ui("search_button")),
                '<ul class="hero-facts">%s</ul>' % facts if facts else ""))
 
 

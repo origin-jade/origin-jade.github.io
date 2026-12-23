@@ -11,7 +11,8 @@ Each language is built in its own process (in parallel). A page module in
 tools/docs/pages/ is run twice per language: register(ctx), then render(ctx);
 see FRAMEWORK2.md. The same sources give byte-identical output.
 
-  --only     render only these modules (all modules still register, so links resolve)
+  --only     render only these modules (all modules still register, so links resolve); the search
+             index then holds the guide sections of these modules only
   --fast     with --only: skip the register pass of the other modules and take their
              pages from the last full build into the same --out (quick iteration)
   --skip-assets  do not re-export images that already exist
@@ -167,9 +168,14 @@ def build_language(a):
                 game = spellings.get((e.kind, e.key))
                 if game and search.fold(game) not in search.fold("%s %s %s" % (e.title, kw or "", e.sub or "")):
                     kw = ("%s %s" % (kw, game)).strip() if kw else game
-                entries.append((e.title, e.kind, e.url, kw, e.icon, e.sub))
-                if e.icon:
-                    ctx.used_assets.setdefault("assets/" + e.icon, "search")
+                entries.append((e.title, e.kind, e.url, kw, e.icon, e.sub, search.spelling(lang, e.kind, e.key)))
+        found, problems, warnings = search.section_entries(lang, ctx.sections, complete=not only)
+        entries += found
+        ctx.problems += problems
+        ctx.warnings += warnings
+        for e in entries:
+            if e[4]:
+                ctx.used_assets.setdefault("assets/" + e[4], "search")
         ctx.write_asset("search-%s.js" % lang, search.index_js(lang, slugs.KINDS, entries))
         n_search = len(entries)
 

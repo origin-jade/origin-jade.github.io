@@ -35,7 +35,7 @@ import os
 import re
 import time
 
-from . import i18n, slugs
+from . import i18n, search, slugs
 from . import html as H
 
 _HEAD_RE = re.compile(r'<section class="sec[^"]*" id="([^"]+)"[^>]*>\s*<h2[^>]*>(.*?)</h2>', re.S)
@@ -90,6 +90,7 @@ class Context:
         self.used_assets = {}               # "assets/..." -> first page
         self.written_assets = set()
         self.written = {}                   # page path -> size in bytes
+        self.sections = {}                  # page path -> (title, [(id, heading, html)]) for the search
         self.page_ids = {}                  # page path -> frozenset(ids)
         self.page_links = {}                # page path -> [(raw, target path|None, frag)]
         self.timings = {}
@@ -335,6 +336,8 @@ class Context:
         with open(self._path(rel), "w", encoding="utf-8", newline="\n") as f:
             f.write(doc)
         self.written[page.path] = len(doc.encode("utf-8"))
+        if page.path in search.WORDS:
+            self.sections[page.path] = (title or page.title, search.sections(body))
         page.rendered = True
         if self._checks is not None:
             self._checks.page(self, page, doc)
@@ -502,7 +505,7 @@ class Context:
         o.append('<button class="search-btn" type="button" data-search-open aria-haspopup="dialog" '
                  'aria-keyshortcuts="/ Control+K Meta+K"><span class="i i-search" aria-hidden="true"></span>'
                  '<span class="search-btn-text">%s</span><span class="sr">%s</span><kbd aria-hidden="true">/</kbd>'
-                 '</button>' % (H.esc(ui("search_placeholder")), H.esc(ui("search_open"))))
+                 '</button>' % (H.esc(ui("search_button")), H.esc(ui("search_open"))))
         o.append('<div class="top-actions"><div class="lang" role="group" aria-label="%s">%s</div>'
                  '<button class="theme-btn" type="button" data-theme-toggle aria-label="%s" title="%s">'
                  '<span class="i i-theme" aria-hidden="true"></span></button></div>'

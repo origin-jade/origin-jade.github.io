@@ -180,7 +180,7 @@ from the registry (number of species, moves, abilities, items, locations, traine
 ## 6. Search
 
 Every registered entry with `search=True` goes into `assets/search-<lang>.js`
-(`[title, kind, url, keywords, icon, sub]`), in kind order, inside a kind in registration order
+(`[title, kind, url, keywords, icon, sub, more]`), in kind order, inside a kind in registration order
 (register in the order you want ties to appear, e.g. Pokédex order).
 
 * `title` what is matched first and shown; `sub` a short second line shown at the right
@@ -191,6 +191,12 @@ Every registered entry with `search=True` goes into `assets/search-<lang>.js`
   (`gluh`, `glueh` and `glüh` find “Glühbirne”); every word of the query must match; ranking exact title >
   title prefix > word start > inside the title > keywords/sub; grouped by kind (7 per group, 40 if only one
   kind matches).
+* Sections: the pages listed in `common/searchwords.py` also go into the index section by section (kind
+  `section`, every section, sub-section and FAQ fold with an id). `WORDS` holds the words players type for each of
+  them, `more` the remaining words of its text. A new section needs an entry there (build warning), an entry whose
+  section is gone is an error. `SPELLINGS` adds a second spelling to a name the game shortens.
+* Whole questions: when the strict match finds nothing useful, filler words are dropped, rare words count more and
+  small typos are forgiven; the best sections and names are shown under "This might help".
 
 ## 7. Components (`from common import html as H`)
 

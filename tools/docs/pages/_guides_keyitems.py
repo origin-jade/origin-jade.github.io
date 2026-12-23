@@ -6,6 +6,7 @@ in the map scripts, the field-use functions of src/data/items.h). Every key item
 a page must have a text here, otherwise the build stops.
 """
 from common import html as H
+from gamedata import hand_facts as F
 from gamedata import items as IT, locations as LOC, maps, species as SP
 from pages import _game_util as U
 from pages import _items_data as D
@@ -105,6 +106,12 @@ S = {
         "ki_fossil_intro": "Ein Forscher macht aus einem Fossil ein Pokémon, so oft du eines bringst. Im Labor der "
                            "{alph} verlässt du dafür kurz das Labor und kommst zurück; {kabuto} hat dort vor dem "
                            "vierten Johto-Orden Lv. 5, danach Lv. 20.",
+        "ki_fossil2_title": "Das zweite Fossil in Hoenn",
+        "ki_fossil2_1": "Im {mirage} nimmst du eins der beiden Fossilien, das andere versinkt im Sand. Du findest es "
+                        "nach deinem ersten Titel in Hoenn am Ende des {underpass}.",
+        "ki_fossil2_2": "Der Weg: Geh auf {route114} in das Haus des Fossilmaniacs und dort in seinen Tunnel. Vor "
+                        "dem Titel ist der Durchgang am Ende noch zu.",
+        "ki_underpass": "Wüstentunnels",
     },
     "en": {
         "ki_lead": "What every key item does, where you get it and what it unlocks.",
@@ -195,6 +202,12 @@ S = {
         "ki_fossil_intro": "A scientist turns a fossil into a Pokémon, as often as you bring one. In the lab at the "
                            "{alph} you leave the lab for a moment and come back; {kabuto} is Lv. 5 there before the "
                            "fourth Johto badge and Lv. 20 after it.",
+        "ki_fossil2_title": "The second fossil in Hoenn",
+        "ki_fossil2_1": "In the {mirage} you take one of the two fossils and the other one sinks into the sand. After "
+                        "your first title in Hoenn you find it at the end of the {underpass}.",
+        "ki_fossil2_2": "The way there: enter the Fossil Maniac's house on {route114} and go into his tunnel. Before "
+                        "the title the passage at its end is still closed.",
+        "ki_underpass": "Desert Underpass",
     },
 }
 
@@ -274,6 +287,19 @@ def _fossil_use(ctx, const, v):
     return U.fmt(ctx, "ki_fossil", mon=U.species(ctx, sp), labs=U.join(ctx, parts), **v)
 
 
+def _second_fossil(ctx):
+    """The fossil left in the Mirage Tower lies in the Desert Underpass after the Hoenn title."""
+    F.require("data/maps/Route114_FossilManiacsTunnel/scripts.inc",
+              r"call_if_unset FLAG_IS_HOENN_CHAMPION, \w+_CloseDesertUnderpass")
+    F.require("data/maps/DesertUnderpass/scripts.inc",
+              r"goto_if_set FLAG_CHOSE_ROOT_FOSSIL, \w+_GiveClawFossil\n\tgoto_if_set FLAG_CHOSE_CLAW_FOSSIL, "
+              r"\w+_GiveRootFossil")
+    return H.callout(ctx, "tip", U.p(
+        ctx, "ki_fossil2_1", mirage=U.mapsec(ctx, "MAPSEC_MIRAGE_TOWER"),
+        underpass=H.location_link(ctx, "MAPSEC_DESERT_UNDERPASS", ctx.t("ki_underpass")))
+        + U.p(ctx, "ki_fossil2_2", route114=U.mapsec(ctx, "MAPSEC_ROUTE_114")), title=ctx.t("ki_fossil2_title"))
+
+
 def render(ctx):
     t = ctx.t
     lang = ctx.lang
@@ -303,9 +329,11 @@ def render(ctx):
                 ctx.todo("key items guide: no source known for %s" % it.name)
             use = _fossil_use(ctx, c, v) if sec == "ki_sec_fossil" else U.fmt(ctx, c, **v)
             rows.append([U.item(ctx, it, icon=True), use, "<br>".join(where) if where else None])
+        body = H.table(cols, rows)
         intro = U.fmt(ctx, "ki_legend_link", **v) if sec == "ki_sec_legend" else None
         if sec == "ki_sec_fossil":
             intro = U.fmt(ctx, "ki_fossil_intro", alph=U.place(ctx, "RuinsOfAlph_Lab_hns"),
                           kabuto=U.species(ctx, "SPECIES_KABUTO"))
-        out.append(H.section(t(sec), H.table(cols, rows), id=sec[7:], intro=intro))
+            body = _second_fossil(ctx) + body
+        out.append(H.section(t(sec), body, id=sec[7:], intro=intro))
     ctx.end("".join(out), lead=H.esc(t("ki_lead")))

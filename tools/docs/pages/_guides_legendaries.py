@@ -22,6 +22,7 @@ are written by hand from the map scripts:
 from common import html as H
 from gamedata import hand_facts as F
 from gamedata import items as IT, maps, species as SP
+from gamedata import wild_maps as WM
 from gamedata import wild_statics as WS
 from pages import _game_util as U
 from pages import _pokedex_data as PD
@@ -53,6 +54,11 @@ S = {
                         "{map} und {mystic} bekommst du nirgends. Jedes legendäre Pokémon gibt es genau einmal, "
                         "an den Orten auf dieser Seite.",
         "lg_free_1": "Keine Bedingung: Das Pokémon wartet dort, sobald du den Ort erreichst.",
+        "lg_moltres_1": "Geh in der Siegesstraße auf die Ebene {below}. Links unten auf der Karte führt eine "
+                        "Leiter weiter nach oben. Davor liegt ein Felsen, den du mit {rocksmash} zerschlägst.",
+        "lg_moltres_2": "Die Leiter führt in eine kleine Kammer ({floor}). Schieb dort die Felsbrocken mit "
+                        "{strength} aus dem Weg.",
+        "lg_moltres_3": "Dahinter wartet {mon}. Eine weitere Bedingung gibt es nicht.",
         "lg_mewtwo_1": "Werde Champ von Kanto. Danach gibt der Wächter den Eingang der {ceruleancave} frei.",
         "lg_mewtwo_2": "{mon} wartet im Untergeschoss der Höhle.",
         "lg_mew_1": "Keine Bedingung. Im untersten Stockwerk des {mtmoon} führt ein Durchgang in eine eigene "
@@ -113,6 +119,7 @@ S = {
                         "davon, und {eusine} schickt dich zum {tintower}.",
         "lg_suicune_5": "Besiege die Kimono-Girls: Mit ihrer Glocke lässt dich der Weise in den {tintower}.",
         "lg_suicune_6": "{mon} wartet im Erdgeschoss des {tintower}.",
+        "lg_beasts_title": "Raikou und Entei",
         "lg_beasts_1": "Geh in {ecruteak} in die {burned}. Nach dem Kampf gegen deinen Rivalen fällst du ins "
                        "Untergeschoss; dort laufen die drei davon.",
         "lg_beasts_2": "{raikou} und {entei} streifen ab jetzt über die Routen von Johto und wechseln ständig "
@@ -151,6 +158,14 @@ S = {
                         "neuen Höhleneingang.",
         "lg_weather_note": "Das Wetter zieht nach 1.000 Schritten weiter. Frag dann den Forscher erneut. Sind "
                            "beide noch zu haben, entscheidet der Zufall, wessen Wetter er meldet.",
+        "lg_gone_title": "Geflohen oder besiegt?",
+        "lg_gone_1": "{b} (du oder das Pokémon): Nach {days} Tageswechseln kannst du es wieder treffen.",
+        "lg_gone_2": "{b}: Es kommt nach deinem nächsten Sieg über eine Pokémon-Liga zurück.",
+        "lg_gone_3": "Das Wetter endet nach dem Kampf. Frag den Forscher danach neu, die Route wird neu ausgelost.",
+        "lg_gone_4": "{b} Dann kannst du im Moment keins von beiden treffen. Jedes ist entweder gefangen, besiegt "
+                     "oder vor weniger als {days} Tageswechseln geflohen. Fehlt nur eins, meldet er das Wetter des "
+                     "anderen.",
+        "lg_gone_b1": "Geflohen", "lg_gone_b2": "Besiegt", "lg_gone_b4": "Er meldet kein ungewöhnliches Wetter?",
         "lg_rayquaza_1": "Spiel die Geschichte von Hoenn, bis Wassili dir den {skypillar} öffnet, und wecke "
                          "{mon} auf der Spitze.",
         "lg_rayquaza_2": "Sieh zu, wie {mon} den Kampf in {sootopolis} beendet.",
@@ -207,6 +222,11 @@ S = {
                         "and the {mystic} are not handed out anywhere. Every legendary Pokémon exists exactly "
                         "once, at the places on this page.",
         "lg_free_1": "No condition: the Pokémon waits there as soon as you reach the place.",
+        "lg_moltres_1": "Go to {below} of Victory Road. A ladder in the bottom left part of the map leads further "
+                        "up. A rock blocks the way to it. Break it with {rocksmash}.",
+        "lg_moltres_2": "The ladder leads to a small chamber ({floor}). Push the boulders out of the way with "
+                        "{strength}.",
+        "lg_moltres_3": "{mon} waits behind them. There is no other condition.",
         "lg_mewtwo_1": "Become Champion of Kanto. After that the guard clears the entrance of {ceruleancave}.",
         "lg_mewtwo_2": "{mon} waits in the basement of the cave.",
         "lg_mew_1": "No condition. On the lowest floor of {mtmoon} a passage leads into a small cave of its own. "
@@ -266,6 +286,7 @@ S = {
                         "and {eusine} sends you to the {tintower}.",
         "lg_suicune_5": "Defeat the Kimono Girls: with their bell the sage lets you into the {tintower}.",
         "lg_suicune_6": "{mon} waits on the ground floor of the {tintower}.",
+        "lg_beasts_title": "Raikou and Entei",
         "lg_beasts_1": "Enter the {burned} in {ecruteak}. After the battle against your rival you fall into the "
                        "basement; the three run away there.",
         "lg_beasts_2": "From now on {raikou} and {entei} roam the routes of Johto and keep changing routes. You "
@@ -303,6 +324,14 @@ S = {
                         "named route.",
         "lg_weather_note": "The weather moves on after 1,000 steps. Ask the scientist again then. If both are "
                            "still available, chance decides whose weather he reports.",
+        "lg_gone_title": "Fled or knocked out?",
+        "lg_gone_1": "{b} (you or the Pokémon): you can meet it again after {days} day changes.",
+        "lg_gone_2": "{b}: it comes back after your next victory over a Pokémon League.",
+        "lg_gone_3": "The weather ends after the battle. Ask the scientist again then, the route is drawn anew.",
+        "lg_gone_4": "{b} Then you cannot meet either of them right now. Each one is caught, knocked out or fled "
+                     "less than {days} day changes ago. If only one is missing, he reports the weather of the other "
+                     "one.",
+        "lg_gone_b1": "Fled", "lg_gone_b2": "Knocked out", "lg_gone_b4": "He reports no abnormal weather?",
         "lg_rayquaza_1": "Play the Hoenn story until Wallace opens the {skypillar} for you, and wake {mon} at "
                          "the top.",
         "lg_rayquaza_2": "Watch {mon} end the battle in {sootopolis}.",
@@ -369,23 +398,25 @@ SPECIES = {
     "relicanth": "SPECIES_RELICANTH", "regirock": "SPECIES_REGIROCK", "regice": "SPECIES_REGICE",
     "registeel": "SPECIES_REGISTEEL", "kyogre": "SPECIES_KYOGRE", "groudon": "SPECIES_GROUDON",
 }
-MOVES = {"dig": "MOVE_DIG", "rocksmash": "MOVE_ROCK_SMASH", "flash": "MOVE_FLASH"}
+MOVES = {"dig": "MOVE_DIG", "rocksmash": "MOVE_ROCK_SMASH", "flash": "MOVE_FLASH", "strength": "MOVE_STRENGTH"}
+# Lugia and Ho-Oh: level of the chosen one and of the other one
+LV_STORY, LV_OTHER = 70, 75
 
 # Entry: (species consts, map folder of the encounter, script levels, step keys, note keys, sub-blocks)
 # sub-blocks: [(title key, [step keys])] for an entry with two ways.
 KANTO = (
     (("SPECIES_ARTICUNO",), "SeafoamIslands_B4F_Frlg", (40,), ("lg_free_1",), (), ()),
     (("SPECIES_ZAPDOS",), "PowerPlant_Frlg", (40,), ("lg_free_1",), (), ()),
-    (("SPECIES_MOLTRES",), "VictoryRoad_4F_Frlg", (40,), ("lg_free_1",), (), ()),
+    (("SPECIES_MOLTRES",), "VictoryRoad_4F_Frlg", (40,), ("lg_moltres_1", "lg_moltres_2", "lg_moltres_3"), (), ()),
     (("SPECIES_MEWTWO",), "CeruleanCave_B1F_Frlg", (45,), ("lg_mewtwo_1", "lg_mewtwo_2"), (), ()),
     (("SPECIES_MEW",), "MtMoon_Cave_Frlg", (30,), ("lg_mew_1",), (), ()),
     (("SPECIES_JIRACHI",), "Route4_Frlg", (80,), ("lg_jirachi_1", "lg_jirachi_2", "lg_jirachi_3"),
      ("lg_jirachi_note",), ()),
 )
 JOHTO = (
-    (("SPECIES_LUGIA",), "WhirlIslands_LugiaChamber_hns", (70, 75), (), (),
+    (("SPECIES_LUGIA",), "WhirlIslands_LugiaChamber_hns", (LV_STORY, LV_OTHER), (), (),
      (("lg_lugia_a", ("lg_lugia_a1", "lg_lugia_a2")), ("lg_lugia_b", ("lg_lugia_b1", "lg_lugia_b2", "lg_lugia_b3")))),
-    (("SPECIES_HO_OH",), "TinTower_RoofDay_hns", (70, 75), (), (),
+    (("SPECIES_HO_OH",), "TinTower_RoofDay_hns", (LV_STORY, LV_OTHER), (), (),
      (("lg_hooh_a", ("lg_hooh_a1", "lg_hooh_a2", "lg_hooh_a3")), ("lg_hooh_b", ("lg_hooh_b1", "lg_hooh_b2", "lg_hooh_b3")))),
     (("SPECIES_SUICUNE",), "TinTower_1F_hns", (65,),
      ("lg_suicune_1", "lg_suicune_2", "lg_suicune_3", "lg_suicune_4", "lg_suicune_5", "lg_suicune_6"), (), ()),
@@ -405,7 +436,8 @@ HOENN = (
     (("SPECIES_DEOXYS",), "BirthIsland_Exterior_hns", (80,),
      ("lg_deoxys_1", "lg_deoxys_2", "lg_deoxys_3", "lg_deoxys_4"), ("lg_deoxys_note",), ()),
 )
-TITLES = {("SPECIES_REGIROCK", "SPECIES_REGICE", "SPECIES_REGISTEEL"): "lg_regi_title",
+TITLES = {("SPECIES_RAIKOU", "SPECIES_ENTEI"): "lg_beasts_title",
+          ("SPECIES_REGIROCK", "SPECIES_REGICE", "SPECIES_REGISTEEL"): "lg_regi_title",
           ("SPECIES_KYOGRE", "SPECIES_GROUDON"): "lg_weather_title",
           ("SPECIES_LATIAS", "SPECIES_LATIOS"): "lg_lati_title"}
 # Fixed encounters: (species, [map folders], text key)
@@ -440,11 +472,42 @@ def _check(levels, consts, folder, want):
         c = SP.by_const(c, "de").const          # a species with forms answers with its base form
         mid = maps.by_dir(folder, "de").id if folder else None
         have = levels.get((c, mid))
-        if folder == "VictoryRoad_4F_Frlg":       # the object is on 4F, its script in the 3F file
-            have = levels.get((c, maps.by_dir("VictoryRoad_3F_Frlg", "de").id))
         if have is None or not set(want) <= have:
             raise ValueError("legendaries guide: %s at %s has levels %s, the page says %s"
                              % (c, folder, sorted(have or ()), list(want)))
+
+
+def _check_choice():
+    """The chosen one of Lugia and Ho-Oh has LV_STORY, the other one LV_OTHER."""
+    for folder, const, choice in (("WhirlIslands_LugiaChamber_hns", "SPECIES_LUGIA", 1),
+                                  ("TinTower_RoofDay_hns", "SPECIES_HO_OH", 2)):
+        path = "data/maps/%s/scripts.inc" % folder
+        F.require(path, r"goto_if_ne VAR_COMPLETED_\w+, 2, \w+Postgame\n(?:\t.*\n)*?\tseteventmon %s, %d\n"
+                  % (const, LV_STORY))
+        F.require(path, r"goto_if_eq VAR_LUGIA_OR_HOOH, %d, \w+PostgameChosen\n\tseteventmon %s, %d\n"
+                  % (choice, const, LV_OTHER))
+
+
+def anchors():
+    """{species const: section id} of the legendary Pokémon with a way described here."""
+    out = {}
+    for entry in KANTO + JOHTO + HOENN:
+        for c in entry[0]:
+            sp = SP.by_const(c, "de")
+            if WS.is_legendary(sp):
+                out[sp.const] = _anchor(sp)
+    return out
+
+
+def _anchor(sp):
+    return sp.slug.replace("_", "-")
+
+
+def _floor(ctx, folder):
+    """(floor name of a map, link to the maps of its place with that name)"""
+    m = maps.by_dir(folder, ctx.lang)
+    name = WM.floor_name(folder.split("_")[1], ctx.lang)
+    return H.esc(name), U.anchor_link(ctx, ctx.entry("location", m.mapsec).path, "map", name)
 
 
 def _vals(ctx):
@@ -457,7 +520,8 @@ def _vals(ctx):
     v["gold"] = U.quote(ctx, F.c_string("src/strings.c", "gText_Gold", ctx.lang).title())
     v["silver"] = U.quote(ctx, F.c_string("src/strings.c", "gText_Silver", ctx.lang).title())
     v["completion"] = U.page(ctx, "guides/completion", ctx.t("lg_completion"))
-    v["lv_story"], v["lv_other"] = 78, 80
+    v["lv_story"], v["lv_other"] = LV_STORY, LV_OTHER
+    v["floor"], v["below"] = _floor(ctx, "VictoryRoad_4F_Frlg")[0], _floor(ctx, "VictoryRoad_3F_Frlg")[1]
     v["days"] = WS.legendary_rules()[0] if isinstance(WS.legendary_rules(), (tuple, list)) else WS.legendary_rules()
     return v
 
@@ -471,7 +535,10 @@ def _entry(ctx, vals, levels, entry):
     title = ctx.t(TITLES[consts]) if consts in TITLES else sps[0].name
     meta = [(ctx.t("lg_level"), H.esc(" / ".join(ctx.level(x) for x in want)))]
     if folder:
-        meta.insert(0, (ctx.t("lg_where"), U.place(ctx, folder)))
+        where = U.place(ctx, folder)
+        if folder == "VictoryRoad_4F_Frlg":
+            where += " (%s)" % v["floor"]
+        meta.insert(0, (ctx.t("lg_where"), where))
     body = H.kv(meta)
     if steps:
         body += H.steps([U.fmt(ctx, k, **v) for k in steps])
@@ -479,10 +546,14 @@ def _entry(ctx, vals, levels, entry):
         body += "<p><strong>%s</strong></p>" % H.esc(ctx.t(tkey)) + H.steps([U.fmt(ctx, k, **v) for k in skeys])
     if notes:
         body += H.callout(ctx, "note", "".join("<p>%s</p>" % U.fmt(ctx, k, **v) for k in notes))
+    if "SPECIES_KYOGRE" in consts:
+        body += H.callout(ctx, "tip", "".join(
+            U.p(ctx, "lg_gone_%d" % n, b=U.b(H.esc(ctx.t("lg_gone_b%d" % n))) if n != 3 else "", **v)
+            for n in (1, 2, 3, 4)), title=ctx.t("lg_gone_title"))
     icons = "".join(H.sprite(ctx, sp, scale=1) for sp in sps)
     return H.sub(title, H.split(body, '<div class="plates">%s</div>' % "".join(
         H.plate(H.sprite(ctx, sp, scale=1), U.species(ctx, sp)) for sp in sps)) if icons else body,
-        id=sps[0].slug.replace("_", "-"))
+        id=_anchor(sps[0]), more_ids=[_anchor(sp) for sp in sps[1:]])
 
 
 def render(ctx):
@@ -491,6 +562,7 @@ def render(ctx):
     vals = _vals(ctx)
     levels = _levels(ctx.lang)
     F.require("src/legendaries_oj.c", r"#define FLEE_COOLDOWN_DAYS\s+%d\b" % vals["days"])
+    _check_choice()
     out = []
     rules = [U.fmt(ctx, k, **vals) for k in ("lg_rule_caught", "lg_rule_ko", "lg_rule_fled", "lg_rule_lost",
                                               "lg_rule_roam", "lg_rule_enter", "lg_rule_also")]

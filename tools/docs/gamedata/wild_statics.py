@@ -9,7 +9,8 @@ Entry fields:
     kind      "gift" | "egg" | "static" | "static_shiny" | "trade" | "roamer"
     species   species id
     levels    sorted list of script levels (trades: [] - the level of the Pokémon given)
-    map_id    map of the script (roamers: None)
+    map_id    map of the script, or of the object when it stands elsewhere (OBJECT_MAPS;
+              roamers: None)
     sources   [(file, line)] of every script line merged into this entry
     shiny     "roll" (normal shiny roll), "never", "always", "preview" (starter: shiny
               exactly when the selection preview was: SHINY_MODE_ALWAYS/NEVER branches),
@@ -54,6 +55,8 @@ LABEL = re.compile(r"^(\w+)::?", re.M)
 GIVEMON_ARGS = ("species", "level", "item", "ball", "nature", "abilityNum", "gender", "hpEv", "atkEv", "defEv",
                 "speedEv", "spAtkEv", "spDefEv", "hpIv", "atkIv", "defIv", "speedIv", "spAtkIv", "spDefIv",
                 "move1", "move2", "move3", "move4", "shinyMode")
+# (script label) -> map of the object that runs a script of another map file
+OBJECT_MAPS = {"VictoryRoad_3F_EventScript_Moltres": "VictoryRoad_4F_Frlg"}
 SHARED_SCRIPTS = ("data/scripts/kecleon.inc", "data/scripts/gift_pichu.inc")
 
 
@@ -158,7 +161,7 @@ def _script_files():
     return out
 
 
-def _legendary_flags(sp):
+def is_legendary(sp):
     return any(SP.field(sp, k) for k in ("isLegendary", "isMythical", "isSubLegendary", "isRestrictedLegendary"))
 
 
@@ -177,6 +180,17 @@ def _string(init):
     s = str(init)
     m = re.search(r'"((?:[^"\\]|\\.)*)"', s)
     return re.sub(r"\\(['\"])", r"\1", m.group(1)) if m else s
+
+
+def _object_map(label, mid):
+    """Map id of the object that runs the script `label` of map `mid`."""
+    folder = OBJECT_MAPS.get(label)
+    if folder is None:
+        return mid
+    m = maps.by_dir(folder, "de")
+    if not any(o.get("script") == label for o in m.data["object_events"]):
+        raise TU.DataError("%s: no object runs %s any more" % (folder, label))
+    return m.id
 
 
 def entries(lang=None):
@@ -243,7 +257,7 @@ def _entries(lang):
                     if not sid:
                         continue
                     kind = "static_shiny" if cmd == "setwildbattleshiny" else "static"
-                    e = add((kind, mid, path, sid), kind=kind, species=sid, map_id=mid)
+                    e = add((kind, mid, path, sid), kind=kind, species=sid, map_id=_object_map(label, mid))
                     e.shiny_modes.add("SHINY_MODE_ALWAYS" if kind == "static_shiny" else "SHINY_MODE_RANDOM")
                     lvl = _num(lv or "")
                     if lvl is not None and lvl not in e.levels:
@@ -304,7 +318,7 @@ def _entries(lang):
             e.shiny = "always"
         else:
             e.shiny = "roll"
-        e.legendary = _legendary_flags(SP.by_id(e.species))
+        e.legendary = is_legendary(SP.by_id(e.species))
         out.append(e)
     out += roamers()
     return tuple(out)

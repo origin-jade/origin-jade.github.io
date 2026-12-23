@@ -107,6 +107,13 @@ STRINGS = {
                      "verschlossen, bis du die Top Vier von Kanto besiegt hast. Danach ruft dich Prof. Eich in "
                      "sein Labor in {oak_lab} und gibt dir den {gs_ball}; erst dann lässt dich die Wache durch. "
                      "Den {gs_ball} bringst du nach {elm_town}.",
+        "underpass_title": "So kommst du hinein",
+        "underpass_1": "Der Zugang öffnet sich nach deinem ersten Titel in Hoenn. Er liegt am Ende des Tunnels im "
+                       "Haus des Fossilmaniacs auf {route114}.",
+        "underpass_2": "Ganz rechts im Wüstentunnel liegt das Fossil, das du im {mirage} nicht genommen hast.",
+        "hill_title": "Ab wann erreichbar",
+        "hill_1": "Sobald du in {olivine} bist. Geh nach Westen auf {route40} und durch das Tor nach Norden. Dort "
+                  "versperrt nichts mehr den Weg, auch Surfer brauchst du nicht.",
         "sec_wild": "Wilde Pokémon",
         "wild_intro": "Die Chancen sind die Werte, die das Spiel hier verwendet.",
         "wild_times": "Tagsüber heißt {d0} bis {d1} Uhr, nachts {n0} bis {n1} Uhr.",
@@ -297,6 +304,13 @@ STRINGS = {
                      "you have beaten the Elite Four of Kanto. After that Prof. Oak calls you to his lab in "
                      "{oak_lab} and hands you the {gs_ball}; only then does the guard let you pass. You take "
                      "the {gs_ball} to {elm_town}.",
+        "underpass_title": "How to get in",
+        "underpass_1": "The entrance opens after your first title in Hoenn. It is at the end of the tunnel in the "
+                       "Fossil Maniac's house on {route114}.",
+        "underpass_2": "At the far right of the Desert Underpass lies the fossil you did not take in the {mirage}.",
+        "hill_title": "When you can get there",
+        "hill_1": "As soon as you reach {olivine}. Go west to {route40} and north through the gate. Nothing blocks "
+                  "the way there, and you do not need Surf either.",
         "sec_wild": "Wild Pokémon",
         "wild_intro": "The rates are the values the game uses here.",
         "wild_times": "Day means {d0}:00 to {d1}:00, night {n0}:00 to {n1}:00.",
@@ -622,7 +636,7 @@ def _render_location(ctx, loc, prev, nxt):
             V.items_section(ctx, loc), V.shops_section(ctx, loc), V.tutors_section(ctx, loc)]
     secs = [s for s in secs if s]
     maps_sec = V.map_section(ctx, loc)
-    note = V.gate_note(ctx, loc)
+    note = V.gate_note(ctx, loc) or V.access_note(ctx, loc)
     if note:
         body.append(note)
     elif not secs:

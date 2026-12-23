@@ -868,6 +868,23 @@ def gate_note(ctx, loc):
     return H.callout(ctx, "note", H.p(text))
 
 
+# place -> (title key, text keys, places named in the text): since when and how to get there
+ACCESS = {
+    "MAPSEC_DESERT_UNDERPASS": ("underpass_title", ("underpass_1", "underpass_2"),
+                                {"route114": "MAPSEC_ROUTE_114", "mirage": "MAPSEC_MIRAGE_TOWER"}),
+    "MAPSEC_TRAINER_HILL": ("hill_title", ("hill_1",),
+                            {"olivine": "MAPSEC_OLIVINE_CITY", "route40": "MAPSEC_ROUTE_40"}),
+}
+
+
+def access_note(ctx, loc):
+    if loc.mapsec not in ACCESS:
+        return ""
+    title, keys, places = ACCESS[loc.mapsec]
+    links = {k: loc_link(ctx, sec) for k, sec in places.items()}
+    return H.callout(ctx, "tip", "".join("<p>%s</p>" % _fmt(ctx, k, **links) for k in keys), title=ctx.t(title))
+
+
 def _map_pictures(ctx, loc):
     """[(label, url, width px, height px)]: the outdoor maps of the place joined along their
     connections, or every floor when it has no outdoor map."""

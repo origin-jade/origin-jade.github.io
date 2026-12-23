@@ -39,8 +39,9 @@ ENTITY_DIRS = {
     "trainer": "battles/trainers",
 }
 
-# The registry kinds, in the order the search groups them.
-KINDS = ("species", "move", "ability", "item", "location", "trainer", "page")
+# The registry kinds, in the order the search groups them ("section": passages of the
+# long-form pages, added to the index by common/search.py).
+KINDS = ("species", "move", "ability", "item", "location", "trainer", "page", "section")
 
 # The seven sections of the site (fixed information architecture): id -> folder.
 SECTIONS = ("home", "game", "pokedex", "world", "battles", "data", "guides")
