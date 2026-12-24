@@ -651,6 +651,7 @@
   var tabsets = $$("[data-tabs]").map(function (box) {
     var panels = $$(":scope > .tab", box);
     if (panels.length < 2) return null;
+    var sync = box.getAttribute("data-sync");
     var bar = el("div", "tablist");
     bar.setAttribute("role", "tablist");
     if (box.getAttribute("aria-label")) bar.setAttribute("aria-label", box.getAttribute("aria-label"));
@@ -663,7 +664,7 @@
       b.setAttribute("aria-controls", p.id);
       p.setAttribute("role", "tabpanel");
       p.setAttribute("aria-labelledby", b.id);
-      b.addEventListener("click", function () { show(i, false); });
+      b.addEventListener("click", function () { show(i, false); if (sync) spread(i); });
       bar.appendChild(b);
       return b;
     });
@@ -682,12 +683,19 @@
       else if (e.key === "ArrowLeft") n = (i - 1 + tabs.length) % tabs.length;
       else if (e.key === "Home") n = 0;
       else if (e.key === "End") n = tabs.length - 1;
-      if (n >= 0) { e.preventDefault(); show(n, true); }
+      if (n >= 0) { e.preventDefault(); show(n, true); if (sync) spread(n); }
     });
+    /* the same choice in every set of this kind, on this page and the next ones */
+    function spread(n) {
+      var top = bar.getBoundingClientRect().top;
+      tabsets.forEach(function (s) { if (s.sync === sync && n < s.panels.length) s.show(n, false); });
+      window.scrollBy(0, bar.getBoundingClientRect().top - top);
+      store("oj-tab-" + sync, String(n));
+    }
     box.insertBefore(bar, panels[0]);
     box.classList.add("is-on");
-    show(0, false);
-    return { panels: panels, show: show };
+    show(sync && store("oj-tab-" + sync) === "1" ? 1 : 0, false);
+    return { panels: panels, show: show, sync: sync };
   }).filter(Boolean);
   /* ---- section tabs: the main sections of a page, one at a time ---- */
   var secTabs = (function () {

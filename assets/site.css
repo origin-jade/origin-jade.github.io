@@ -308,6 +308,7 @@ a.mon-link span, a.item-link span { text-decoration: underline; text-decoration-
   .tbl-stack tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem .75rem; padding: .65rem 0; border-bottom: 1px solid var(--line); }
   .tbl-stack td, .tbl-stack td:first-child, .tbl-stack td:last-child { display: block; min-width: 0; width: auto; padding: 0; border: 0; text-align: left; white-space: normal; }
   .tbl-stack td.main { grid-column: 1 / -1; font-size: 1rem; }
+  .tbl-stack td.wide { grid-column: 1 / -1; }
   .tbl-stack td[data-l]::before { content: attr(data-l); display: block; font-size: .625rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
   .tbl-stack td:empty, .tbl .hide-s { display: none; }
   /* move tables: line 1 level, name, type, category - line 2 the numbers */
