@@ -250,7 +250,10 @@ def evolution(ctx):
               ["UP_GRADE", "DUBIOUS_DISC", "PROTECTOR", "ELECTIRIZER", "MAGMARIZER", "PRISM_SCALE"]),
         _shop(ctx, "kn_stones_h2", "MAPSEC_LILYCOVE_CITY", LILYCOVE,
               ["REAPER_CLOTH", "DEEP_SEA_TOOTH", "DEEP_SEA_SCALE", "PRISM_SCALE"])])
-    swaps = [(IT.by_id(g, ctx.lang), IT.by_id(a, ctx.lang), IT.by_id(b, ctx.lang)) for _m, g, a, b in LS.swaps()]
+    swaps = [(IT.by_id(g, ctx.lang), IT.by_id(a, ctx.lang), IT.by_id(b, ctx.lang)) for m, g, a, b in LS.swaps()
+             if maps.by_id(m).mapsec == "MAPSEC_ROUTE_124"]
+    if len(swaps) != 4:
+        raise F.TU.DataError("trades on Route 124 changed: review guides/good-to-know")
     stones += U.p(ctx, "kn_stones_swap", route=U.mapsec(ctx, "MAPSEC_ROUTE_124")) + FV.both(ctx, *(
         ", ".join(U.fmt(ctx, "kn_stones_swap_1", given=H.item_link(ctx, row[0]), got=H.item_link(ctx, row[i])) for row in swaps)
         for i in (1, 2)))

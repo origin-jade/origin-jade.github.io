@@ -222,6 +222,8 @@ def _entries(lang):
                 a = _named(args, GIVEMON_ARGS)
                 spec = a.get("species", "")
                 cands = [(_species(spec), None)] if spec.startswith("SPECIES_") else _resolve_var(src, spec)
+                if spec == "PLAYER_STARTER_SPECIES" and "YellowStarter" in (label or ""):
+                    cands = [c for c in cands if "PIKACHU" in SP.by_id(c[0]).const]       # his Light Ball
                 lvl = _num(a.get("level", ""))
                 mode = a.get("shinyMode", "SHINY_MODE_RANDOM") or "SHINY_MODE_RANDOM"
                 item = a.get("item")

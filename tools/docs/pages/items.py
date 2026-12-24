@@ -56,8 +56,8 @@ STRINGS = {
         "k_bought": "Kauf bei einer Person – {price}",
         "k_swap": "Tausch gegen {item}",
         "price_here": "{price} (in Johto {johto})",
-        "price_note": "Steht dort „{mode}“, gilt dieser Preis in Kanto und Hoenn. In Johto kostet das Item in beiden "
-                      "Spielverläufen gleich viel.",
+        "price_note": "Bei manchen Items stehen zwei Preise. Der von „{mode}“ gilt in Kanto und Hoenn. In Johto kostet das "
+                      "Item in beiden Spielverläufen gleich viel.",
         "n_bp": "{n} GP",
         "k_shop": "Laden – {price}",
         "k_shop_badges": "Laden – {price} (ab {n} Johto-Orden)",
@@ -135,8 +135,8 @@ STRINGS = {
         "k_bought": "Bought from a person – {price}",
         "k_swap": "Traded for {item}",
         "price_here": "{price} (in Johto {johto})",
-        "price_note": "Where it says “{mode}”, that price applies in Kanto and Hoenn. In Johto the item costs the same in "
-                      "both journeys.",
+        "price_note": "Some items show two prices. The one of “{mode}” applies in Kanto and Hoenn. In Johto the item costs "
+                      "the same in both journeys.",
         "n_bp": "{n} BP",
         "k_shop": "Shop – {price}",
         "k_shop_badges": "Shop – {price} (from {n} Johto badges)",
