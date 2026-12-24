@@ -428,8 +428,8 @@ WORDS = {
             "schalter untergrund tunnel dukatia türen reihenfolge",
             "switches underground tunnel goldenrod doors shutters order"),
         "dragon": (
-            "drachenschrein drachenhöhle prüfung fragen antworten ältester dratini sandra orden",
-            "dragon shrine den test questions answers elder dratini clair badge"),
+            "drachenschrein drachenhöhle prüfung fragen antworten ältester quiz dratini sandra orden",
+            "dragon shrine dragons den quiz test questions answers elder dratini clair badge"),
         "vermilion": (
             "mülleimer major bob orania arena schalter",
             "trash cans lt surge vermilion gym switch"),

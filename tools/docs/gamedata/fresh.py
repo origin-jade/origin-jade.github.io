@@ -1,4 +1,4 @@
-"""The journey "Jede Region neu" / "Fresh Regions" (tx_Mode_FreshRegions): what the game has
+"""The journey "Region Reset" (tx_Mode_FreshRegions): what the game has
 there in place of the data of the continuous journey. Everything else is the same in both.
 
     fresh.mode_names(lang)            -> (name of the continuous journey, name of this one)

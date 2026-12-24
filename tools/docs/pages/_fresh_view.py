@@ -1,4 +1,4 @@
-"""The two journeys side by side: tabs "Durchgehend" / "Jede Region neu" (names of the game).
+"""The two journeys side by side: tabs "Durchgehend" / "Region Reset" (names of the game).
 
 Long lists (trainers, shops) are built twice, once per journey, and handed to mode_tabs(); equal
 content is shown once, without tabs. site.js keeps all tabs of this kind on the same journey and

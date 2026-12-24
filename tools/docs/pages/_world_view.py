@@ -280,9 +280,13 @@ def special_section(ctx, loc):
 
 
 def _mode_notes(ctx, a, b):
-    """Notes of both journeys: the same ones once, the others with the name of the journey."""
-    return ([x for x in a if x in b] + ["%s: %s" % (FV.name(ctx, False), x) for x in a if x not in b]
-            + ["%s: %s" % (FV.name(ctx), x) for x in b if x not in a])
+    """Lines of notes of both journeys: the same ones once, the others with the name of the journey."""
+    out = [" · ".join(x for x in a if x in b)]
+    for fresh, own, other in ((False, a, b), (True, b, a)):
+        rest = [x for x in own if x not in other]
+        if rest:
+            out.append("%s: %s" % (FV.name(ctx, fresh), " · ".join(rest)))
+    return [x for x in out if x]
 
 
 def _special_facts(ctx, e, m, mid, sp, fresh):
@@ -363,7 +367,7 @@ def _special_body(ctx, loc):
         if where:
             chips.append(H.chip(where, "muted"))
         tiles.append(H.ent(ctx.url_for("species", sp.const), sp.name, media=H.mon_icon(ctx, sp),
-                           meta="".join(chips), note=" · ".join(_mode_notes(ctx, notes, notes_b)) or None))
+                           meta="".join(chips), note=_mode_notes(ctx, notes, notes_b) or None))
     if not tiles:
         return ""
     return H.ent_grid(tiles, cls="ents-wide")

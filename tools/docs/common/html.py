@@ -479,12 +479,13 @@ def letter_groups(entries, make_body, id):
 
 # ------------------------------------------------------------------ entity tiles
 def ent(href, title, media=None, meta=None, data=None, note=None, aside=None):
-    """One item of an entity grid: media (icon), title, meta HTML (chips), a short note
+    """One item of an entity grid: media (icon), title, meta HTML (chips), a short note (a list: one line each)
     and an aside (HTML at the right edge, e.g. a count)."""
     inner = "%s<span class=\"ent-b\"><span class=\"ent-t\">%s</span>%s%s</span>%s" % (
         '<span class="ent-m">%s</span>' % media if media else "", esc(title),
         '<span class="ent-x">%s</span>' % meta if meta else "",
-        '<span class="ent-n">%s</span>' % esc(note) if note else "",
+        '<span class="ent-n">%s</span>' % (esc(note) if isinstance(note, str) else "<br>".join(map(esc, note)))
+        if note else "",
         '<span class="ent-a">%s</span>' % aside if aside else "")
     if href:
         return '<li%s><a class="ent" href="%s">%s</a></li>' % (attrs(data), esc(href), inner)

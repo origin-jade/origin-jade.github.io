@@ -1,4 +1,4 @@
-"""Fresh regions (guides/fresh-regions): the second journey of the challenge menu.
+"""Region Reset (guides/region-reset): the second journey of the challenge menu.
 
 Rules: src/fresh_regions.c, src/fresh_shops.c, data/scripts/fresh_regions.inc and the locks of
 src/challenge_menu.c, pinned in _pins(); the badges of the HMs come from gamedata.field_moves.

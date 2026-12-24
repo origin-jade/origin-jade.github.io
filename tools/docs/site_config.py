@@ -6,7 +6,7 @@ Edit this file to change the shown version or to add community links.
 # Shown in the footer and on the start page (both languages).
 VERSION = {"de": "Version 0.9.6 (Beta)", "en": "Version 0.9.6 (Beta)"}
 
-# Note on the start page and in the guide "Fresh Regions" that this version is not out yet.
+# Note on the start page and in the guide "Region Reset" that this version is not out yet.
 # Set to "" on the day of the release.
 PREVIEW = "0.9.6"
 
