@@ -54,6 +54,10 @@ STRINGS = {
         "k_underfoot": "Verstecktes Item (direkt unter dir)",
         "k_gift": "Geschenk oder Ereignis",
         "k_bought": "Kauf bei einer Person – {price}",
+        "k_swap": "Tausch gegen {item}",
+        "price_here": "{price} (in Johto {johto})",
+        "price_note": "Steht dort „{mode}“, gilt dieser Preis in Kanto und Hoenn. In Johto kostet das Item in beiden "
+                      "Spielverläufen gleich viel.",
         "n_bp": "{n} GP",
         "k_shop": "Laden – {price}",
         "k_shop_badges": "Laden – {price} (ab {n} Johto-Orden)",
@@ -129,6 +133,10 @@ STRINGS = {
         "k_underfoot": "Hidden item (right under you)",
         "k_gift": "Gift or event",
         "k_bought": "Bought from a person – {price}",
+        "k_swap": "Traded for {item}",
+        "price_here": "{price} (in Johto {johto})",
+        "price_note": "Where it says “{mode}”, that price applies in Kanto and Hoenn. In Johto the item costs the same in "
+                      "both journeys.",
         "n_bp": "{n} BP",
         "k_shop": "Shop – {price}",
         "k_shop_badges": "Shop – {price} (from {n} Johto badges)",
@@ -241,6 +249,8 @@ def _how(ctx, p):
         return t("k_gift")
     if p.kind == "bought":
         return t("k_bought", price=_price(ctx, p.price))
+    if p.kind == "swap":
+        return t("k_swap", item=IT.by_id(p.price, ctx.lang).name)
     if p.kind == "bp":
         return t("k_bp", price=_price(ctx, p.price))
     if p.kind == "mom":
@@ -272,23 +282,31 @@ def _place_cell(ctx, site, p):
 
 def _where_section(ctx, site, it):
     t = ctx.t
-    a, b = (_where_table(ctx, site, d.get(it.id), i) for d, i in ((site.places, "where"), (site.fresh, "where-neu")))
-    if not a and not b:
+    pairs = _pairs(site, it)
+    if not pairs:
         return ""
-    if b.replace("where-neu", "where") == a:
-        b = a
-    return H.section(t("sec_where"), FV.mode_tabs(ctx, a, b, "mode-where"), id="places", intro=H.esc(t("where_intro")))
+    return H.section(t("sec_where"), _where_table(ctx, site, pairs), id="places", intro=H.esc(t("where_intro")))
 
 
-def _where_table(ctx, site, ps, id):
+def _pairs(site, it):
+    """[(place, place in "fresh regions")]: the same place in both journeys in one row."""
+    return FV.merge(site.places.get(it.id, ()), site.fresh.get(it.id, ()),
+                    lambda p: (p.loc, p.map_id, p.kind, p.qty, p.count))
+
+
+def _hows(ctx, a, b):
+    """HTML: how to get it at a place, per journey when that differs."""
+    return FV.pair(ctx, *(H.esc(_how(ctx, p)) if p else None for p in (a, b)))
+
+
+def _where_table(ctx, site, pairs, id="where"):
     t = ctx.t
-    if not ps:
-        return ""
     rows, attrs = [], []
-    for p in ps:
+    for a, b in pairs:
+        p = a or b
         loc = LOC.by_key(p.loc)
         q = _qty(ctx, p)
-        rows.append([_place_cell(ctx, site, p), H.region_chip(ctx, loc.region), H.esc(_how(ctx, p)),
+        rows.append([_place_cell(ctx, site, p), H.region_chip(ctx, loc.region), _hows(ctx, a, b),
                      H.esc(q) if q else None])
         attrs.append(H.filter_attrs([_loc_title(ctx, p.loc)], region=loc.region))
     cols = [(t("col_place"), "main"), ctx.ui("region"), t("col_how"), (t("col_qty"), "num")]
@@ -386,7 +404,7 @@ def _data_section(ctx, it):
 def _how_tags(site, it):
     kinds = {p.kind for d in (site.places, site.fresh) for p in d.get(it.id, ())}
     tags = []
-    if "shop" in kinds or "bought" in kinds:
+    if kinds & {"shop", "bought", "swap"}:
         tags.append("shop")
     if "ball" in kinds:
         tags.append("ball")
@@ -405,18 +423,19 @@ def _how_tags(site, it):
     return tags
 
 
-def _short_where(ctx, site, it, kinds=None, limit=None, fresh=False):
+def _short_where(ctx, site, it, kinds=None, limit=None):
     """Places of an item as one line of links: "Marmoria City (Geschenk oder Ereignis); …"."""
     seen, out = set(), []
-    for p in (site.fresh if fresh else site.places).get(it.id, ()):
+    for a, b in _pairs(site, it):
+        p = a or b
         if kinds and p.kind not in kinds:
             continue
-        how = _how(ctx, p)
+        how = FV.pair(ctx, *(H.esc(_how(ctx, x)) if x else None for x in (a, b)), sep=", ")
         if (p.loc, how) in seen:
             continue
         seen.add((p.loc, how))
         out.append("%s <span class=\"muted\">(%s)</span>" % (
-            H.location_link(ctx, p.loc, _loc_title(ctx, p.loc)), H.esc(how)))
+            H.location_link(ctx, p.loc, _loc_title(ctx, p.loc)), how))
     if limit and len(out) > limit:
         return out[:limit], len(out) - limit
     return out, 0
@@ -434,6 +453,22 @@ def register(ctx):
                        icon=ctx.asset_rel("item", it.slug), keywords=mv.name if mv else "")
 
 
+def _prices(ctx, site, it, long=False):
+    """Price chips: a second one where a shop in Kanto or Hoenn asks another price in "fresh regions"."""
+    if not it.price:
+        return []
+    here = {p.price for p in site.fresh.get(it.id, ()) if p.kind == "shop" and LOC.by_key(p.loc).region != "johto"}
+    here -= {it.price}
+    if not here:
+        return [ctx.money(it.price)]
+    if len(here) > 1:
+        raise ValueError("%s: several prices in fresh regions" % it.const)
+    new = ctx.money(here.pop())
+    if long:
+        new = ctx.t("price_here", price=new, johto=ctx.money(it.price))
+    return ["%s: %s" % (FV.name(ctx, False), ctx.money(it.price)), "%s: %s" % (FV.name(ctx), new)]
+
+
 def _render_index(ctx, site):
     t = ctx.t
     ctx.begin(INDEX)
@@ -443,7 +478,7 @@ def _render_index(ctx, site):
                               how=_how_tags(site, it) or None)
         ents.append(H.ent(ctx.url_for("item", it.const), _title(ctx, it), media=H.item_icon(ctx, it),
                           note=it.description, data=data,
-                          aside=H.chip(ctx.money(it.price), "muted") if it.price else None))
+                          aside="".join(H.chip(x, "muted") for x in _prices(ctx, site, it))))
     pockets = [(c.lower(), n) for c, n in IT.pockets(ctx.lang)]
     bar = H.filter_bar(ctx, "items", placeholder=t("placeholder"), facets=[
         {"key": "pocket", "label": t("facet_pocket"), "options": pockets, "style": "select"},
@@ -452,7 +487,7 @@ def _render_index(ctx, site):
             ("bp", t("f_bp")), ("mom", t("f_mom")), ("berry", t("f_berry")), ("held", t("f_held"))]}])
     groups = H.letter_groups([(_title(ctx, it), x) for it, x in zip(site.listed, ents)],
                              lambda xs: H.ent_grid(xs, cls="ents-wide"), "items")
-    ctx.end(bar + groups, lead=H.esc(t("lead", n=ctx.num(len(site.listed)))))
+    ctx.end(H.prose(H.p(t("price_note", mode=FV.name(ctx)))) + bar + groups, lead=H.esc(t("lead", n=ctx.num(len(site.listed)))))
 
 
 def _render_items(ctx, site):
@@ -462,8 +497,7 @@ def _render_items(ctx, site):
         body = [hm, _data_section(ctx, it), _evo_section(ctx, it), _where_section(ctx, site, it), _smash_section(ctx, it),
                 _held_section(ctx, it), _pickup_section(ctx, it)]
         chips = [H.chip(it.pocket_name, "jade")]
-        if it.price:
-            chips.append(H.chip(ctx.money(it.price), "muted"))
+        chips += [H.chip(x, "muted") for x in _prices(ctx, site, it, long=True)]
         ctx.end("".join(body), title=_title(ctx, it), eyebrow=ctx.ui("item"),
                 lead=H.esc(it.description) if it.description else None, chips=H.chips(chips),
                 aside=H.plate(H.item_icon(ctx, it, scale=3)),
@@ -487,10 +521,6 @@ def _render_tms(ctx, site):
                 continue
             ty = typeinfo.by_id(mv.type, ctx.lang)
             where, _more = _short_where(ctx, site, it)
-            other, _more = _short_where(ctx, site, it, fresh=True)
-            if other != where:
-                where = ["<strong>%s:</strong><br>%s" % (H.esc(FV.name(ctx, f)), "<br>".join(x) if x else "—")
-                         for f, x in ((False, where), (True, other))]
             use = [HM.use_link(ctx, it.const, t("hm_link_use"))] if hm else []
             rows.append([H.item_link(ctx, it, icon=True), H.move_link(ctx, mv)] + use + [ H.type_chip(ctx, ty),
                          H.cat_chip(ctx, mv.category), ctx.num(mv.power) if mv.power > 1 else None,

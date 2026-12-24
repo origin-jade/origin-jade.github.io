@@ -867,7 +867,8 @@ def item_list(ctx, entries):
     """List of items found at a place.
 
     entries  [{"item": Item, "qty": 1, "hidden": False, "how": text, "note": text}]
-             how: where/how it is obtained ("im Gras nördlich"), note: condition
+             how: where/how it is obtained ("im Gras nördlich"), note: condition,
+             only: "Nur Durchgehend", an item of one journey
     """
     out = []
     for e in entries:
@@ -877,6 +878,8 @@ def item_list(ctx, entries):
             bits.append('<span class="qty">×%d</span>' % e["qty"])
         if e.get("hidden"):
             bits.append(chip(ctx.ui("hidden_item"), "muted"))
+        if e.get("only"):
+            bits.append(chip(e["only"], "gold"))
         tail = " ".join(esc(x) for x in (e.get("how"), e.get("note")) if x)
         out.append('<li><span class="it-main">%s</span>%s</li>'
                    % ("".join(bits), '<span class="it-note">%s</span>' % tail if tail else ""))

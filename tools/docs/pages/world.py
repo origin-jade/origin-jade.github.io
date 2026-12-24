@@ -168,7 +168,8 @@ STRINGS = {
         "always_shiny": "Immer schillernd",
         "buy_for": "Kostet {money}",
         "note_starter": "Du wählst eines von drei Pokémon.",
-        "note_birch_fresh": "Du wählst eines von drei Pokémon, gleich bei deiner Ankunft in Hoenn.",
+        "note_birch_fresh": "Du wählst eines von drei Pokémon, gleich bei deiner Ankunft in Hoenn. Ein zweites gibt es nach "
+                            "dem Hoenn-Titel, wenn du alle {n} Pokémon des Hoenn-Dex gefangen hast.",
         "fresh_late_level": "Nach dem Titel in Johto {lv}.",
         "note_birch": "Du wählst eines von drei Pokémon – erst nach dem Hoenn-Titel und wenn du alle {n} "
                       "Pokémon des Hoenn-Dex gefangen hast.",
@@ -224,6 +225,11 @@ STRINGS = {
         "items_found_intro": "Itembälle und versteckte Items an diesem Ort.",
         "items_gifts": "Von Personen und durch Ereignisse",
         "items_gifts_intro": "Diese Items bekommst du hier geschenkt oder als Belohnung.",
+        "items_modes": "Manche Items gibt es hier nur in einem der beiden Spielverläufe. Das steht dann dabei. Alles andere "
+                       "ist gleich.",
+        "items_swaps": "Im Tausch",
+        "items_swaps_intro": "Jemand tauscht hier Items gegen andere Items.",
+        "swap_for": "für {item}",
         "items_bought": "Gegen Münzen oder Geld",
         "items_bought_intro": "Diese Items gibt es hier bei Personen oder am Preisschalter – nicht im Markt.",
         "items_berries": "Beerenbäume",
@@ -379,7 +385,8 @@ STRINGS = {
         "always_shiny": "Always Shiny",
         "buy_for": "Costs {money}",
         "note_starter": "You choose one of three Pokémon.",
-        "note_birch_fresh": "You choose one of three Pokémon, right after you arrive in Hoenn.",
+        "note_birch_fresh": "You choose one of three Pokémon, right after you arrive in Hoenn. You get a second one after the "
+                            "Hoenn title once you have caught all {n} Pokémon of the Hoenn Dex.",
         "fresh_late_level": "{lv} after the Johto title.",
         "note_birch": "You choose one of three Pokémon – only after the Hoenn title and once you have caught "
                       "all {n} Pokémon of the Hoenn Dex.",
@@ -433,6 +440,10 @@ STRINGS = {
         "items_found_intro": "Item balls and hidden items at this place.",
         "items_gifts": "From people and events",
         "items_gifts_intro": "You receive these items here as a gift or reward.",
+        "items_modes": "Some items are here in only one of the two journeys. It then says so. Everything else is the same.",
+        "items_swaps": "By trading",
+        "items_swaps_intro": "Someone here trades items for other items.",
+        "swap_for": "for {item}",
         "items_bought": "For Coins or money",
         "items_bought_intro": "People or the prize counter sell these items here – not the Poké Mart.",
         "items_berries": "Berry trees",
@@ -594,7 +605,7 @@ def _render_index(ctx):
     normal = H.steps([U.fmt(ctx, "index_order_%d" % i, **v) for i in (1, 2, 3, 4)])
     fresh = (H.steps([U.fmt(ctx, k, **v) for k in ("index_fresh_1", "index_fresh_2", "index_fresh_3", "index_order_4")])
              + H.prose(U.p(ctx, "index_fresh_more", guide=FV.guide_link(ctx))))
-    body.append(H.section(t("index_order"), FV.mode_tabs(ctx, normal, fresh, "order-mode"), id="order"))
+    body.append(H.section(t("index_order"), FV.blocks(ctx, normal, fresh), id="order"))
     body.append(H.section(t("index_pages"), H.ul([H.esc(t("index_pages_%d" % i)) for i in range(1, 6)]),
                           id="pages", intro=H.esc(t("index_pages_intro"))))
     special = [l for l in locs if l.kind == "special"]

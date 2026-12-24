@@ -19,7 +19,7 @@ DEXNAV, SHOWER = "include/config/dexnav.h", "include/config/weather_shower.h"
 
 S = {
     "de": {
-        "kn_lead": "Kurz erklärt: DexNav, Pokémon finden, Entwickeln ohne Tausch, Reisen, Beutel, Item-Lager, Erfahrung und Wetter.",
+        "kn_lead": "Kurz erklärt: DexNav, Pokémon finden, Entwickeln ohne Tausch, Reisen, Beutel, Item-Lager, Erfahrung, Orden und Wetter.",
         "kn_sec_dexnav": "DexNav",
         "kn_dn_where": "Den DexNav findest du im {hideout} unter der Spielhalle von {celadon}. Besiege dort Giovanni. "
                        "Danach leuchtet im selben Raum ein Laptop. Untersuche ihn, dann steht der DexNav im Menü.",
@@ -68,7 +68,7 @@ S = {
                         "Regen bleiben kurz Pfützen stehen.",
     },
     "en": {
-        "kn_lead": "Explained in short: DexNav, finding Pokémon, evolving without a trade, travelling, Bag, Item Storage, experience and weather.",
+        "kn_lead": "Explained in short: DexNav, finding Pokémon, evolving without a trade, travelling, Bag, Item Storage, experience, Badges and weather.",
         "kn_sec_dexnav": "DexNav",
         "kn_dn_where": "You find the DexNav in the {hideout} below the Game Corner of {celadon}. Defeat Giovanni there. After "
                        "that a laptop glows in the same room. Check it and the DexNav appears in the menu.",
@@ -209,6 +209,7 @@ def render(ctx):
         H.section(t("kn_sec_pc"), H.prose(U.p(ctx, "kn_pc", n=F.C("PC_ITEMS_COUNT", "src/player_pc.c"),
                                               take=H.esc(take if ctx.lang == "de" else take.title()))), id="pc"),
         H.section(t("kn_sec_exp"), _exp(ctx), id="exp"),
+        H.section(t("kn_sec_badges"), K2.badges(ctx), id="badges"),
         H.section(t("kn_sec_weather"), H.prose(U.p(ctx, "kn_weather") + U.p(ctx, "kn_weather_2")), id="weather"),
     ]
     ctx.end("".join(body), lead=H.esc(t("kn_lead")), description=t("kn_lead"))

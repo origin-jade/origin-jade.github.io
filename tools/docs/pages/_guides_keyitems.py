@@ -91,7 +91,8 @@ S = {
         "ITEM_EXP_SHARE": "Schaltet den EP-Teiler für das ganze Team ein und aus.",
         "ITEM_OLD_ROD": "Zum Angeln. Lockt die schwächsten Pokémon an.",
         "ITEM_GOOD_ROD": "Zum Angeln. Lockt stärkere Pokémon an als die einfache Angel.",
-        "ITEM_SUPER_ROD": "Zum Angeln. Lockt die stärksten Pokémon an.",
+        "ITEM_SUPER_ROD": "Zum Angeln. Lockt die stärksten Pokémon an. Bei „{mode}“ kommt sie bei der Ankunft in Johto und Hoenn "
+                          "in das Item-Lager auf dem PC.",
         "ITEM_DOWSING_MACHINE": "Zeigt versteckte Items in der Nähe an.",
         "ITEM_POKEBLOCK_CASE": "Bewahrt Pokériegel auf. Nötig für den Beerenmixer und die Futterspender der "
                                "Safari-Zone.",
@@ -186,7 +187,8 @@ S = {
         "ITEM_EXP_SHARE": "Switches the Exp. Share for the whole party on and off.",
         "ITEM_OLD_ROD": "For fishing. Attracts the weakest Pokémon.",
         "ITEM_GOOD_ROD": "For fishing. Attracts stronger Pokémon than the Old Rod.",
-        "ITEM_SUPER_ROD": "For fishing. Attracts the strongest Pokémon.",
+        "ITEM_SUPER_ROD": "For fishing. Attracts the strongest Pokémon. In “{mode}” it goes to the item storage on the PC when "
+                          "you arrive in Johto and Hoenn.",
         "ITEM_DOWSING_MACHINE": "Shows hidden items nearby.",
         "ITEM_POKEBLOCK_CASE": "Holds Pokéblocks. Needed for the Berry Blender and the Safari Zone feeders.",
         "ITEM_WAILMER_PAIL": "For watering Berry trees.",
@@ -308,6 +310,7 @@ def render(ctx):
     v.update({k: U.item(ctx, c) for k, c in ITEMS.items()})
     v["gifts"] = U.page(ctx, "guides/gifts", t("ki_gifts"))
     v["legendaries"] = U.page(ctx, "guides/legendaries", t("ki_legendaries"))
+    v["mode"] = H.esc(FV.name(ctx))
     alls = IT.all_items(lang)
     listed = {alls[i].const for i in D.listed_ids() if alls[i].pocket == "POCKET_KEY_ITEMS"}
     covered = {c for _s, consts in SECTIONS for c in consts}

@@ -145,6 +145,7 @@ UI = {
                      "The wiki already shows version {n}, which will be out soon. “{mode}” and a few other details only "
                      "exist there."),
     "fresh_tabs": ("Spielverlauf", "Journey"),
+    "fresh_only": ("Nur {mode}", "Only {mode}"),
     "fresh_nothing": ("In diesem Spielverlauf gibt es hier nichts davon.", "There is none of this here in this journey."),
     "fold_all": ("Alles einklappen", "Collapse all"),
     "unfold_all": ("Alles ausklappen", "Expand all"),
@@ -224,7 +225,7 @@ SITEMAP = {
     "data/items/index": ("data", 30, "Items", "Items"),
     "data/tms": ("data", 40, "TMs & VMs", "TMs & HMs"),
     "data/berries": ("data", 50, "Beeren", "Berries"),
-    "guides/fresh-regions": ("guides", 5, "Jede Region neu", "Fresh Regions"),
+    "guides/region-reset": ("guides", 5, "Region Reset", "Region Reset"),
     "guides/good-to-know": ("guides", 7, "Gut zu wissen", "Good to know"),
     "guides/breeding": ("guides", 10, "Zucht", "Breeding"),
     "guides/shiny": ("guides", 20, "Schillernde Pokémon", "Shiny Pokémon"),

@@ -1,8 +1,14 @@
 """Sections of guides/good-to-know: finding Pokémon, evolving without a trade, travelling between regions."""
+import re
+
 from common import html as H
 from gamedata import encounters as E
+from gamedata import fresh as FR
 from gamedata import hand_facts as F
+from gamedata import hand_progress as HP
+from gamedata import items as IT
 from gamedata import locations as LOC
+from gamedata import locations_services as LS
 from gamedata import maps
 from gamedata import species as SP
 from gamedata import wild_maps as WM
@@ -41,11 +47,33 @@ S = {
         "kn_evo_from": "Pokémon", "kn_evo_to": "wird zu", "kn_evo_how": "So geht es",
         "kn_evo_use": "{item} benutzen",
         "kn_stones_h": "Steine und Tausch-Items kaufen",
-        "kn_stones": "Entwicklungssteine verkauft in jeder Region ein Kaufhaus. Das ist in beiden Spielweisen gleich.",
-        "kn_stones_k": "{city}, 4F: alle Entwicklungssteine, dazu {items}",
-        "kn_stones_j": "{city}, 2F: alle Entwicklungssteine",
+        "kn_stones": "Entwicklungssteine verkauft in jeder Region ein Kaufhaus. Die Auswahl ist in beiden Spielverläufen gleich.",
+        "kn_stones_k": "{city}, 3S: alle Entwicklungssteine, dazu {items}",
+        "kn_stones_j": "{city}, 1S: alle Entwicklungssteine",
         "kn_stones_m": "Laden von {city}: {items} und mehr, sobald das Rocket HQ unter dem Laden geräumt ist",
-        "kn_stones_h2": "{city}, 2F: alle Entwicklungssteine, dazu {items}",
+        "kn_stones_h2": "{city}, 1S: alle Entwicklungssteine, dazu {items}",
+        "kn_stones_price": "{stones} kosten in Kanto und Hoenn bei „{b}“ {new} statt {old}.",
+        "kn_stones_swap": "{route}: Der Schatzsucher im Haus tauscht Splitter gegen andere Items.",
+        "kn_stones_swap_1": "{given} gegen {got}",
+        "kn_sec_badges": "Was Orden im Kampf bringen",
+        "kn_badges": "Orden schalten nicht nur VMs frei. Einige machen dein Team im Kampf stärker, getauschte Pokémon gehorchen "
+                     "bis zu einem höheren Level und starke wilde Pokémon lassen sich leichter fangen.",
+        "kn_boost_h": "Werteboni",
+        "kn_boost": "Jeder dieser Orden gibt deinem Team im Kampf 10 % auf den Wert.",
+        "kn_boost_a": "Es zählen die Orden von Kanto, und zwar in allen drei Regionen: {atk} (Angriff), {spe} (Initiative), {def_} "
+                      "(Verteidigung) und {spc} (Spezialwerte).",
+        "kn_boost_b": "Es zählen die Orden der Region, in der du bist: der 1. (Angriff), der 3. (Initiative), der 5. (Verteidigung, "
+                      "in Johto der 6.) und der 7. (Spezialwerte). Hast du den Titel der Region, zählen auch die Orden der anderen "
+                      "Regionen.",
+        "kn_obey_h": "Gehorsam getauschter Pokémon",
+        "kn_obey": "Eigene Pokémon gehorchen immer. Getauschte gehorchen bis zu dem Level in der Tabelle.",
+        "kn_obey_a": "Bis zum Titel in Kanto zählen die Orden von Kanto, danach die von Johto. Nach dem Titel in Johto gehorchen alle.",
+        "kn_obey_b": "Es zählen die Orden der Region, in der du bist. Mit dem Titel der Region gehorchen dort alle.",
+        "kn_obey_n": "Orden", "kn_obey_all": "alle Level", "kn_obey_k": "{mode}: Kanto", "kn_obey_j": "{mode}: Johto",
+        "kn_obey_hoenn": "{mode}: Hoenn", "kn_obey_r": "{mode}: jede Region",
+        "kn_catch_h": "Starke Pokémon fangen",
+        "kn_catch": "Liegt ein wildes Pokémon über dem Level in der Tabelle, ist es schwerer zu fangen. Es zählen die Orden der "
+                    "Region, in der du bist. Für legendäre Pokémon gilt das nicht.",
         "kn_sec_travel": "Reisen zwischen den Regionen",
         "kn_travel": "Zwischen den Regionen reist du mit {fly}.",
         "kn_travel_fly": "Fliegen",
@@ -87,11 +115,34 @@ S = {
         "kn_evo_from": "Pokémon", "kn_evo_to": "evolves into", "kn_evo_how": "How",
         "kn_evo_use": "Use {item}",
         "kn_stones_h": "Buying stones and trade items",
-        "kn_stones": "Every region has a department store with evolution stones. This is the same in both journeys.",
+        "kn_stones": "Every region has a department store with evolution stones. The stock is the same in both journeys.",
         "kn_stones_k": "{city}, 4F: all evolution stones, plus {items}",
         "kn_stones_j": "{city}, 2F: all evolution stones",
         "kn_stones_m": "Shop of {city}: {items} and more, once the Rocket Hideout below the shop is cleared",
         "kn_stones_h2": "{city}, 2F: all evolution stones, plus {items}",
+        "kn_stones_price": "In “{b}” {stones} cost {new} instead of {old} in Kanto and Hoenn.",
+        "kn_stones_swap": "{route}: the treasure hunter in the house trades shards for other items.",
+        "kn_stones_swap_1": "{given} for {got}",
+        "kn_sec_badges": "What Badges do in battle",
+        "kn_badges": "Badges do more than unlock HMs. Some make your team stronger in battle, traded Pokémon obey up to a higher "
+                     "level, and strong wild Pokémon become easier to catch.",
+        "kn_boost_h": "Stat boosts",
+        "kn_boost": "Each of these Badges gives your team 10% on the stat in battle.",
+        "kn_boost_a": "The Badges of Kanto count, in all three regions: {atk} (Attack), {spe} (Speed), {def_} (Defense) and {spc} "
+                      "(both Special stats).",
+        "kn_boost_b": "The Badges of the region you are in count: the 1st (Attack), the 3rd (Speed), the 5th (Defense, in Johto the "
+                      "6th) and the 7th (both Special stats). Once you have the title of the region, the Badges of the other regions "
+                      "count too.",
+        "kn_obey_h": "Obedience of traded Pokémon",
+        "kn_obey": "Your own Pokémon always obey. Traded ones obey up to the level in the table.",
+        "kn_obey_a": "Until the Kanto title the Badges of Kanto count, after it those of Johto. After the Johto title every Pokémon "
+                     "obeys.",
+        "kn_obey_b": "The Badges of the region you are in count. With the title of the region every Pokémon obeys there.",
+        "kn_obey_n": "Badges", "kn_obey_all": "every level", "kn_obey_k": "{mode}: Kanto", "kn_obey_j": "{mode}: Johto",
+        "kn_obey_hoenn": "{mode}: Hoenn", "kn_obey_r": "{mode}: every region",
+        "kn_catch_h": "Catching strong Pokémon",
+        "kn_catch": "A wild Pokémon above the level in the table is harder to catch. The Badges of the region you are in count. "
+                    "This does not apply to legendary Pokémon.",
         "kn_sec_travel": "Travelling between the regions",
         "kn_travel": "You travel between the regions with {fly}.",
         "kn_travel_fly": "Fly",
@@ -199,9 +250,58 @@ def evolution(ctx):
               ["UP_GRADE", "DUBIOUS_DISC", "PROTECTOR", "ELECTIRIZER", "MAGMARIZER", "PRISM_SCALE"]),
         _shop(ctx, "kn_stones_h2", "MAPSEC_LILYCOVE_CITY", LILYCOVE,
               ["REAPER_CLOTH", "DEEP_SEA_TOOTH", "DEEP_SEA_SCALE", "PRISM_SCALE"])])
+    swaps = [(IT.by_id(g, ctx.lang), IT.by_id(a, ctx.lang), IT.by_id(b, ctx.lang)) for _m, g, a, b in LS.swaps()]
+    stones += U.p(ctx, "kn_stones_swap", route=U.mapsec(ctx, "MAPSEC_ROUTE_124")) + FV.both(ctx, *(
+        ", ".join(U.fmt(ctx, "kn_stones_swap_1", given=H.item_link(ctx, row[0]), got=H.item_link(ctx, row[i])) for row in swaps)
+        for i in (1, 2)))
+    cheap = [IT.by_const("ITEM_%s_STONE" % s, ctx.lang) for s in STONES]
+    cheap = [x for x in cheap if FR.price("MAP_LILYCOVE_CITY", x) != x.price]
+    new, old = {FR.price("MAP_LILYCOVE_CITY", x) for x in cheap}, {x.price for x in cheap}
+    if len(new) != 1 or len(old) != 1:
+        raise F.TU.DataError("prices of the evolution stones changed: review guides/good-to-know")
+    stones += U.p(ctx, "kn_stones_price", stones=U.join(ctx, [H.item_link(ctx, x) for x in cheap]), b=H.esc(FV.name(ctx)),
+                  new=H.esc(ctx.money(new.pop())), old=H.esc(ctx.money(old.pop())))
     return (H.prose(U.p(ctx, "kn_evo"))
             + H.table([(ctx.t("kn_evo_from"), "main"), ctx.t("kn_evo_to"), ctx.t("kn_evo_how")], _trade_rows(ctx))
             + H.sub(ctx.t("kn_stones_h"), H.prose(stones), id="stones"))
+
+
+def _levels(path, name):
+    m = re.search(r"\b%s\[[^\]]*\](?:\[[^\]]*\])?\s*=\s*\{([^}]*)\}" % name, F.raw(path))
+    return [int(x) for x in re.findall(r"\d+", re.sub(r"//.*", "", m.group(1)))]
+
+
+def badges(ctx):
+    """Stat boosts, obedience and catching (src/battle_util.c, src/battle_script_commands.c)."""
+    util, cmd, fresh = "src/battle_util.c", "src/battle_script_commands.c", "src/fresh_regions.c"
+    F.require("include/config/battle.h", r"#define B_BADGE_BOOST\s+GEN_3\b")
+    F.require("include/config/battle.h", r"#define B_OBEDIENCE_MECHANICS\s+GEN_7\b")
+    F.require("include/config/battle.h", r"#ifdef POKEMON_HNS\n#define B_FLAG_BADGE_BOOST_DEFENSE\s+FLAG_BADGE06_GET")
+    for stat, n in (("ATTACK", 1), ("SPEED", 3), ("SPATK", 7), ("SPDEF", 7)):
+        F.require("include/config/battle.h", r"#define B_FLAG_BADGE_BOOST_%s\s+FLAG_BADGE0%d_GET" % (stat, n))
+    F.require(fresh, r"index = \(region == REGION_JOHTO\) \? 5 : 4;")
+    F.require(fresh, r"badgeCount >= NUM_BADGES_CAPPED\)\s*return FRESH_OBEYS_ALL;\s*if \(badgeCount >= 6\)\s*return 70;\s*"
+                     r"if \(badgeCount >= 4\)\s*return 50;\s*if \(badgeCount >= 2\)\s*return 30;\s*return 10;")
+    F.require(util, r"if \(FlagGet\(FLAG_IS_JOHTO_CHAMPION\) && !IsFreshRegionsMode\(\)\)\s*return OBEYS;")
+    F.require(cmd, r"if \(IsFreshRegionsMode\(\)\)\s*badgeLevel = sBadgeLevel;")
+    F.require(cmd, r"if \(isLegendary\)\s*badgeCount = NUM_BADGES_CAPPED;")
+    t, a, b = ctx.t, FV.name(ctx, False), FV.name(ctx)
+    leader = lambda n: H.esc(HP.badges("Kanto", ctx.lang)[n - 1].leader.name)
+    boost = U.p(ctx, "kn_boost") + FV.both(
+        ctx, U.fmt(ctx, "kn_boost_a", atk=leader(1), spe=leader(3), def_=leader(6), spc=leader(7)), U.fmt(ctx, "kn_boost_b"))
+    kanto, johto = _levels(util, "sKantoObedienceLevels"), _levels(util, "sJohtoObedienceLevels")
+    new = [10, 10, 30, 30, 50, 50, 70, 70, None]
+    lv = lambda x: H.esc(ctx.level(x) if x else t("kn_obey_all"))
+    obey = H.table([(t("kn_obey_n"), "num"), t("kn_obey_k", mode=a), t("kn_obey_j", mode=a), t("kn_obey_r", mode=b)],
+                   [[str(n), lv(kanto[n]), lv(johto[n]), lv(new[n])] for n in range(9)])
+    ck, cj, ch = (_levels(cmd, n) for n in ("sBadgeLevel", "sBadgeLevelJohto", "sBadgeLevelHoenn"))
+    catch = H.table([(t("kn_obey_n"), "num"), t("kn_obey_k", mode=a), t("kn_obey_j", mode=a), t("kn_obey_hoenn", mode=a),
+                     t("kn_obey_r", mode=b)],
+                    [[str(n)] + [lv(x[n] if n < 8 else None) for x in (ck, cj, ch, ck)] for n in range(9)])
+    return (H.prose(U.p(ctx, "kn_badges")) + H.sub(t("kn_boost_h"), H.prose(boost), id="badge-boosts")
+            + H.sub(t("kn_obey_h"), H.prose(U.p(ctx, "kn_obey")) + obey + H.prose(FV.both(
+                ctx, U.fmt(ctx, "kn_obey_a"), U.fmt(ctx, "kn_obey_b"))), id="obedience")
+            + H.sub(t("kn_catch_h"), H.prose(U.p(ctx, "kn_catch")) + catch, id="catch-level"))
 
 
 def travel(ctx):

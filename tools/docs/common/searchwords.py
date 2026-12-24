@@ -58,6 +58,20 @@ WORDS = {
         ("taucher tauchen unterwasser abtauchen auftauchen", "dive diving underwater surface resurface"),
         ("taucher tauchen", "dive")),
     "guides/good-to-know": {
+        "badge-boosts": (
+            "werteboni orden angriff initiative verteidigung spezialwerte 10 prozent",
+            "badge boost stat boosts attack speed defense special 10 percent"),
+        "obedience": (
+            "gehorsam gehorcht nicht ignoriert befehle getauschtes pokémon hört nicht level orden",
+            "obedience does not obey ignores orders traded pokémon does not listen level badges"),
+        "catch-level": (
+            "schwer zu fangen ball bricht aus fangrate level zu hoch orden fangen klappt nicht",
+            "hard to catch breaks out catch rate level too high badges cannot catch"),
+        "badges": (
+            "orden bringen bonus werteboni angriff initiative verteidigung gehorsam gehorcht nicht hört nicht getauschte "
+            "pokémon gehorchen level fangen schwer zu fangen orden wirkung",
+            "badges boost stat boosts attack speed defense obedience obey does not listen disobey traded pokémon level catch "
+            "harder to catch what do badges do"),
         "dexnav": (
             "dexnav wo bekommen laptop suche suchen anschleichen schleichen rocket versteck",
             "dexnav where get laptop search searching sneak sneaking rocket hideout"),
@@ -99,11 +113,11 @@ WORDS = {
             "wetter regen regnet sonne front pfützen starke sonne",
             "weather rain raining sun front puddles harsh sunlight"),
     },
-    "guides/fresh-regions": {
+    "guides/region-reset": {
         "what": (
-            "jede region neu region neu modus spielverlauf durchgehend neustart reset von vorne originalspiele "
+            "region reset modus spielmodus spielverlauf spielweise durchgehend neustart zurücksetzen von vorne originalspiele "
             "originallevel umstellen wechseln ändern",
-            "fresh regions mode journey continuous restart reset start over original games original levels switch change"),
+            "region reset mode game mode journey continuous restart start over original games original levels switch change"),
         "compare": (
             "unterschied unterschiede vergleich durchgehend normal läden level trainer teams",
             "difference differences compare comparison continuous normal shops levels trainers teams"),

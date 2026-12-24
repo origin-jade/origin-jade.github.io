@@ -457,11 +457,12 @@ def _fresh_sources(mid, srcs):
 @functools.lru_cache(maxsize=None)
 def items_of(loc_key, fresh=False):
     """fresh: in the journey "fresh regions".
-    Obj(found, gifts, bought, berries, shops): sources of a location.
+    Obj(found, gifts, bought, swaps, berries, shops): sources of a location.
     found: [(map id, Source, count)] item balls and hidden items;
     gifts: [(map id, Source, 1)] one entry per item a script of the map hands out (a script
            often has the same gift in several branches - that is still one gift);
     bought: [(map id, Source, (currency, amount))] gifts a script sells for coins or money;
+    swaps: [(map id, item id, item id given for it)] of a person who trades items;
     berries: [(item id, count)]; shops: [(map id, [Source])]."""
     loc = LOC.by_key(loc_key)
     bm = _items_by_map()
@@ -511,7 +512,8 @@ def items_of(loc_key, fresh=False):
                     seen.add(s.item)
                     uniq.append(s)
             shops.append((mid, uniq))
-    return Obj(found=found, gifts=gifts, bought=bought, berries=[(i, berries[i]) for i in border], shops=shops)
+    swaps = [(mid, new if fresh else got, given) for mid, given, got, new in LS.swaps() if mid in loc.content_ids]
+    return Obj(found=found, gifts=gifts, bought=bought, swaps=swaps, berries=[(i, berries[i]) for i in border], shops=shops)
 
 
 @functools.lru_cache(maxsize=None)
@@ -628,9 +630,10 @@ def facilities(loc_key):
 # ------------------------------------------------------------------ counts
 @functools.lru_cache(maxsize=None)
 def counts(loc_key):
-    """Obj(wild, trainers, items) for the hub tiles."""
-    it = items_of(loc_key)
+    """Obj(wild, trainers, items, items_fresh) for the hub tiles."""
+    it, new = items_of(loc_key), items_of(loc_key, True)
     bl = battles_by_location().get(loc_key, ())
     people = {person_key(b.const) for b in bl if b.mode in ("normal", "leader") and not b.fresh}
     return Obj(wild=len(wild_species(loc_key)), trainers=len(people),
-               items=sum(n for _m, _s, n in it.found) + len(it.gifts))
+               items=sum(n for _m, _s, n in it.found) + len(it.gifts),
+               items_fresh=sum(n for _m, _s, n in new.found) + len(new.gifts))

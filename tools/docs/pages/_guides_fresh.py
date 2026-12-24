@@ -30,8 +30,9 @@ S = {
                      "bleibt gleich, und alles liegt in einem Spielstand.",
         "fr_what_3": "Die Wahl gilt für das ganze Spiel. Später umstellen geht nicht.",
         "fr_wiki": "So liest du dieses Wiki",
-        "fr_wiki_text": "Unterscheiden sich Trainer, Läden oder Items, haben die Seiten zwei Reiter: „{a}“ und „{b}“. "
-                        "Das Wiki merkt sich deine Wahl. Ohne Reiter gilt die Angabe für beide.",
+        "fr_wiki_text": "Unterscheiden sich Trainer oder Läden, haben sie zwei Reiter: „{a}“ und „{b}“. Das Wiki "
+                        "merkt sich deine Wahl. Bei kleinen Unterschieden steht der Name des Spielverlaufs direkt "
+                        "dabei. Steht nichts dabei, gilt die Angabe für beide.",
         "fr_sec_compare": "Die Unterschiede",
         "fr_team": "Team", "fr_team_a": "Ein Team für alle Regionen", "fr_team_b": "Neuer Starter in jeder Region",
         "fr_trainers": "Trainer und Arenaleiter",
@@ -66,6 +67,10 @@ S = {
         "fr_go_money": "Geld", "fr_go_money_v": "Bleibt bei dir",
         "fr_starters": "In {elm} wählst du Endivie, Feurigel oder Karnimani, in {birch} Geckarbor, Flemmli oder Hydropi. "
                        "Alle sind auf Level 5.",
+        "fr_onetype": "Spielst du mit nur einem Typ und ein Starter passt nicht dazu, liegt in dem Ball ein anderes Pokémon mit "
+                      "dem richtigen Typ.",
+        "fr_price": "In Kanto und Hoenn gelten auch die Preise der Originalspiele. In Johto kostet alles so viel wie bei „{a}“.",
+        "fr_sell": "Beim Verkaufen bringt ein Item nie mehr, als es in einer anderen Region kostet.",
         "fr_gifts": "In Johto schenkt dir Prof. Linds Gehilfe zum Start einen Trank. Nach der Szene mit dem Polizisten "
                     "bekommst du von ihm fünf Pokébälle.",
         "fr_full": "Ist in den Boxen oder im Item-Lager kein Platz mehr, bleibt der Rest bei dir. In das Item-Lager passen "
@@ -108,6 +113,7 @@ S = {
         "fr_nuz": "Kann nach einer Niederlage niemand im Team mehr kämpfen, rückt nur ein Pokémon aus der aktuellen "
                   "Region nach. Lebt dort keines mehr, bekommst du ein Rattfratz auf Level 1. Auf „{hard}“ löscht jede Niederlage den "
                   "Spielstand, wie im normalen Spiel.",
+        "fr_badges_more": "Alle Zahlen für beide Spielverläufe stehen unter {link}.",
         "fr_badges_h": "Orden zählen nur in ihrer Region",
         "fr_badges": "Die Werteboni der Orden und der Gehorsam getauschter Pokémon richten sich nach den Orden der Region, "
                      "in der du bist. Ohne Orden gehorchen sie bis Level 10, mit 2 Orden bis 30, mit 4 bis 50, mit 6 bis "
@@ -124,8 +130,9 @@ S = {
                      "same, and everything is in one save file.",
         "fr_what_3": "The choice is for the whole game. You cannot change it later.",
         "fr_wiki": "How to read this wiki",
-        "fr_wiki_text": "Where trainers, shops or items differ, the pages have two tabs: “{a}” and “{b}”. The wiki "
-                        "remembers your choice. Without tabs the information is the same for both.",
+        "fr_wiki_text": "Where trainers or shops differ, they have two tabs: “{a}” and “{b}”. The wiki remembers your "
+                        "choice. For small differences the name of the journey is right next to them. If there is no "
+                        "name, the information is the same for both.",
         "fr_sec_compare": "The differences",
         "fr_team": "Team", "fr_team_a": "One team for all regions", "fr_team_b": "A new starter in every region",
         "fr_trainers": "Trainers and Gym Leaders",
@@ -197,6 +204,11 @@ S = {
         "fr_nuz_h": "Nuzlocke works",
         "fr_nuz": "If nobody in your party can fight after a defeat, only a Pokémon from the current region steps in. If none of them is left alive, you get "
                   "a level 1 Rattata. On “{hard}” every defeat deletes the save file, as in the normal game.",
+        "fr_badges_more": "All numbers for both journeys are under {link}.",
+        "fr_onetype": "If you play with only one type and a starter does not fit, its ball holds another Pokémon of the right "
+                      "type.",
+        "fr_price": "In Kanto and Hoenn the prices are those of the original games too. In Johto everything costs as much as in “{a}”.",
+        "fr_sell": "When you sell an item, you never get more for it than another region asks for it.",
         "fr_badges_h": "Badges only count in their region",
         "fr_badges": "The stat boosts from Badges and the obedience of traded Pokémon depend on the Badges of the region you "
                      "are in. Without a Badge they obey up to level 10, with 2 Badges up to 30, with 4 up to 50, with 6 up to "
@@ -239,7 +251,7 @@ def _arrival(ctx):
     return (H.prose(U.p(ctx, "fr_arrival")) + H.table([(t("fr_what_col"), "main"), t("fr_where_col")], rows)
             + H.prose(U.p(ctx, "fr_starters", elm=U.place(ctx, "NewBarkTown_Lab_hns"),
                           birch=U.place(ctx, "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB"))
-                      + U.p(ctx, "fr_gifts") + U.p(ctx, "fr_back")
+                      + U.p(ctx, "fr_onetype") + U.p(ctx, "fr_gifts") + U.p(ctx, "fr_back")
                       + U.p(ctx, "fr_full", n=F.C("PC_ITEMS_COUNT", "src/player_pc.c")) + U.p(ctx, "fr_newrod", rod=rod)))
 
 
@@ -312,7 +324,8 @@ def _limits(ctx):
         U.fmt(ctx, "fr_no_cap", name=name("TAB_DIFFICULTY", "ITEM_DIFFICULTY_LEVEL_CAP")),
         U.fmt(ctx, "fr_no_exp", name=U.b(H.esc(exp.name)), normal=H.esc(exp.choices[1].name))]))
         + H.sub(t("fr_nuz_h"), H.prose(U.p(ctx, "fr_nuz", hard=H.esc(nuz.choices[3].name))), id="nuzlocke")
-        + H.sub(t("fr_badges_h"), H.prose(U.p(ctx, "fr_badges")), id="badges"))
+        + H.sub(t("fr_badges_h"), H.prose(U.p(ctx, "fr_badges") + U.p(
+            ctx, "fr_badges_more", link=U.anchor_link(ctx, "guides/good-to-know", "badges", t("kn_sec_badges")))), id="badges"))
 
 
 def render(ctx):
@@ -328,7 +341,7 @@ def render(ctx):
         for i in items.split("|"):
             F.require(MARTS, r"sFreshJohtoMart%d\[\] =\n\{[^}]*\bITEM_%s\b" % (n, i))
             if n and re.search(r"sFreshJohtoMart%d\[\] =\n\{[^}]*\bITEM_%s\b" % (n - 1, i), F.raw(MARTS)):
-                raise F.TU.DataError("%s: %s is sold earlier, review guides/fresh-regions" % (MARTS, i))
+                raise F.TU.DataError("%s: %s is sold earlier, review guides/region-reset" % (MARTS, i))
     F.require(MARTS, r"sFreshMart_CherrygroveEarly\[\] =\n\{\n\s*ITEM_POTION, ITEM_ANTIDOTE,\n\s*ITEM_NONE")
     F.require("src/fresh_shops.c", r"johtoBadgeCount == 0 && VarGet\(VAR_NEWBARKTOWN_LABSTATE\) < LABSTATE_ERRAND_DONE\)")
     shops = U.p(ctx, "fr_mart") + H.ul([
@@ -337,7 +350,7 @@ def render(ctx):
         U.fmt(ctx, "fr_mart_1"),
         U.fmt(ctx, "fr_mart_2", great=U.item(ctx, "ITEM_GREAT_BALL"), ultra=U.item(ctx, "ITEM_ULTRA_BALL"),
               hyper=U.item(ctx, "ITEM_HYPER_POTION"), revive=U.item(ctx, "ITEM_REVIVE")),
-        U.fmt(ctx, "fr_mart_3", goldenrod=U.mapsec(ctx, "MAPSEC_GOLDENROD_CITY"))]) + U.p(ctx, "fr_mart_4")
+        U.fmt(ctx, "fr_mart_3", goldenrod=U.mapsec(ctx, "MAPSEC_GOLDENROD_CITY"))]) + U.p(ctx, "fr_mart_4") + U.p(ctx, "fr_price", a=a) + U.p(ctx, "fr_sell")
     body = [
         FV.preview_note(ctx),
         H.section(t("fr_sec_what"), what, id="what"),

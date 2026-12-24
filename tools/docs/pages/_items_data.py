@@ -48,6 +48,8 @@ def places(fresh=False):
             add(s.item, loc=loc.key, map_id=mid, kind="gift", qty=s.amount or 1)
         for mid, s, price in d.bought:
             add(s.item, loc=loc.key, map_id=mid, kind="bought", qty=s.amount or 1, price=price)
+        for mid, iid, given in d.swaps:
+            add(iid, loc=loc.key, map_id=mid, kind="swap", price=given)
         for iid, n in d.berries:
             add(iid, loc=loc.key, map_id=None, kind="berry", count=n)
         for mid, srcs in d.shops:

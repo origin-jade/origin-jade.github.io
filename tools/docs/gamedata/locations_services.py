@@ -23,6 +23,11 @@ script sells (for coins, money or Battle Points).
         and price (`setvar VAR_TEMP_1, ITEM_X` + `setvar VAR_TEMP_2, N`) and the script file
         pays with `removecoins VAR_TEMP_2` (Celadon Game Corner prize room).
 
+    locations_services.swaps() -> [(map id, item id given, item id received, item id received in
+        the journey "fresh regions")]: a script block that sets both items of a trade
+        (`setvar VAR_0x8008, ITEM_X` + `setvar VAR_0x8009, ITEM_Y`; the shards of Route 124). The
+        other journey swaps VAR_0x8009 in data/scripts/fresh_regions.inc.
+
     locations_services.reaching_maps(label) -> [map id]
         Maps with an event (object, sign, trigger) from which the scripts reach the label.
 
@@ -198,6 +203,32 @@ def script_prices():
             x = d.instrs[j]
             if x.cmd == "setvar" and len(x.args) >= 2 and x.args[0] == "VAR_TEMP_2" and re.match(r"^\d+$", x.args[1]):
                 out.setdefault((mid, it.id), ("coins", int(x.args[1])))
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def swaps():
+    d = SDB.db()
+    given = {}          # label -> {variable: item}
+    for i, ins in enumerate(d.instrs):
+        if ins.cmd == "setvar" and len(ins.args) >= 2 and ins.args[1].startswith("ITEM_") \
+                and ins.args[0] in ("VAR_0x8008", "VAR_0x8009") and ins.file not in SKIP_FILES:
+            given.setdefault(SDB.label_at(i), {})[ins.args[0]] = (ins.args[1], ins.file)
+    other = {}          # item given -> item received there
+    for ins in d.instrs:
+        if ins.cmd == "call_if_eq" and len(ins.args) == 3 and ins.args[0] == "VAR_0x8008" \
+                and ins.args[1].startswith("ITEM_") and "Fresh" in ins.args[2]:
+            other[ins.args[1]] = given[ins.args[2]]["VAR_0x8009"][0]
+    out = []
+    for lab, v in given.items():
+        if len(v) != 2:
+            continue
+        x, y = v["VAR_0x8008"][0], v["VAR_0x8009"][0]
+        mid = SDB.map_of_file(v["VAR_0x8008"][1])
+        if mid and _open(mid) and reaching_maps(lab):
+            out.append((mid,) + tuple(IT.by_const(c).id for c in (x, y, other.pop(x, y))))
+    if other:
+        raise ValueError("trades of the other journey without a trade: %s" % sorted(other))
     return out
 
 

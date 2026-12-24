@@ -96,7 +96,7 @@ def cache_file(out, lang):
 def build_language(a):
     import gamedata
     from gamedata import REPO
-    from common import checks, redirects, search
+    from common import checks, modecheck, redirects, search
     from common.context import BuildError, Context, Entry, Page
 
     lang = a.lang
@@ -155,6 +155,8 @@ def build_language(a):
     outside = checker.verify(ctx, rendered_only=not only)
 
     moved = redirects.write(ctx, out) if not only else []
+    if not only:
+        ctx.problems += modecheck.check(ctx, out)      # both journeys shown wherever they differ
 
     n_search = 0
     if not fast:

@@ -265,7 +265,7 @@ def _static_note(ctx, e, m, sp, fresh):
     names = {"lugia": SP.by_const("SPECIES_LUGIA", ctx.lang).name,
              "hooh": SP.by_const("SPECIES_HO_OH", ctx.lang).name,
              "name": sp.name}
-    if key == "note_birch":
+    if key.startswith("note_birch"):
         from gamedata import hand_completion as HC
         names["n"] = len(HC.dex_required("hoenn", ctx.lang))
     return ctx.t(key, **names)
@@ -273,14 +273,71 @@ def _static_note(ctx, e, m, sp, fresh):
 
 def special_section(ctx, loc):
     """Gifts, eggs, trades, static and legendary encounters and roamers as tiles."""
-    body = _special_body(ctx, loc, False)
+    body = _special_body(ctx, loc)
     if not body:
         return ""
-    return H.section(ctx.t("sec_special"), FV.mode_tabs(ctx, body, _special_body(ctx, loc, True), "mode-special"),
-                     id="special", intro=H.esc(ctx.t("special_intro")))
+    return H.section(ctx.t("sec_special"), body, id="special", intro=H.esc(ctx.t("special_intro")))
 
 
-def _special_body(ctx, loc, fresh):
+def _mode_notes(ctx, a, b):
+    """Notes of both journeys: the same ones once, the others with the name of the journey."""
+    return ([x for x in a if x in b] + ["%s: %s" % (FV.name(ctx, False), x) for x in a if x not in b]
+            + ["%s: %s" % (FV.name(ctx), x) for x in b if x not in a])
+
+
+def _special_facts(ctx, e, m, mid, sp, fresh):
+    """(level text or None, [notes]) of one tile in one journey."""
+    lang = ctx.lang
+    notes = []
+    level = None
+    if e.kind == "trade":
+        req = SP.by_id(e.trade["requested"], lang) if e.trade["requested"] else None
+        notes.append(ctx.t("trade_for", mon=req.name) if req else ctx.t("trade_any"))
+        notes.append(ctx.t("trade_names", nick=e.trade["nickname"], ot=e.trade["ot_name"]))
+        held = IT.by_id(e.trade["held_item"], lang) if e.trade["held_item"] else None
+        if held:
+            notes.append(ctx.t("holds", item=held.name))
+        level = ctx.t("trade_level")
+    elif e.kind == "egg":
+        level = ctx.t("egg_level")
+    elif e.kind == "roamer":
+        lv = FR.roamer_level(e.species, e.levels[0]) if fresh else e.levels[0]
+        level = ctx.t("roamer_level", lv=ctx.level(lv))
+        flag = e.roamer["release_flag"]
+        if flag == "FLAG_RELEASED_BEASTS":
+            notes.append(ctx.t("roamer_beasts", place=maps.by_id("MAP_BURNED_TOWER_B1F_HNS", lang).display))
+        elif flag == "FLAG_IS_HOENN_CHAMPION":
+            notes.append(ctx.t("roamer_hoenn"))
+        else:
+            notes.append(ctx.t("roamer_other"))
+    else:
+        lv = [levels.static_level(x) for x in e.levels]
+        if fresh:
+            both = [FR.static_level(mid, e.species, x) for x in e.levels]
+            lv = list(dict.fromkeys(x for x, _late in both))
+            if both and both[0][1] and both[0][1] not in lv:
+                notes.append(ctx.t("fresh_late_level", lv=ctx.level(both[0][1])))
+        if lv:
+            level = " / ".join(ctx.level(x) for x in lv)
+    if e.price:
+        notes.append(ctx.t("n_coins", n=ctx.num(e.price)))
+    for iid in e.items:
+        it = IT.by_id(iid, lang)
+        if it:
+            notes.append(ctx.t("holds", item=it.name))
+    if e.kind == "static_shiny" or e.shiny == "always":
+        notes.append(ctx.t("always_shiny"))
+    note = _static_note(ctx, e, m, sp, fresh)
+    if note:
+        notes.append(note)
+    if m is not None and m.dir == "Route4_PokemonCenter_1F_Frlg" and sp.const == "SPECIES_MAGIKARP":
+        money = D.script_money(e.sources[0][0])
+        if money:
+            notes.append(ctx.t("buy_for", money=ctx.money(money)))
+    return level, [n.rstrip(".") for n in notes]
+
+
+def _special_body(ctx, loc):
     lang = ctx.lang
     ents = D.statics_by_location(lang).get(loc.key)
     if not ents:
@@ -296,60 +353,17 @@ def _special_body(ctx, loc, fresh):
         if e.price and grp == "gift":
             grp = "prize"
         m = maps.by_id(mid) if mid else None
-        notes = []
-        level = None
-        if e.kind == "trade":
-            req = SP.by_id(e.trade["requested"], lang) if e.trade["requested"] else None
-            notes.append(ctx.t("trade_for", mon=req.name) if req else ctx.t("trade_any"))
-            notes.append(ctx.t("trade_names", nick=e.trade["nickname"], ot=e.trade["ot_name"]))
-            held = IT.by_id(e.trade["held_item"], lang) if e.trade["held_item"] else None
-            if held:
-                notes.append(ctx.t("holds", item=held.name))
-            level = ctx.t("trade_level")
-        elif e.kind == "egg":
-            level = ctx.t("egg_level")
-        elif e.kind == "roamer":
-            lv = FR.roamer_level(e.species, e.levels[0]) if fresh else e.levels[0]
-            level = ctx.t("roamer_level", lv=ctx.level(lv))
-            flag = e.roamer["release_flag"]
-            if flag == "FLAG_RELEASED_BEASTS":
-                notes.append(ctx.t("roamer_beasts", place=maps.by_id("MAP_BURNED_TOWER_B1F_HNS", lang).display))
-            elif flag == "FLAG_IS_HOENN_CHAMPION":
-                notes.append(ctx.t("roamer_hoenn"))
-            else:
-                notes.append(ctx.t("roamer_other"))
-        else:
-            lv = [levels.static_level(x) for x in e.levels]
-            if fresh:
-                both = [FR.static_level(mid, e.species, x) for x in e.levels]
-                lv = list(dict.fromkeys(x for x, _late in both))
-                if both and both[0][1] and both[0][1] not in lv:
-                    notes.append(ctx.t("fresh_late_level", lv=ctx.level(both[0][1])))
-            if lv:
-                level = " / ".join(ctx.level(x) for x in lv)
-        if e.price:
-            notes.append(ctx.t("n_coins", n=ctx.num(e.price)))
-        for iid in e.items:
-            it = IT.by_id(iid, lang)
-            if it:
-                notes.append(ctx.t("holds", item=it.name))
-        if e.kind == "static_shiny" or e.shiny == "always":
-            notes.append(ctx.t("always_shiny"))
-        note = _static_note(ctx, e, m, sp, fresh)
-        if note:
-            notes.append(note)
-        if m is not None and m.dir == "Route4_PokemonCenter_1F_Frlg" and sp.const == "SPECIES_MAGIKARP":
-            money = D.script_money(e.sources[0][0])
-            if money:
-                notes.append(ctx.t("buy_for", money=ctx.money(money)))
+        (level, notes), (level_b, notes_b) = (_special_facts(ctx, e, m, mid, sp, f) for f in (False, True))
         where = labels.get(mid, "") if mid else ""
         chips = [H.chip(ctx.t("kind_" + grp), "gold" if grp in ("legendary", "roamer") else "jade")]
-        if level:
+        if level != level_b:
+            chips += [H.chip("%s: %s" % (FV.name(ctx, f), x), "muted") for f, x in ((False, level), (True, level_b))]
+        elif level:
             chips.append(H.chip(level, "muted"))
         if where:
             chips.append(H.chip(where, "muted"))
         tiles.append(H.ent(ctx.url_for("species", sp.const), sp.name, media=H.mon_icon(ctx, sp),
-                           meta="".join(chips), note=" · ".join(n.rstrip(".") for n in notes) if notes else None))
+                           meta="".join(chips), note=" · ".join(_mode_notes(ctx, notes, notes_b)) or None))
     if not tiles:
         return ""
     return H.ent_grid(tiles, cls="ents-wide")
@@ -777,21 +791,34 @@ def items_section(ctx, loc):
     a, b = _items_subs(ctx, loc, False), _items_subs(ctx, loc, True)
     if not a and not b:
         return ""
-    if a == b and len(a) == 1:
-        return H.section(ctx.t("sec_items"), a[0][2], id="items", intro=H.esc(a[0][1]))
-    return H.section(ctx.t("sec_items"), FV.mode_tabs(ctx, _items_body(a), _items_body(b), "mode-items"), id="items")
+    kinds = [k for k in ITEM_KINDS if k in a or k in b]
+    subs, differ = [], False
+    for k in kinds:
+        rows = []
+        for x, y in FV.merge(a.get(k, []), b.get(k, []), lambda e: (e["item"].id, tuple(sorted(
+                (n, v) for n, v in e.items() if n != "item" and v)))):
+            if x and y:
+                rows.append(x)
+            else:
+                differ = True
+                rows.append(dict(x or y, only=ctx.ui("fresh_only", mode=FV.name(ctx, x is None))))
+        subs.append((ctx.t("items_" + k), ctx.t("items_%s_intro" % k), H.item_list(ctx, rows)))
+    note = H.p(ctx.t("items_modes")) if differ else ""
+    if len(subs) == 1:
+        return H.section(ctx.t("sec_items"), note + subs[0][2], id="items", intro=H.esc(subs[0][1]))
+    return H.section(ctx.t("sec_items"), note + "".join(
+        H.sub(t, '<p class="sec-intro">%s</p>' % H.esc(i) + x) for t, i, x in subs), id="items")
 
 
-def _items_body(subs):
-    return "".join(H.sub(t, '<p class="sec-intro">%s</p>' % H.esc(i) + b) for t, i, b in subs)
+ITEM_KINDS = ("found", "gifts", "bought", "swaps", "berries")
 
 
 def _items_subs(ctx, loc, fresh):
-    """[(title, intro, HTML)] of the ways to get items here."""
+    """{kind: [entry of H.item_list]} of the ways to get items here."""
     lang = ctx.lang
     data = D.items_of(loc.key, fresh)
     labels = area_labels(ctx, loc)
-    subs = []
+    subs = {}
     if data.found:
         entries = []
         for mid, s, n in data.found:
@@ -810,7 +837,7 @@ def _items_subs(ctx, loc, fresh):
                             "how": " · ".join(how) if how else None,
                             "note": ("(%s)" % ", ".join(note)) if note else None})
         if entries:
-            subs.append((ctx.t("items_found"), ctx.t("items_found_intro"), H.item_list(ctx, entries)))
+            subs["found"] = entries
     if data.gifts:
         entries = []
         for mid, s, n in data.gifts:
@@ -820,7 +847,7 @@ def _items_subs(ctx, loc, fresh):
             how = [x for x in (labels.get(mid, ""), _tm_move(ctx, it)) if x]
             entries.append({"item": it, "qty": s.amount or 1, "how": " · ".join(how) if how else None})
         if entries:
-            subs.append((ctx.t("items_gifts"), ctx.t("items_gifts_intro"), H.item_list(ctx, entries)))
+            subs["gifts"] = entries
     if data.bought:
         entries = []
         for mid, s, (currency, amount) in data.bought:
@@ -832,7 +859,11 @@ def _items_subs(ctx, loc, fresh):
             entries.append({"item": it, "qty": s.amount or 1, "how": " · ".join(how) if how else None,
                             "note": "– " + price})
         if entries:
-            subs.append((ctx.t("items_bought"), ctx.t("items_bought_intro"), H.item_list(ctx, entries)))
+            subs["bought"] = entries
+    if data.swaps:
+        subs["swaps"] = [{"item": IT.by_id(got, lang), "qty": 1, "how": labels.get(mid) or None,
+                          "note": "– " + ctx.t("swap_for", item=IT.by_id(given, lang).name)}
+                         for mid, got, given in data.swaps]
     if data.berries:
         entries = []
         for iid, n in data.berries:
@@ -840,7 +871,7 @@ def _items_subs(ctx, loc, fresh):
             if it:
                 entries.append({"item": it, "qty": n})
         if entries:
-            subs.append((ctx.t("items_berries"), ctx.t("items_berries_intro"), H.item_list(ctx, entries)))
+            subs["berries"] = entries
     return subs
 
 
@@ -1037,6 +1068,9 @@ def facts_text(ctx, loc):
         bits.append(ctx.t("n_wild", n=c.wild))
     if c.trainers:
         bits.append(ctx.t("n_trainers_1") if c.trainers == 1 else ctx.t("n_trainers", n=c.trainers))
-    if c.items:
-        bits.append(ctx.t("n_items_1") if c.items == 1 else ctx.t("n_items", n=c.items))
+    if c.items or c.items_fresh:
+        s = ctx.t("n_items_1") if c.items == 1 else ctx.t("n_items", n=c.items)
+        if c.items_fresh != c.items:
+            s += " (%s: %d)" % (FV.name(ctx), c.items_fresh)
+        bits.append(s)
     return " · ".join(bits)

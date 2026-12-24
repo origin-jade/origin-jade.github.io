@@ -1,23 +1,31 @@
 """The two journeys side by side: tabs "Durchgehend" / "Jede Region neu" (names of the game).
 
-Every page that shows teams, shops or items builds its content twice, once per journey, and
-hands both to mode_tabs(); equal content is shown once, without tabs. site.js keeps all tabs
-of this kind on the same journey and remembers the choice.
+Long lists (trainers, shops) are built twice, once per journey, and handed to mode_tabs(); equal
+content is shown once, without tabs. site.js keeps all tabs of this kind on the same journey and
+remembers the choice. Everything short shows both journeys at once: pair() puts two values into
+one cell, merge() pairs the entries of two lists, both() and blocks() name two texts.
 """
+import difflib
+import re
+
 import site_config
 from common import html as H
 from gamedata import fresh as FR
 
-GUIDE = "guides/fresh-regions"
+GUIDE = "guides/region-reset"
 
 
 def name(ctx, fresh=True):
     return FR.mode_names(ctx.lang)[1 if fresh else 0]
 
 
+def _no_ids(html):
+    return re.sub(r' id="[^"]*"', "", html)
+
+
 def mode_tabs(ctx, normal, fresh, id):
     """normal, fresh: HTML of the same thing in both journeys."""
-    if normal == fresh:
+    if normal == fresh or _no_ids(normal) == _no_ids(fresh):
         return normal
     a, b = FR.mode_names(ctx.lang)
     none = H.p(ctx.ui("fresh_nothing"))
@@ -28,6 +36,35 @@ def both(ctx, normal, fresh):
     """Two paragraphs (HTML of the text), one per journey, each headed by its name."""
     return "".join("<p><strong>%s:</strong> %s</p>" % (H.esc(name(ctx, f)), x)
                    for f, x in ((False, normal), (True, fresh)))
+
+
+def blocks(ctx, normal, fresh):
+    """Two named blocks below each other (HTML), a single one without a name when equal."""
+    if normal == fresh:
+        return normal
+    return "".join(H.sub(name(ctx, f), x) for f, x in ((False, normal), (True, fresh)))
+
+
+def pair(ctx, normal, fresh, sep="<br>"):
+    """One value (HTML) per journey in one cell; None: not in that journey."""
+    if normal == fresh:
+        return normal
+    if normal is None or fresh is None:
+        only = ctx.ui("fresh_only", mode=name(ctx, normal is None))
+        return "%s: %s" % (H.esc(only), fresh if normal is None else normal)
+    return "%s: %s%s%s: %s" % (H.esc(name(ctx, False)), normal, sep, H.esc(name(ctx)), fresh)
+
+
+def merge(normal, fresh, key):
+    """[(entry, entry in "fresh regions")] of two ordered lists; None where a journey lacks it."""
+    ka, kb = [key(x) for x in normal], [key(x) for x in fresh]
+    out = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, ka, kb, autojunk=False).get_opcodes():
+        if op == "equal":
+            out += list(zip(normal[i1:i2], fresh[j1:j2]))
+        else:
+            out += [(x, None) for x in normal[i1:i2]] + [(None, x) for x in fresh[j1:j2]]
+    return out
 
 
 def levels(e, wanted=None):
@@ -44,10 +81,7 @@ def level_text(ctx, lvs):
 
 def level_cell(ctx, a, b):
     """One cell with the level of each journey, a single level when both are the same."""
-    a, b = H.esc(level_text(ctx, a)), H.esc(level_text(ctx, b))
-    if a == b:
-        return a
-    return "%s: %s<br>%s: %s" % (H.esc(name(ctx, False)), a, H.esc(name(ctx)), b)
+    return pair(ctx, H.esc(level_text(ctx, a)), H.esc(level_text(ctx, b)))
 
 
 def level_cols(ctx, label):

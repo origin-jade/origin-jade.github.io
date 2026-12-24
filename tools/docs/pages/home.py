@@ -96,7 +96,7 @@ JOURNEY = (("kanto", ("SPECIES_MEWTWO",)), ("johto", ("SPECIES_HO_OH", "SPECIES_
 QUICK = (("pokedex/index", "t_pokedex"), ("data/typechart", "t_typechart"), ("data/moves/index", "t_moves"),
          ("data/abilities/index", "t_abilities"), ("data/items/index", "t_items"), ("data/tms", "t_tms"),
          ("guides/keyitems", "t_keyitems"), ("game/start", "t_start"),
-         ("guides/fresh-regions", "t_fresh"), ("guides/good-to-know", "t_know"),
+         ("guides/region-reset", "t_fresh"), ("guides/good-to-know", "t_know"),
          ("battles/trainers", "t_trainers"), ("guides/breeding", "t_breeding"))
 FACTS = ("species", "move", "ability", "item", "location", "trainer")
 
