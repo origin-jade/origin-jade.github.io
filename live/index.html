@@ -40,6 +40,8 @@ header { background:var(--head); }
 main { max-width:88rem; margin:0 auto; padding:1.25rem 1.25rem 3rem; }
 h1 { font:400 32px/1.1 var(--pixel); color:var(--title); text-shadow:2px 2px var(--title-shadow); margin:.2rem 0 .5rem; }
 h2 { font:400 32px/1.1 var(--pixel); color:var(--title); margin:0; }
+.oben { display:flex; flex-wrap:wrap; align-items:center; gap:0 1.25rem; } #leute { margin:0 0 .4rem; color:var(--muted); font-size:.875rem; }
+#leute::before { content:""; display:inline-block; width:.6rem; height:.6rem; margin-right:.45rem; border-radius:50%; background:var(--jade); }
 .vor { max-width:46rem; margin:0 0 1.1rem; }
 #laeufe { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr)); gap:1.25rem; align-items:start; }
 .lauf { background:var(--surface); border:1px solid var(--line-strong); min-width:0; }
@@ -81,7 +83,7 @@ details { border-top:1px solid var(--line); padding-top:.8rem; } summary { curso
 <body>
 <header><div class="kopf"><span class="marke"><img src="mark.png" alt="">Origin Jade</span><a href="../en/index.html">Wiki</a></div></header>
 <main>
-<h1>The bot plays Origin Jade</h1>
+<div class="oben"><h1>The bot plays Origin Jade</h1><p id="leute" hidden></p></div>
 <p class="vor">A bot is playing the whole game here, from Pallet Town to the League in Hoenn. It catches all 422 Pokémon on the way. Once it's done, it starts over.</p>
 <p class="leer" id="meldung" hidden></p>
 <div id="laeufe"></div>
@@ -275,6 +277,7 @@ function verbinde() {
   w.binaryType = "arraybuffer"; letzte = 0;
   const melde = setInterval(() => { if (w.readyState === 1) w.send(String(letzte)); }, 12000);
   w.onmessage = e => {
+    if (/^\d+$/.test(e.data)) { const z = document.getElementById("leute"); z.textContent = e.data + " watching now"; z.hidden = false; return; }
     if (typeof e.data === "string") { if (e.data === "weg") ueberall("The bot is taking a break. It will be back here on its own."); return; }
     versuch = 0;
     const d = new DataView(e.data); letzte = d.getUint32(0);
@@ -285,7 +288,7 @@ function verbinde() {
     }
   };
   w.onclose = () => {
-    clearInterval(melde); leitung = null;
+    clearInterval(melde); leitung = null; document.getElementById("leute").hidden = true;
     if (document.hidden) return;
     ueberall("No connection, trying again");
     setTimeout(verbinde, Math.min(60000, 2000 * 2 ** versuch++) * (.7 + .6 * Math.random()));
