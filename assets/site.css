@@ -620,6 +620,8 @@ html:not(.js) .start-theme, html:not(.js) .start-search { display: none; }
   .start-text h2 { font-size: 32px; text-shadow: 2px 2px var(--title-shadow); }
   .start-text figure { float: none; margin: 0 0 18px; }
 }
+/* six entries do not fit there, Discord is also under Help */
+@media (max-width: 380px) { .start-menu.is-bar li:last-child { display: none; } }
 /* five entries next to each other on a phone */
 @media (max-width: 480px) { .start-menu.is-bar ul { font-size: 24px; } .start-menu.is-bar li a { padding: 8px 1px; } }
 /* phones with three device pixels per pixel show the 240 pixels of the game four times as large */

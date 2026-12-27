@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Origin Jade Live</title>
+<meta name="description" content="A bot plays Pokémon Origin Jade live, from Pallet Town to the League in Hoenn. Watch its team, badges and Pokédex.">
+<link rel="canonical" href="https://origin-jade.github.io/live/">
+<meta property="og:url" content="https://origin-jade.github.io/live/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Origin Jade Live">
+<meta property="og:description" content="A bot plays Pokémon Origin Jade live, from Pallet Town to the League in Hoenn. Watch its team, badges and Pokédex.">
+<meta property="og:image" content="https://origin-jade.github.io/assets/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>try { const t = localStorage.getItem("oj-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch { }</script>
+<link rel="icon" type="image/png" href="mark.png">
+<style>
+@font-face { font-family:Jade; src:url(jade.woff) format("woff"); font-display:swap; }
+/* Farben und Schrift wie im Wiki */
+:root { --bg:#f7faf6; --surface:#fcfdfb; --surface-3:#d9e3da; --line:#d0dad1; --line-strong:#a9b9ac; --text:#15231d; --muted:#4c5e55;
+  --jade:#1a7257; --jade-strong:#0f5340; --jade-soft:#d9ebe2; --gold:#7d5a0b; --gold-line:#c49a35; --warn:#9c3524; --head:#1f6049;
+  --on-head:#eaf3ee; --on-head-muted:#cfe2d8; --title:#0b5f45; --title-shadow:#c6dfd2;
+  --pixel:Jade,Verdana,"DejaVu Sans",Geneva,sans-serif; --font:Verdana,"DejaVu Sans",Geneva,sans-serif; }
+@media (prefers-color-scheme:dark) { :root:not([data-theme=light]) { --bg:#10271f; --surface:#173329; --surface-3:#25493c; --line:#29493d; --line-strong:#4f7867;
+  --text:#e2ece7; --muted:#a9c0b6; --jade:#64caa6; --jade-strong:#8fdfc3; --jade-soft:#21493b; --gold:#e3bc63; --gold-line:#b48d36;
+  --warn:#f2a08c; --head:#174536; --on-head-muted:#bcd3c8; --title:#8edbb9; --title-shadow:#081610; } }
+:root[data-theme=light] { color-scheme:light; }
+:root[data-theme=dark] { color-scheme:dark; } :root[data-theme=dark] { --bg:#10271f; --surface:#173329; --surface-3:#25493c; --line:#29493d; --line-strong:#4f7867;
+  --text:#e2ece7; --muted:#a9c0b6; --jade:#64caa6; --jade-strong:#8fdfc3; --jade-soft:#21493b; --gold:#e3bc63; --gold-line:#b48d36;
+  --warn:#f2a08c; --head:#174536; --on-head-muted:#bcd3c8; --title:#8edbb9; --title-shadow:#081610; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 var(--font); }
+header { background:var(--head); }
+.kopf { max-width:88rem; min-height:4rem; margin:0 auto; padding:0 1.25rem; display:flex; align-items:center; gap:.75rem; }
+.marke { display:flex; align-items:center; gap:.25rem; margin-right:auto; color:#fff; font:32px/1 var(--pixel); text-shadow:2px 2px #0a2a1e; white-space:nowrap; }
+.marke img { width:32px; height:32px; margin-top:-4px; image-rendering:pixelated; }
+.kopf a { color:var(--on-head); font-weight:700; font-size:.875rem; }
+main { max-width:88rem; margin:0 auto; padding:1.25rem 1.25rem 3rem; }
+h1 { font:400 32px/1.1 var(--pixel); color:var(--title); text-shadow:2px 2px var(--title-shadow); margin:.2rem 0 .5rem; }
+h2 { font:400 32px/1.1 var(--pixel); color:var(--title); margin:0; }
+.vor { max-width:46rem; margin:0 0 1.1rem; }
+#laeufe { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr)); gap:1.25rem; align-items:start; }
+.lauf { background:var(--surface); border:1px solid var(--line-strong); min-width:0; }
+.titel { display:flex; align-items:baseline; flex-wrap:wrap; gap:.1rem .8rem; padding:.7rem 1rem .6rem; } .titel h2 { margin:0; } .titel span { color:var(--muted); font-size:.8125rem; }
+.bild { position:relative; background:#0d1a16; aspect-ratio:3/2; cursor:pointer; overflow:hidden; }
+.bild canvas { width:100%; height:100%; display:block; object-fit:contain; }
+.bild p { position:absolute; inset:auto 0 0; margin:0; padding:.5rem .8rem; background:rgb(8 20 16 / .78); color:#eaf3ee; font-size:.875rem; }
+.inhalt { padding:.9rem 1rem 1.1rem; display:grid; gap:1.25rem; }
+.jetzt { display:grid; grid-template-columns:1fr auto; gap:.1rem 1rem; align-items:baseline; }
+.jetzt b { font:400 32px/1.1 var(--pixel); color:var(--title); } .jetzt span { color:var(--muted); font-size:.8125rem; text-align:right; }
+.jetzt p { margin:0; grid-column:1/-1; } .jetzt p + p { color:var(--muted); }
+.zwei { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem 1.5rem; align-items:start; } .zwei > * { min-width:0; }
+h3 { font:400 24px/1 var(--pixel); color:var(--title); margin:0 0 .45rem; }
+.karte { position:relative; overflow:hidden; border:1px solid var(--line-strong); }
+.karte img { display:block; width:100%; }
+.karte i { position:absolute; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#e23c28; border:3px solid #fff; box-shadow:0 0 0 1px #15231d; transition:left .4s,top .4s; }
+.region { display:flex; align-items:center; gap:.55rem; min-height:1.6rem; font-size:.8125rem; } .region > span { width:3.2rem; flex:none; }
+.region .o { display:flex; gap:.4rem; } .region .o i { width:.68rem; height:.68rem; border:1px solid var(--line-strong); transform:rotate(45deg); }
+.region .o i.da { background:var(--gold-line); border-color:var(--gold); } .region strong { color:var(--gold); font-size:.75rem; }
+.region u { flex:1; height:.5rem; background:var(--surface-3); } .region u i { display:block; height:100%; background:var(--jade); }
+.region em { font-style:normal; color:var(--muted); min-width:4.4rem; text-align:right; white-space:nowrap; }
+.team { display:grid; grid-template-columns:repeat(auto-fill,minmax(11rem,1fr)); gap:.35rem 1.2rem; }
+.p { display:grid; grid-template-columns:32px 1fr; gap:0 .45rem; align-items:center; font-size:.8125rem; }
+.p .n { display:flex; justify-content:space-between; gap:.4rem; } .p .n span { color:var(--muted); white-space:nowrap; }
+.p u { display:block; height:.35rem; background:var(--surface-3); } .p u i { display:block; height:100%; background:var(--jade); }
+.p u i.m { background:var(--gold-line); } .p u i.w { background:var(--warn); }
+.mon { width:32px; height:32px; background:url(dex.png) no-repeat; image-rendering:pixelated; flex:none; }
+details { border-top:1px solid var(--line); padding-top:.8rem; } summary { cursor:pointer; font-weight:700; }
+.tafel { display:grid; grid-template-columns:repeat(auto-fill,32px); gap:4px 6px; justify-content:space-between; margin-top:.8rem; }
+.tafel .mon { opacity:.2; filter:grayscale(1); } .tafel .mon.da { opacity:1; filter:none; }
+.tafel .mon.neu { background-color:var(--jade-soft); outline:2px solid var(--jade); }
+.leer { color:var(--muted); margin:0; }
+:focus-visible { outline:3px solid var(--gold-line); outline-offset:2px; }
+@media (max-width:40rem) { .kopf { padding:0 .75rem; } main { padding:.9rem .75rem 2rem; } }
+@media (max-width:26rem) { .zwei { grid-template-columns:1fr; } }
+@media (prefers-reduced-motion:reduce) { .karte i { transition:none; } }
+</style>
+</head>
+<body>
+<header><div class="kopf"><span class="marke"><img src="mark.png" alt="">Origin Jade</span><a href="../en/index.html">Wiki</a></div></header>
+<main>
+<h1>The bot plays Origin Jade</h1>
+<p class="vor">A bot is playing the whole game here, from Pallet Town to the League in Hoenn. It catches all 422 Pokémon on the way. Once it's done, it starts over.</p>
+<p class="leer" id="meldung" hidden></p>
+<div id="laeufe"></div>
+<p class="leer" style="margin-top:1.5rem; font-size:.8125rem">Unofficial fan project. Pokémon and all related names are trademarks of their respective owners. <a href="../en/game/privacy.html" style="color:inherit">Privacy</a></p>
+</main>
+<script>
+"use strict";
+const REG = ["Kanto", "Johto", "Hoenn"], ART = { durchgehend: ["Continuous", "one team for all three regions"], neu: ["Region Reset", "every region starts over"] };
+const NETZ = "wss://live.origin-jade.workers.dev/schau";      // auf der Website die Adresse der Zwischenstation, im Heimnetz leer
+const platz = {}, seiten = {};
+let karte = null, dex = null;
+const el = (n, k, t) => { const a = document.createElement(n); if (k) a.className = k; if (t !== undefined) a.textContent = t; return a; };
+const bildPos = i => `${-32 * (i % 24)}px ${-32 * Math.floor(i / 24)}px`;
+const monName = (n, sonst) => platz[n] === undefined ? sonst : dex[platz[n]][2];
+
+/* Livebild: der Server schickt die Bilder hintereinander, gezeichnet wird immer das neueste. Die Leinwand ist ein
+   ganzes Vielfaches von 240 x 160 und mindestens so groß wie ihre Fläche, so werden alle Pixel gleich groß. */
+class Schirm {
+  constructor(nr, leinwand) { this.nr = nr; this.l = leinwand; this.stift = leinwand.getContext("2d"); this.da = false; this.halt = null; this.start(); }
+  async male() {
+    if (this.malt) return;
+    this.malt = true;
+    while (this.wartet) {
+      const b = this.wartet; this.wartet = null;
+      try {
+        const im = await createImageBitmap(new Blob([b], { type: "image/png" }));
+        this.flaeche(im); im.close();
+      } catch { }
+    }
+    this.malt = false;
+  }
+  zeig(b) { this.wartet = b; this.male(); }
+  /* Über das Internet: viele Bilder auf einmal, sie laufen hier in ihrem Takt ab. Aufbau siehe sender.py */
+  film_an(b) { this.kette = (this.kette || Promise.resolve()).then(() => this.packen(b)).catch(() => { }); }
+  async packen(b) {
+    const n = b[0], z = new DataView(b.buffer, b.byteOffset), zeiten = [];
+    for (let i = 0; i < n; i++) zeiten.push(z.getUint32(1 + 4 * i));
+    const d = new Uint8Array(await new Response(new Blob([b.subarray(1 + 4 * n)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+    if (!n || d.length !== n * 160 * 721) return;
+    const jetzt = performance.now();
+    if (this.uhr === undefined || zeiten[0] + this.uhr < jetzt - 50 || zeiten[0] + this.uhr > jetzt + 3000) { this.uhr = jetzt + 200 - zeiten[0]; this.film = []; }
+    zeiten.forEach((t, i) => this.film.push([t, d, i, n]));
+    if (!this.laeuft) { this.laeuft = true; requestAnimationFrame(() => this.spiele()); }
+  }
+  spiele() {
+    const t = performance.now() - this.uhr; let b = null;
+    while (this.film.length && this.film[0][0] <= t) b = this.film.shift();
+    if (b) this.entfilter(b[1], b[2], b[3]);
+    this.laeuft = this.film.length > 0;
+    if (this.laeuft) requestAnimationFrame(() => this.spiele());
+  }
+  /* die Zeilenfilter der PNG zurückrechnen */
+  entfilter(d, nr, n) {
+    const z = this.zeilen || (this.zeilen = new Uint8Array(721 * 161)), pix = this.pix || (this.pix = new ImageData(240, 160)), p = pix.data;
+    for (let y = 0, o = 0; y < 160; y++) {
+      const band = Math.floor(y / 20), q = (band * 20 * n + nr * 20 + y % 20) * 721, f = d[q], a = (y + 1) * 721, v = a - 721;
+      for (let i = 1; i < 721; i++) {
+        const l = i > 3 ? z[a + i - 3] : 0, u = z[v + i];
+        let w = d[q + i];
+        if (f === 1) w += l; else if (f === 2) w += u; else if (f === 3) w += (l + u) >> 1;
+        else if (f === 4) { const c = i > 3 ? z[v + i - 3] : 0, x = Math.abs(u - c), k = Math.abs(l - c), m = Math.abs(l + u - 2 * c); w += x <= k && x <= m ? l : k <= m ? u : c; }
+        z[a + i] = w;
+        p[o++] = z[a + i]; if (i % 3 === 0) p[o++] = 255;
+      }
+    }
+    const h = this.klein || (this.klein = Object.assign(document.createElement("canvas"), { width: 240, height: 160 }));
+    h.getContext("2d").putImageData(pix, 0, 0); this.flaeche(h);
+  }
+  flaeche(im) {
+    const r = this.l.getBoundingClientRect(), k = Math.min(12, Math.max(1, Math.ceil(Math.min(r.width / 240, r.height / 160) * devicePixelRatio)));
+    if (this.l.width !== 240 * k) { this.l.width = 240 * k; this.l.height = 160 * k; }
+    this.stift.imageSmoothingEnabled = false;
+    this.stift.drawImage(im, 0, 0, this.l.width, this.l.height); this.da = true;
+  }
+  ende() { if (this.halt) this.halt.abort(); }
+  async start() {
+    if (NETZ) return;
+    this.ende();
+    const halt = this.halt = new AbortController();
+    while (!halt.signal.aborted) {
+      try {
+        const leser = (await fetch("strom/" + this.nr, { signal: halt.signal, cache: "no-store" })).body.getReader();
+        let rest = new Uint8Array(0);
+        for (;;) {
+          const { done, value } = await leser.read();
+          if (done) break;
+          const n = new Uint8Array(rest.length + value.length); n.set(rest); n.set(value, rest.length); rest = n;
+          while (rest.length >= 4) {
+            const l = rest[0] * 16777216 + rest[1] * 65536 + rest[2] * 256 + rest[3];
+            if (rest.length < 4 + l) break;
+            if (l) { this.zeig(rest.slice(4, 4 + l)); }
+            rest = rest.slice(4 + l);
+          }
+        }
+      } catch { }
+      if (!halt.signal.aborted) await new Promise(r => setTimeout(r, 1500));
+    }
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (NETZ) return document.hidden ? leitung && leitung.close() : verbinde();
+  for (const n in seiten) document.hidden ? seiten[n].schirm.ende() : seiten[n].schirm.start();
+});
+
+/* Punkt auf der Karte wie im Spiel: Lage in der Karte auf das Rechteck des Ortes, dann auf sein nächstes Feld */
+function punkt(q, l) {
+  const o = karte.orte[l.sec], i = q(".karte i"), im = q(".karte img");
+  i.hidden = !o;
+  if (!o) return;
+  if (!im.src.endsWith("karte_" + o.k + ".png")) im.src = "karte_" + o.k + ".png";
+  const [x, y, b, h] = o.r, [px, py, mb, mh] = l.punkt || [0, 0, 1, 1], g = karte.karten[o.k];
+  const lage = (p, m, n) => Math.min(n - 1, Math.max(0, Math.floor(p * n / Math.max(1, m))));
+  let c = x + lage(px, mb, b), r = y + lage(py, mh, h);
+  if (o.f.length && !o.f.some(f => f[0] === c && f[1] === r))
+    [c, r] = o.f.reduce((a, f) => (f[0] - c) ** 2 + (f[1] - r) ** 2 < (a[0] - c) ** 2 + (a[1] - r) ** 2 ? f : a);
+  i.style.left = (g.x0 + (c + .5) * g.feld) / 2.4 + "%"; i.style.top = (g.y0 + (r + .5) * g.feld) / 1.6 + "%";
+}
+function baue(l, nummer) {
+  const a = el("section", "lauf"), [name, art] = ART[l.art];
+  a.innerHTML = `<div class="titel"><h2></h2><span></span></div>
+    <div class="bild" title="Tap for full screen"><canvas width="240" height="160" role="img" aria-label="Live picture"></canvas><p>The picture is on its way</p></div>
+    <div class="inhalt"><div class="jetzt"><b></b><span></span><p class="ziel"></p><p class="tun"></p></div>
+    <div class="zwei"><div><h3>Badges</h3><div class="orden"></div></div><div><h3>Pokédex</h3><div class="zahl"></div></div></div>
+    <div><h3>Team</h3><div class="team"></div></div>
+    <div class="zwei"><div><h3>Map</h3><div class="karte"><img alt="" src="karte_jk.png"><i hidden></i></div></div><div><h3>Trainers and items</h3><div class="sammeln"></div></div></div>
+    <details><summary></summary><div class="tafel"></div></details></div>`;
+  a.querySelector("h2").textContent = name + nummer; a.querySelector(".titel span").textContent = art;
+  const b = a.querySelector(".bild");
+  b.onclick = () => document.fullscreenElement ? document.exitFullscreen() : b.requestFullscreen && b.requestFullscreen();
+  dex.forEach((d, i) => { const m = el("div", "mon"); m.style.backgroundPosition = bildPos(i); m.title = d[2]; a.querySelector(".tafel").append(m); });
+  document.getElementById("laeufe").append(a);
+  return { a, art: l.art, schirm: new Schirm(l.nr, a.querySelector("canvas")), gefangen: null };
+}
+const balken = werte => REG.map((r, i) => {
+  const a = el("div", "region"), u = el("u"), b = el("i"), [x, y] = werte[i];
+  b.style.width = (y ? Math.min(100, 100 * x / y) : 0) + "%"; u.append(b);
+  a.append(el("span", "", r), u, el("em", "", x + " / " + y)); return y ? a : "";     // eine Region ohne Zahlen hat noch nicht begonnen
+});
+function zeige(l) {
+  const x = seiten[l.nr], q = k => x.a.querySelector(k), h = q(".bild p");
+  h.hidden = l.live && x.schirm.da; h.textContent = l.live ? "The picture is on its way" : "Taking a break";
+  if (!l.orden) return;
+  const o = karte.orte[l.sec], [art, wer, n] = l.gegner;
+  q(".jetzt b").textContent = o ? o.en : l.ort;
+  q(".jetzt span").textContent = "Play time " + Math.floor(l.zeit / 3600) + ":" + String(Math.floor(l.zeit / 60) % 60).padStart(2, "0") + (l.tempo > 0 && l.tempo !== 1 ? ", " + l.tempo + "x speed" : "");
+  q(".ziel").textContent = l.ziel ? "Goal: " + l.ziel : "\u00a0";
+  q(".tun").textContent = l.live && art === "t" ? "Battle against " + wer : l.live && art === "w" && n ? "Battle against a wild " + monName(n, wer) : "\u00a0";
+  punkt(q, l);
+  q(".orden").replaceChildren(...REG.map((r, i) => {
+    const a = el("div", "region"), b = el("div", "o");
+    for (let k = 0; k < 8; k++) b.append(el("i", k < l.orden[i] ? "da" : ""));
+    a.append(el("span", "", r), b); if (l.titel[i]) a.append(el("strong", "", "Champion")); return a;
+  }));
+  q(".zahl").replaceChildren(...balken(l.dex)); q(".sammeln").replaceChildren(...balken(l.sammeln));
+  q(".team").replaceChildren(...(l.team.length ? l.team.map(p => {
+    const a = el("div", "p"), m = el("div", "mon"), r = el("div"), z = el("div", "n"), u = el("u"), i = el("i"), f = p.max ? p.kp / p.max : 0;
+    if (platz[p.n] === undefined) m.style.background = "none"; else m.style.backgroundPosition = bildPos(platz[p.n]);
+    z.append(el("b", "", monName(p.n, p.a)), el("span", "", "Lv. " + p.l));
+    i.className = f > .5 ? "" : f > .2 ? "m" : "w"; i.style.width = 100 * f + "%";
+    u.append(i); r.append(z, u); a.append(m, r); return a;
+  }) : [el("p", "leer", "No Pokémon yet")]));
+  const da = new Set(l.gefangen), tafel = q(".tafel");
+  q("summary").textContent = `${da.size} of ${dex.length} Pokémon caught`;
+  dex.forEach((d, i) => {
+    const m = tafel.children[i], ja = da.has(d[0]);
+    if (x.gefangen && ja && !x.gefangen.has(d[0])) { m.classList.add("neu"); setTimeout(() => m.classList.remove("neu"), 60000); }
+    m.classList.toggle("da", ja);
+  });
+  x.gefangen = da;
+}
+function neuerStand(d) {
+  const zahl = {};
+  d.laeufe.forEach(l => { zahl[l.art] = (zahl[l.art] || 0) + 1; });
+  for (const n in seiten) if (!d.laeufe.some(l => l.nr === n && l.art === seiten[n].art)) { seiten[n].schirm.ende(); seiten[n].a.remove(); delete seiten[n]; }
+  for (const l of d.laeufe) { if (!seiten[l.nr]) seiten[l.nr] = baue(l, zahl[l.art] > 1 ? " " + l.nr : ""); zeige(l); }
+}
+function ueberall(t) {
+  for (const h of document.querySelectorAll(".bild p")) { h.hidden = false; h.textContent = t; }
+  const m = document.getElementById("meldung"); m.textContent = t; m.hidden = !!Object.keys(seiten).length;
+}
+async function runde() {
+  if (!document.hidden) try { neuerStand(await (await fetch("stand.json", { cache: "no-store" })).json()); } catch { ueberall("No connection, trying again"); }
+  setTimeout(runde, 1000);
+}
+/* Über das Internet kommt alles auf einer Leitung: vier Bytes Uhr, dann je Teil ein Byte Lauf (0 = Stand),
+   vier Bytes Länge und der Inhalt. Zurück geht nur alle paar Sekunden die letzte Uhr. */
+let leitung = null, letzte = 0, versuch = 0;
+function verbinde() {
+  if (leitung || document.hidden) return;
+  const w = leitung = new WebSocket(NETZ);
+  w.binaryType = "arraybuffer"; letzte = 0;
+  const melde = setInterval(() => { if (w.readyState === 1) w.send(String(letzte)); }, 12000);
+  w.onmessage = e => {
+    if (typeof e.data === "string") { if (e.data === "weg") ueberall("The bot is taking a break. It will be back here on its own."); return; }
+    versuch = 0;
+    const d = new DataView(e.data); letzte = d.getUint32(0);
+    document.getElementById("meldung").hidden = true;
+    for (let i = 4; i + 5 <= d.byteLength;) {
+      const n = d.getUint8(i), l = d.getUint32(i + 1), b = new Uint8Array(e.data, i + 5, l); i += 5 + l;
+      if (!n) neuerStand(JSON.parse(new TextDecoder().decode(b))); else if (seiten[n]) b[0] === 137 ? seiten[n].schirm.zeig(b) : seiten[n].schirm.film_an(b);      // 137: einzelne PNG
+    }
+  };
+  w.onclose = () => {
+    clearInterval(melde); leitung = null;
+    if (document.hidden) return;
+    ueberall("No connection, trying again");
+    setTimeout(verbinde, Math.min(60000, 2000 * 2 ** versuch++) * (.7 + .6 * Math.random()));
+  };
+}
+Promise.all(["karte.json", "dex.json"].map(u => fetch(u).then(r => r.json()))).then(([k, d]) => { karte = k; dex = d; d.forEach((x, i) => { platz[x[0]] = i; }); NETZ ? verbinde() : runde(); });
+</script>
+</body>
+</html>
