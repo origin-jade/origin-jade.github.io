@@ -7,7 +7,7 @@
   var lang = html.getAttribute("data-lang") || "de";
   var root = html.getAttribute("data-root") || "";
   var assets = root + "../assets/";
-  var T = ({"de":{"close":"Schließen","filter_all":"Alle","filter_count":"{shown} von {total}","filter_none":"Kein Eintrag passt zu diesem Filter.","filter_picked":"{n} gewählt","fold_all":"Alles einklappen","kind_ability":"Fähigkeiten","kind_item":"Items","kind_location":"Orte","kind_move":"Attacken","kind_page":"Seiten","kind_section":"Guides & FAQ","kind_species":"Pokémon","kind_trainer":"Trainer","menu":"Menü","menu_close":"Menü schließen","search":"Suche","search_best":"Vielleicht hilft das:","search_failed":"Der Suchindex konnte nicht geladen werden.","search_hint":"Tippe, um alles zu durchsuchen.","search_keys_close":"schließen","search_keys_move":"wählen","search_keys_open":"öffnen","search_loading":"Suchindex wird geladen …","search_more":"+ {n} weitere – Suche verfeinern","search_none":"Nichts gefunden für „{q}“.","search_placeholder":"Name, Stichwort oder Frage …","search_results":"Suchergebnisse","unfold_all":"Alles ausklappen"},"en":{"close":"Close","filter_all":"All","filter_count":"{shown} of {total}","filter_none":"Nothing matches this filter.","filter_picked":"{n} selected","fold_all":"Collapse all","kind_ability":"Abilities","kind_item":"Items","kind_location":"Places","kind_move":"Moves","kind_page":"Pages","kind_section":"Guides & FAQ","kind_species":"Pokémon","kind_trainer":"Trainers","menu":"Menu","menu_close":"Close menu","search":"Search","search_best":"This might help:","search_failed":"The search index could not be loaded.","search_hint":"Type to search everything.","search_keys_close":"close","search_keys_move":"select","search_keys_open":"open","search_loading":"Loading the search index …","search_more":"+ {n} more – refine your search","search_none":"Nothing found for “{q}”.","search_placeholder":"Name, keyword or question …","search_results":"Search results","unfold_all":"Expand all"}})[lang] || {};
+  var T = ({"de":{"close":"Schließen","filter_all":"Alle","filter_count":"{shown} von {total}","filter_none":"Kein Eintrag passt zu diesem Filter.","filter_picked":"{n} gewählt","fold_all":"Alles einklappen","kind_ability":"Fähigkeiten","kind_item":"Items","kind_location":"Orte","kind_move":"Attacken","kind_page":"Seiten","kind_section":"Guides & FAQ","kind_species":"Pokémon","kind_trainer":"Trainer","menu":"Menü","menu_close":"Menü schließen","search":"Suche","search_best":"Vielleicht hilft das:","search_failed":"Der Suchindex konnte nicht geladen werden.","search_hint":"Tippe, um alles zu durchsuchen.","search_keys_close":"schließen","search_keys_move":"wählen","search_keys_open":"öffnen","search_loading":"Suchindex wird geladen …","search_more":"+ {n} weitere, bitte Suche verfeinern","search_none":"Nichts gefunden für „{q}“.","search_placeholder":"Name, Stichwort oder Frage …","search_results":"Suchergebnisse","unfold_all":"Alles ausklappen"},"en":{"close":"Close","filter_all":"All","filter_count":"{shown} of {total}","filter_none":"Nothing matches this filter.","filter_picked":"{n} selected","fold_all":"Collapse all","kind_ability":"Abilities","kind_item":"Items","kind_location":"Places","kind_move":"Moves","kind_page":"Pages","kind_section":"Guides & FAQ","kind_species":"Pokémon","kind_trainer":"Trainers","menu":"Menu","menu_close":"Close menu","search":"Search","search_best":"This might help:","search_failed":"The search index could not be loaded.","search_hint":"Type to search everything.","search_keys_close":"close","search_keys_move":"select","search_keys_open":"open","search_loading":"Loading the search index …","search_more":"+ {n} more, please refine your search","search_none":"Nothing found for “{q}”.","search_placeholder":"Name, keyword or question …","search_results":"Search results","unfold_all":"Expand all"}})[lang] || {};
 
   function $(sel, el) { return (el || doc).querySelector(sel); }
   function $$(sel, el) { return Array.prototype.slice.call((el || doc).querySelectorAll(sel)); }
@@ -47,15 +47,28 @@
     if (t === "light" || t === "dark") return t;
     return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
-  $$("[data-theme-toggle]").forEach(function (b) {
-    b.setAttribute("aria-pressed", currentTheme() === "dark" ? "true" : "false");
+  /* one button that switches (wiki) or one for each side (start page) */
+  var themeBtns = $$("[data-theme-toggle], [data-theme-set]");
+  function showTheme() {
+    var t = currentTheme();
+    themeBtns.forEach(function (b) {
+      b.setAttribute("aria-pressed", t === (b.getAttribute("data-theme-set") || "dark") ? "true" : "false");
+    });
+  }
+  themeBtns.forEach(function (b) {
     b.addEventListener("click", function () {
-      var t = currentTheme() === "dark" ? "light" : "dark";
+      var t = b.getAttribute("data-theme-set") || (currentTheme() === "dark" ? "light" : "dark");
       html.setAttribute("data-theme", t);
       store("oj-theme", t);
-      b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+      showTheme();
     });
   });
+  showTheme();
+  /* no choice yet: the page follows the device, the buttons too */
+  if (window.matchMedia) {
+    var device = matchMedia("(prefers-color-scheme: dark)");
+    if (device.addEventListener) device.addEventListener("change", showTheme);
+  }
 
   /* ---- language: same page in the other tree, keep query and hash, remember ---- */
   $$("a[data-lang]").forEach(function (a) {
@@ -64,6 +77,29 @@
       a.href = a.getAttribute("href").split(/[?#]/)[0] + location.search + location.hash;
     });
   });
+
+  /* ---- start page: once the menu is out of sight it stays at the top as a bar ---- */
+  var startMenu = $(".start-menu");
+  if (startMenu) {
+    var place = el("div", "start-menu-place");
+    startMenu.parentNode.insertBefore(place, startMenu);
+    var setBar = function () {
+      var bar = startMenu.classList.contains("is-bar");
+      /* on phones the menu takes up room in the page, keep that room while it is away */
+      if (!bar) {
+        place.style.height = "";
+        place.dataset.end = Math.round(startMenu.getBoundingClientRect().bottom + window.pageYOffset);
+        place.dataset.room = getComputedStyle(startMenu).position === "static" ? startMenu.offsetHeight : 0;
+      }
+      var away = window.pageYOffset > +place.dataset.end;
+      if (away === bar) return;
+      place.style.height = away ? place.dataset.room + "px" : "";
+      startMenu.classList.toggle("is-bar", away);
+    };
+    window.addEventListener("scroll", setBar, { passive: true });
+    window.addEventListener("resize", function () { startMenu.classList.remove("is-bar"); setBar(); });
+    setBar();
+  }
 
   /* ---- menu (phones and tablets): the sidebar becomes a drawer ---- */
   var menuBtn = $("[data-menu]"), nav = $("#nav"), page = $("#main");
@@ -101,6 +137,25 @@
       var onWide = function () { if (wide.matches && html.classList.contains("nav-open")) setMenu(false); };
       if (wide.addEventListener) wide.addEventListener("change", onWide); else if (wide.addListener) wide.addListener(onWide);
     }
+  }
+
+  /* ---- menu entry of a list that opens filtered: mark it instead of the list itself ---- */
+  if (nav && location.search) {
+    var here = $("a[aria-current=page]", nav), asked = location.search.slice(1).split("&");
+    $$("a[href*='?']", nav).forEach(function (a) {
+      var parts = a.getAttribute("href").split("?");
+      if (!here || parts[0] !== here.getAttribute("href") || asked.indexOf(parts[1]) < 0) return;
+      here.removeAttribute("aria-current");
+      a.setAttribute("aria-current", "page");
+      here = null;
+    });
+  }
+
+  /* the menu is longer than a small window: keep the current entry in view */
+  var spot = nav && $("ul:not(.side-foot) > li > [aria-current]", nav), side = nav && $(".side-in", nav);
+  if (spot && side && side.scrollHeight > side.clientHeight) {
+    var below = spot.getBoundingClientRect().bottom - side.getBoundingClientRect().bottom;
+    if (below > 0) side.scrollTop = below + 60;
   }
 
   /* ---- search: command palette over the whole site ---- */
@@ -699,7 +754,7 @@
   }).filter(Boolean);
   /* ---- section tabs: the main sections of a page, one at a time ---- */
   var secTabs = (function () {
-    var body = $("body:not(.home):not(.no-tabs) .page-body");
+    var body = $("body:not(.no-tabs) .page-body");
     if (!body) return null;
     var secs = $$(".sec", body).filter(function (s) {
       return s.parentNode === body && s.id && s.firstElementChild && s.firstElementChild.tagName === "H2";
@@ -754,7 +809,10 @@
     return { secs: secs, show: show };
   })();
   /* ---- sections fold: click a heading to hide or show its section ---- */
-  var folds = $$("body:not(.home) .page-body .sec > h2, body:not(.home) .page-body .sub > h3").filter(function (h) {
+  if (window.matchMedia && window.matchMedia("(max-width: 40rem)").matches) {
+    $$("[data-phone-fold] .sec").forEach(function (s) { s.classList.add("start-closed"); });
+  }
+  var folds = $$("body:not(.no-tabs) .page-body .sec > h2, body:not(.no-tabs) .page-body .sub > h3").filter(function (h) {
     return !secTabs || secTabs.secs.indexOf(h.parentNode) < 0;
   }).map(function (h) {
     var box = h.parentNode;
@@ -837,19 +895,116 @@
   openHash();
   window.addEventListener("hashchange", openHash);
 
+  /* ---- pictures of maps and puzzles: larger in a window over the page; back, Esc, x or a click beside it closes ---- */
+  (function () {
+    var dlg, area, title, img, big = false;
+    if (!window.HTMLDialogElement) return;
+    function build() {
+      dlg = el("dialog", "zoom");
+      var bar = el("div", "zoom-bar"), x = el("button", "zoom-x", "×");
+      title = el("span");
+      x.type = "button";
+      x.setAttribute("aria-label", T.close);
+      bar.appendChild(title); bar.appendChild(x);
+      area = el("div", "zoom-area");
+      dlg.appendChild(bar); dlg.appendChild(area);
+      doc.body.appendChild(dlg);
+      x.addEventListener("click", shut);
+      area.addEventListener("click", function (e) {
+        if (e.target !== img) { shut(); return; }
+        var r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+        big = !big;
+        size();
+        area.scrollLeft = fx * img.width - area.clientWidth / 2;
+        area.scrollTop = fy * img.height - area.clientHeight / 2;
+      });
+      dlg.addEventListener("close", function () {
+        html.classList.remove("zoom-open");
+        if (history.state && history.state.zoom) history.back();
+      });
+      window.addEventListener("popstate", function () { if (dlg.open) dlg.close(); });
+      window.addEventListener("resize", function () { if (dlg.open) size(); });
+    }
+    function shut() { dlg.close(); }
+    function size() {
+      var w = img.naturalWidth, h = img.naturalHeight, pad = 24;
+      if (!w || !h) return;
+      var k = Math.min((area.clientWidth - pad) / w, (area.clientHeight - pad / 2) / h, 4);
+      if (k > 1) k = Math.floor(k * 2) / 2;
+      if (big) k = Math.max(2 * k, 1);
+      img.style.width = Math.round(w * k) + "px";
+      img.style.height = Math.round(h * k) + "px";
+      area.classList.toggle("is-big", big);
+    }
+    function open(src, text) {
+      if (!dlg) build();
+      title.textContent = text;
+      dlg.setAttribute("aria-label", text);
+      area.textContent = "";
+      img = el("img");
+      img.alt = text;
+      img.onload = size;
+      img.src = src;
+      area.appendChild(img);
+      big = false;
+      html.classList.add("zoom-open");
+      dlg.showModal();
+      history.pushState({ zoom: 1 }, "");
+      size();
+    }
+    $$(".pz-fig img").forEach(function (i) { i.classList.add("zoomable"); });
+    doc.addEventListener("click", function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !e.target.closest) return;
+      var a = e.target.closest("figure.map a"), i = a ? $("img", a) : e.target.closest(".pz-fig img");
+      if (!i) return;
+      e.preventDefault();
+      var cap = $("figcaption", i.closest("figure"));
+      open(a ? a.href : i.src, i.alt || (cap ? cap.textContent : ""));
+    });
+  })();
+
   /* ---- clickable region maps: light up every spot of a place and name it ---- */
   $$(".rmap-nav").forEach(function (fig) {
     var cap = $("figcaption", fig), hint = cap ? cap.getAttribute("data-hint") : "";
     var spots = $$(".rmap-a", fig);
-    function hot(name) {
+    function hot(name, href) {
       spots.forEach(function (a) { a.classList.toggle("is-hot", !!name && a.getAttribute("data-name") === name); });
-      if (cap) cap.textContent = name || hint;
+      if (!cap) return;
+      cap.textContent = name || hint;
+      if (name && href) {
+        var go = el("a", "rmap-go", cap.getAttribute("data-open"));
+        go.href = href;
+        cap.appendChild(go);
+      }
+    }
+    /* a finger covers several routes: the first tap picks the place, the button below opens it */
+    if (window.matchMedia && window.matchMedia("(hover: none)").matches) {
+      fig.classList.add("is-touch");
+      spots.forEach(function (a) {
+        a.addEventListener("click", function (e) {
+          if (a.classList.contains("is-hot")) return;
+          e.preventDefault();
+          hot(a.getAttribute("data-name"), a.getAttribute("href"));
+        });
+      });
+      return;
     }
     spots.forEach(function (a) {
       a.addEventListener("mouseenter", function () { hot(a.getAttribute("data-name")); });
       a.addEventListener("focus", function () { hot(a.getAttribute("data-name")); });
     });
     fig.addEventListener("mouseleave", function () { hot(""); });
+  });
+
+  /* ---- changelog: fold all pictures away or show them again ---- */
+  $$(".cl-all").forEach(function (b) {
+    var pics = $$(".cl-pics"), hide = b.textContent;
+    b.hidden = false;
+    b.addEventListener("click", function () {
+      var open = b.textContent !== hide;
+      pics.forEach(function (d) { d.open = open; });
+      b.textContent = open ? hide : b.getAttribute("data-all");
+    });
   });
 
   /* ---- visit counter: total of the whole site, shown small in the footer ---- */
