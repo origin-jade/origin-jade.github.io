@@ -28,6 +28,20 @@
     return String(s || "").replace(/\{(\w+)\}/g, function (m, k) { return k in vars ? vars[k] : m; });
   }
 
+  function script(file, done, failed) {
+    var s = doc.createElement("script");
+    s.src = file;
+    s.onload = done;
+    s.onerror = failed;
+    doc.head.appendChild(s);
+  }
+
+  /* ---- every Pokémon in the game files: a switch on the Pokédex, off by default and remembered ---- */
+  var allMons = store("oj-all-mons") === "1";
+  try {
+    if (new URLSearchParams(location.search).get("all") === "1") { allMons = true; store("oj-all-mons", "1"); }
+  } catch (e) { /* no URL state */ }
+
   /* ---- text folding: keep in step with common/search.py fold() ---- */
   var UML = { "ä": "ae", "ö": "oe", "ü": "ue" };
   function fold(s) {
@@ -226,12 +240,14 @@
     function load() {
       if (state !== "idle") return;
       state = "loading";
-      var s = doc.createElement("script");
-      s.src = assets + "search-" + lang + ".js";
-      s.onload = function () {
-        var d = window.OJ_SEARCH;
+      if (allMons) script(assets + "search-all-" + lang + ".js", index, index);
+      else index();
+    }
+    function index() {
+      script(assets + "search-" + lang + ".js", function () {
+        var d = window.OJ_SEARCH, more = window.OJ_SEARCH_ALL;
         if (!d || !d.e) { state = "failed"; message(T.search_failed); return; }
-        entries = d.e.map(function (r, i) {
+        entries = (more && more.e ? d.e.concat(more.e) : d.e).map(function (r, i) {
           var f = fold(r[0]);
           return { t: r[0], k: r[1], u: r[2], i: r[4] || "", s: r[5] || "", f: f, a: altFold(r[0]),
             w: fold((r[3] || "") + " " + (r[5] || "")), b: r[6] || "", n: i };
@@ -242,9 +258,7 @@
         entries.forEach(function (e) { if (e.k !== section && e.b) { e.a = e.b; e.b = ""; } });
         state = "ready";
         run(waiting);
-      };
-      s.onerror = function () { state = "failed"; message(T.search_failed); };
-      doc.head.appendChild(s);
+      }, function () { state = "failed"; message(T.search_failed); });
     }
 
     /* score of one token against a folded text: 0 exact, 1 prefix, 2 word start, 3 inside, -1 none */
@@ -542,8 +556,54 @@
     }
   });
 
+  /* ---- the switch for every Pokémon: adds the tiles, counts like the official Pokédex ---- */
+  function addAllMons(list, form) {
+    var d = window.OJ_DEX_ALL;
+    if (!d) return;
+    var own = $$(":scope > li", list), box = doc.createElement("ul");
+    box.innerHTML = d.tiles.join("");
+    own.forEach(function (li, i) {
+      var no = ("00" + d.nat[i]).slice(-3 - (d.nat[i] > 999));
+      li.nat = d.nat[i];
+      li.setAttribute("data-text", li.getAttribute("data-text").replace(/ \d+ \d+(?= |$)/, " " + no + " " + d.nat[i]));
+      $(".ent-no", li).textContent = "#" + no;
+    });
+    var more = $$(":scope > li", box);
+    more.forEach(function (li) { li.nat = +$(".ent-no", li).textContent.slice(1); });
+    own.concat(more).sort(function (a, b) { return a.nat - b.nat; }).forEach(function (li) { list.appendChild(li); });
+    ["gen", "how"].forEach(function (key) {
+      var s = $("select[name=" + key + "]", form);
+      if (!s) return;
+      d[key].forEach(function (o) {
+        var opt = $("option[value='" + o[0] + "']", s) || new Option(o[1], o[0]);
+        s.appendChild(opt);
+      });
+    });
+  }
   /* ---- filter bars ---- */
   $$("form[data-filter]").forEach(function (form) {
+    var box = $("[data-all-mons='" + form.getAttribute("data-filter") + "']");
+    function start() { filterBar(form); }
+    if (!box) { start(); return; }
+    var on = $("input", box);
+    on.checked = allMons;
+    box.hidden = false;
+    on.addEventListener("change", function () {
+      store("oj-all-mons", on.checked ? "1" : "0");
+      try {
+        var p = new URLSearchParams(location.search);
+        p.delete("all");
+        history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : "") + location.hash);
+      } catch (e) { /* no URL state */ }
+      location.reload();
+    });
+    if (!allMons) { start(); return; }
+    script(assets + "dex-all-" + lang + ".js", function () {
+      addAllMons(doc.getElementById(form.getAttribute("data-filter")), form);
+      start();
+    }, start);
+  });
+  function filterBar(form) {
     var target = doc.getElementById(form.getAttribute("data-filter"));
     if (!target) return;
     var nodes = $$("[data-text]", target);
@@ -700,7 +760,7 @@
     });
     form.hidden = false;
     apply();
-  });
+  }
 
   /* ---- tabs: headings become a tab list ---- */
   var tabsets = $$("[data-tabs]").map(function (box) {
